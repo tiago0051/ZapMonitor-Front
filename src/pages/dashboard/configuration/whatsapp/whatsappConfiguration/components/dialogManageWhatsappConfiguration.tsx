@@ -72,7 +72,7 @@ export const DialogManageWhatsappConfiguration: FC<DialogManageWhatsappConfigura
         </Button>
       </DialogTrigger>
 
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {phoneNumber}

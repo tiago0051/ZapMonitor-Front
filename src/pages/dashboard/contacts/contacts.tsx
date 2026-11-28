@@ -80,7 +80,7 @@ const DialogNewContact = () => {
           Novo contato
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <form onSubmit={onSubmit} className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Novo contato</DialogTitle>

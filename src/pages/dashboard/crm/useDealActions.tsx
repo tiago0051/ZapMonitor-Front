@@ -112,7 +112,7 @@ export const useDealActions = () => {
 
   const requiredFieldsDialog = (
     <Dialog open={!!pendingFields} onOpenChange={(open) => !open && setPendingFields(null)}>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Preencha para mover para {pendingFields?.stage.name}</DialogTitle>
           <DialogDescription>Esta etapa exige os campos abaixo preenchidos no negócio.</DialogDescription>

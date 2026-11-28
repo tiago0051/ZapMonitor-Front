@@ -83,7 +83,7 @@ const DialogSaveCrmField: FC<{ clientId: string; field?: CrmField }> = ({ client
           <Button>Novo campo</Button>
         )}
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{field ? "Editar campo" : "Novo campo"}</DialogTitle>
           <DialogDescription>

@@ -65,7 +65,7 @@ export const DialogCreateMessageCategory: FC<DialogCreateMessageCategoryProps> =
         <Button className={className}>Nova categoria</Button>
       </DialogTrigger>
 
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Nova categoria</DialogTitle>
           <DialogDescription>Crie uma etiqueta para classificar os contatos.</DialogDescription>
