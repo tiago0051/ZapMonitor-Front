@@ -161,7 +161,7 @@ type DiscardDialogProps = {
 
 export const DiscardDraftDialog: FC<DiscardDialogProps> = ({ flow, open, onOpenChange, isPending, onConfirm }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent>
+    <DialogContent className="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>Descartar o rascunho?</DialogTitle>
         <DialogDescription>

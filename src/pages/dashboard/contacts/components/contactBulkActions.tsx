@@ -49,7 +49,7 @@ const TagDialog: FC<PickDialogProps> = ({ open, onOpenChange, selection, total, 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Etiquetar {count(total)} contatos</DialogTitle>
           <DialogDescription>A etiqueta vai para as conversas de WhatsApp de cada pessoa.</DialogDescription>
@@ -102,7 +102,7 @@ const SequenceDialog: FC<PickDialogProps> = ({ open, onOpenChange, selection, to
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Inscrever {count(total)} contatos numa sequência</DialogTitle>
           <DialogDescription>

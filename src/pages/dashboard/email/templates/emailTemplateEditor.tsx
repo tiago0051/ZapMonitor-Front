@@ -117,7 +117,7 @@ const SendTestDialog: FC<{ draft: Draft; contactId: string | null }> = ({ draft,
       <DialogTrigger asChild>
         <Button variant="outline">Enviar teste</Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <form onSubmit={onSubmit} className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Enviar teste</DialogTitle>

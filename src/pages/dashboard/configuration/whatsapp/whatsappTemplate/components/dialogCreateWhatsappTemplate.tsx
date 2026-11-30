@@ -78,7 +78,7 @@ export const DialogCreateWhatsappTemplate: FC<DialogCreateWhatsappTemplateProps>
         </Button>
       </DialogTrigger>
 
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Novo template</DialogTitle>
           <DialogDescription>

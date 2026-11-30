@@ -45,7 +45,7 @@ export const ClientConfiguration = () => {
               Gerar nova chave secreta
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Gerar nova chave secreta?</DialogTitle>
               <DialogDescription>
