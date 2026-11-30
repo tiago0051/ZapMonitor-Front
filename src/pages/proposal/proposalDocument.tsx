@@ -64,16 +64,21 @@ export const ProposalDocument: FC<{ proposal: ProposalView; children?: ReactNode
 
 const ItemsTable: FC<{ items: ProposalView["items"]; total: number; totalSuffix: string }> = ({ items, total, totalSuffix }) => {
   if (!items.length) return <p className="text-muted-foreground text-sm">Sem itens.</p>;
+  // Só as colunas que dizem algo: um serviço mensal sozinho mostra só "Valor" (mesma regra do PDF)
+  const showQuantity = items.some((item) => item.quantity !== 1);
+  const showDiscount = items.some((item) => item.discountPercent > 0);
+  const showUnitPrice = showQuantity || showDiscount;
+  const columns = 1 + Number(showQuantity) + Number(showUnitPrice) + Number(showDiscount);
   return (
     <div className="mb-3 overflow-x-auto">
       <table className="w-full border-collapse text-sm tabular-nums">
         <thead>
           <tr className="text-muted-foreground border-b text-left text-[11px] tracking-wide uppercase">
             <th className="px-1.5 py-2 font-medium">Item</th>
-            <th className="px-1.5 py-2 text-right font-medium">Qtd.</th>
-            <th className="px-1.5 py-2 text-right font-medium">Preço</th>
-            <th className="hidden px-1.5 py-2 text-right font-medium sm:table-cell">Desc.</th>
-            <th className="px-1.5 py-2 text-right font-medium">Total</th>
+            {showQuantity && <th className="px-1.5 py-2 text-right font-medium">Qtd.</th>}
+            {showUnitPrice && <th className="px-1.5 py-2 text-right font-medium">Preço</th>}
+            {showDiscount && <th className="hidden px-1.5 py-2 text-right font-medium sm:table-cell">Desc.</th>}
+            <th className="px-1.5 py-2 text-right font-medium">{showUnitPrice ? "Total" : "Valor"}</th>
           </tr>
         </thead>
         <tbody>
@@ -83,14 +88,18 @@ const ItemsTable: FC<{ items: ProposalView["items"]; total: number; totalSuffix:
                 <strong>{item.name}</strong>
                 {item.description && <div className="text-muted-foreground text-xs">{item.description}</div>}
               </td>
-              <td className="px-1.5 py-2.5 text-right">{item.quantity.toLocaleString("pt-BR")}</td>
-              <td className="px-1.5 py-2.5 text-right whitespace-nowrap">
-                {money(item.unitPrice)}
-                {billingSuffix[item.billing]}
-              </td>
-              <td className="hidden px-1.5 py-2.5 text-right sm:table-cell">
-                {item.discountPercent ? `${item.discountPercent.toLocaleString("pt-BR")}%` : "—"}
-              </td>
+              {showQuantity && <td className="px-1.5 py-2.5 text-right">{item.quantity.toLocaleString("pt-BR")}</td>}
+              {showUnitPrice && (
+                <td className="px-1.5 py-2.5 text-right whitespace-nowrap">
+                  {money(item.unitPrice)}
+                  {billingSuffix[item.billing]}
+                </td>
+              )}
+              {showDiscount && (
+                <td className="hidden px-1.5 py-2.5 text-right sm:table-cell">
+                  {item.discountPercent ? `${item.discountPercent.toLocaleString("pt-BR")}%` : "—"}
+                </td>
+              )}
               <td className="px-1.5 py-2.5 text-right whitespace-nowrap">
                 {money(item.total)}
                 {billingSuffix[item.billing]}
@@ -100,10 +109,10 @@ const ItemsTable: FC<{ items: ProposalView["items"]; total: number; totalSuffix:
         </tbody>
         <tfoot>
           <tr className="border-foreground border-t-2 text-base font-bold">
-            <td className="px-1.5 py-2.5" colSpan={2}>
+            <td className="px-1.5 py-2.5" colSpan={columns > 2 ? 2 : 1}>
               Total
             </td>
-            <td className="px-1.5 py-2.5 text-right whitespace-nowrap" colSpan={3}>
+            <td className="px-1.5 py-2.5 text-right whitespace-nowrap" colSpan={columns > 2 ? columns - 1 : 1}>
               {money(total)}
               {totalSuffix}
             </td>
