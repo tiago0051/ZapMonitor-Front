@@ -10,11 +10,14 @@ import { crmSelectClassName } from "@/pages/dashboard/crm/crmUtils";
 import { crmService } from "@/services/api/crmService";
 import { metaAdsService } from "@/services/api/metaAdsService";
 import { requestErrorHandling } from "@/utils/request";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { BarChart3, Plus, RefreshCw, Trash2, Users } from "lucide-react";
 import { useState, type FC } from "react";
 import { toast } from "sonner";
+import { useDebounceValue } from "usehooks-ts";
+import { AudienceFiltersFields } from "./adsCrmAudienceFilters";
+import { audienceFilterChips, audienceFiltersError, cleanAudienceFilters, emptyAudienceFilters } from "./adsCrmAudienceFiltersUtils";
 import { AudienceLiftDialog } from "./audienceLiftDialog";
 
 const sourceLabel: Record<AdCrmAudienceSource, string> = {
@@ -31,7 +34,7 @@ const sourceHelp: Record<AdCrmAudienceSource, string> = {
   OPEN: "Quem está negociando agora.",
   ALL: "Todo contato que tem algum negócio no CRM.",
   REENGAGE:
-    "Chegou pelos anúncios nos últimos 90 dias, conversou e não comprou. Quem comprou ou pediu para não receber mensagens fica de fora.",
+    "Chegou pelos anúncios na janela escolhida (90 dias por padrão), conversou e não comprou. Quem comprou ou pediu para não receber mensagens fica de fora.",
   DISQUALIFIED:
     "Negócios perdidos pelos motivos marcados abaixo. Quem comprou depois fica de fora. Bom para excluir dos anúncios ou gerar um semelhante para excluir.",
 };
@@ -56,6 +59,7 @@ export const AdsCrmAudiences: FC<{ account: AdAccount }> = ({ account }) => {
   const [ratioPercent, setRatioPercent] = useState(1);
   const [controlPercent, setControlPercent] = useState(0);
   const [lostReasonIds, setLostReasonIds] = useState<string[]>([]);
+  const [filters, setFilters] = useState<AdCrmAudienceFilters>(emptyAudienceFilters);
   const [liftAudience, setLiftAudience] = useState<AdCrmAudience | null>(null);
 
   const audiencesQuery = useQuery({
@@ -86,6 +90,7 @@ export const AdsCrmAudiences: FC<{ account: AdAccount }> = ({ account }) => {
       setName("");
       setControlPercent(0);
       setLostReasonIds([]);
+      setFilters(emptyAudienceFilters);
     },
   });
   const sync = useMutation({
@@ -114,7 +119,24 @@ export const AdsCrmAudiences: FC<{ account: AdAccount }> = ({ account }) => {
   const customAudiences = audiences.filter((audience) => audience.kind === "CUSTOM" && audience.metaAudienceId);
   const allowsControl = kind === "CUSTOM" && controlSources.includes(source);
   const isDisqualified = kind === "CUSTOM" && source === "DISQUALIFIED";
-  const isValid = name.trim() !== "" && (kind === "CUSTOM" ? !isDisqualified || lostReasonIds.length > 0 : !!originAudienceId);
+  const pipelines = pipelinesQuery.data ?? [];
+  const pipeline = pipelines.find((item) => item.id === pipelineId) ?? null;
+  const cleanFilters = cleanAudienceFilters(filters, source, pipelineId || null);
+  const filtersError = kind === "CUSTOM" ? audienceFiltersError(cleanFilters) : null;
+  const criteriaValid = (!isDisqualified || lostReasonIds.length > 0) && !filtersError;
+  const isValid = name.trim() !== "" && (kind === "CUSTOM" ? criteriaValid : !!originAudienceId);
+
+  // Prévia de quantos entram hoje, recalculada com espera a cada mudança da fonte ou dos filtros
+  const criteria = { source, pipelineId: pipelineId || null, ...(isDisqualified && { lostReasonIds }), filters: cleanFilters };
+  const [debouncedCriteria] = useDebounceValue(criteria, 700, { equalityFn: (a, b) => JSON.stringify(a) === JSON.stringify(b) });
+  const previewQuery = useQuery({
+    queryKey: ["metaAds", "crmAudiencePreview", client.id, account.id, debouncedCriteria],
+    queryFn: () => metaAdsService.previewCrmAudience({ params, body: debouncedCriteria }),
+    enabled: isCreating && kind === "CUSTOM" && criteriaValid,
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+  const preview = previewQuery.data;
 
   return (
     <section className="space-y-3 rounded-lg border p-3">
@@ -169,7 +191,11 @@ export const AdsCrmAudiences: FC<{ account: AdAccount }> = ({ account }) => {
                     id="crm-audience-source"
                     className={selectClassName}
                     value={source}
-                    onChange={(event) => setSource(event.target.value as AdCrmAudienceSource)}
+                    onChange={(event) => {
+                      setSource(event.target.value as AdCrmAudienceSource);
+                      // A janela de reengajar tem outras opções; o período volta ao padrão de cada fonte
+                      setFilters((current) => ({ ...current, createdWithinDays: null, closedWithinDays: null }));
+                    }}
                   >
                     {(Object.keys(sourceLabel) as AdCrmAudienceSource[]).map((option) => (
                       <option key={option} value={option}>
@@ -187,12 +213,15 @@ export const AdsCrmAudiences: FC<{ account: AdAccount }> = ({ account }) => {
                     id="crm-audience-pipeline"
                     className={selectClassName}
                     value={pipelineId}
-                    onChange={(event) => setPipelineId(event.target.value)}
+                    onChange={(event) => {
+                      setPipelineId(event.target.value);
+                      setFilters((current) => ({ ...current, stageIds: [] }));
+                    }}
                   >
                     <option value="">Todos os funis</option>
-                    {pipelinesQuery.data?.map((pipeline) => (
-                      <option key={pipeline.id} value={pipeline.id}>
-                        {pipeline.name}
+                    {pipelines.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
                       </option>
                     ))}
                   </select>
@@ -225,6 +254,7 @@ export const AdsCrmAudiences: FC<{ account: AdAccount }> = ({ account }) => {
                     </p>
                   </div>
                 )}
+                <AudienceFiltersFields source={source} pipeline={pipeline} value={filters} onChange={setFilters} />
                 {allowsControl && (
                   <div className="grid gap-1 sm:col-span-2">
                     <Label htmlFor="crm-audience-control" className="text-xs">
@@ -285,6 +315,29 @@ export const AdsCrmAudiences: FC<{ account: AdAccount }> = ({ account }) => {
               </>
             )}
           </div>
+          {kind === "CUSTOM" && (
+            <div aria-live="polite" className="text-xs">
+              {filtersError ? (
+                <p className="text-destructive">{filtersError}</p>
+              ) : previewQuery.isError ? (
+                <p className="text-destructive">Não deu para contar o público com esses filtros.</p>
+              ) : preview ? (
+                <p className={cn(previewQuery.isFetching && "opacity-60")}>
+                  Hoje entram <strong>{preview.contacts.toLocaleString("pt-BR")}</strong> contatos
+                  {preview.validPhones !== preview.contacts && ` (${preview.validPhones.toLocaleString("pt-BR")} com telefone válido)`}
+                  {controlPercent > 0 && allowsControl && `, antes de separar ${controlPercent}% para o grupo de controle`}.
+                  {preview.validPhones < preview.minimum && (
+                    <span className="text-amber-700 dark:text-amber-400">
+                      {" "}
+                      A Meta precisa de cerca de {preview.minimum} encontrados para entregar; tente afrouxar os filtros.
+                    </span>
+                  )}
+                </p>
+              ) : (
+                criteriaValid && <p className="text-muted-foreground">Contando quem entra…</p>
+              )}
+            </div>
+          )}
           <div className="flex gap-2">
             <Button
               size="sm"
@@ -301,6 +354,7 @@ export const AdsCrmAudiences: FC<{ account: AdAccount }> = ({ account }) => {
                           pipelineId: pipelineId || null,
                           ...(isDisqualified && { lostReasonIds }),
                           ...(allowsControl && controlPercent > 0 && { controlPercent }),
+                          filters: cleanFilters,
                         }
                       : { name: name.trim(), kind, originAudienceId, ratio: ratioPercent / 100 },
                 })
@@ -335,6 +389,13 @@ export const AdsCrmAudiences: FC<{ account: AdAccount }> = ({ account }) => {
                   : `${sourceLabel[audience.source ?? "WON"]} · ${audience.contactsCount.toLocaleString("pt-BR")} contatos`}
                 {audience.lastSyncedAt && ` · enviado em ${format(new Date(audience.lastSyncedAt), "dd/MM HH:mm")}`}
               </p>
+              {audience.kind === "CUSTOM" && (
+                <AudienceChips
+                  chips={audienceFilterChips(audience.filters, audience.source ?? "WON", {
+                    stages: pipelines.find((item) => item.id === audience.pipelineId)?.stages,
+                  })}
+                />
+              )}
               {audience.error && (
                 <p className={cn("text-xs", audience.status === "FAILED" ? "text-destructive" : "text-amber-700 dark:text-amber-400")}>
                   {audience.error}
@@ -382,3 +443,14 @@ export const AdsCrmAudiences: FC<{ account: AdAccount }> = ({ account }) => {
     </section>
   );
 };
+
+const AudienceChips: FC<{ chips: string[] }> = ({ chips }) =>
+  chips.length > 0 && (
+    <div className="mt-1 flex flex-wrap gap-1">
+      {chips.map((chip) => (
+        <span key={chip} className="bg-muted text-muted-foreground rounded px-1.5 py-0.5 text-[11px]">
+          {chip}
+        </span>
+      ))}
+    </div>
+  );

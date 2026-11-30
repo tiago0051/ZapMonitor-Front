@@ -554,8 +554,33 @@ type AdCreativeAsset = {
 
 type AdCrmAudienceKind = "CUSTOM" | "LOOKALIKE";
 
-// REENGAGE: veio dos anúncios nos últimos 90 dias, conversou e não comprou
+// REENGAGE: veio dos anúncios na janela (90 dias por padrão), conversou e não comprou
 type AdCrmAudienceSource = "WON" | "OPEN" | "ALL" | "REENGAGE" | "DISQUALIFIED";
+
+// Filtros extras do público do CRM, aplicados a cada envio à Meta
+type AdCrmAudienceFilters = {
+  // Etapas do funil escolhido
+  stageIds: string[];
+  // Origem do negócio; reengajar já é só de anúncio
+  origins: SegmentOrigin[];
+  // Negócio criado nos últimos N dias (em reengajar é a janela de chegada)
+  createdWithinDays: number | null;
+  // Clientes e desqualificados: ganho ou perdido nos últimos N dias
+  closedWithinDays: number | null;
+  minValue: number | null;
+  maxValue: number | null;
+  ownerUserIds: string[];
+  // Nota mínima da análise de IA do negócio
+  minAiScore: number | null;
+  // Regras da ficha: segmento salvo ou montado na hora
+  segment: { segmentId: string | null; rules: SegmentRules | null } | null;
+  // Em negociação e todos: tirar quem já comprou
+  excludeBuyers: boolean;
+  // Tirar quem pediu para não receber mensagens
+  excludeOptOuts: boolean;
+};
+
+type AdCrmAudiencePreview = { contacts: number; validPhones: number; minimum: number };
 
 type AdCrmAudience = {
   id: string;
@@ -576,6 +601,7 @@ type AdCrmAudience = {
   controlStartedAt: string | null;
   // Desqualificados: motivos de perda que contam
   lostReasonIds: string[];
+  filters: AdCrmAudienceFilters;
 };
 
 type AdAudienceLiftGroup = { members: number; conversions: number; rate: number | null };

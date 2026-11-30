@@ -526,11 +526,32 @@ export const metaAdsService = {
       ratio?: number | null;
       // Grupo de controle: 0 (sem) ou de 5 a 50%
       controlPercent?: number;
+      filters?: Partial<AdCrmAudienceFilters>;
     };
   }): Promise<AdCrmAudience> => {
     const response = await api.post(`/client/${params.clientId}/meta-ads/account/${params.accountId}/crm-audience`, body, {
       timeout: 180000,
     });
+    return response.data;
+  },
+
+  // Quantos contatos o público pegaria hoje, sem criar
+  previewCrmAudience: async ({
+    params,
+    body,
+  }: MetaAdsAccountParams & {
+    body: {
+      source: AdCrmAudienceSource;
+      pipelineId: string | null;
+      lostReasonIds?: string[];
+      filters?: Partial<AdCrmAudienceFilters>;
+    };
+  }): Promise<AdCrmAudiencePreview> => {
+    const response = await api.post<AdCrmAudiencePreview>(
+      `/client/${params.clientId}/meta-ads/account/${params.accountId}/crm-audience/preview`,
+      body,
+      { timeout: 60000 },
+    );
     return response.data;
   },
 
