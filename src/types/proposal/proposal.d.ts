@@ -56,6 +56,11 @@ type ProposalUpdateBody = Partial<
   Pick<Proposal, "title" | "customerName" | "customerCompany" | "customerEmail" | "sections" | "paymentTerms" | "terms" | "validUntil">
 > & { items?: Omit<ProposalItem, "total">[] };
 
+/** Troca da conversa de ajuste com a IA; a conversa vive só enquanto o editor está aberto. */
+type ProposalAdjustTurn = { role: "USER" | "AI"; text: string };
+
+type ProposalAdjustResult = { proposal: Proposal; reply: string; changed: string[] };
+
 type ProposalTemplateSection = { kind: ProposalSectionKind; title: string; instructions: string };
 
 type ProposalTemplate = {

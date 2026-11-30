@@ -11,9 +11,10 @@ import { requestErrorHandling } from "@/utils/request";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { AlertTriangle, Copy, Download, FileText, Loader2, Mail, MessageCircle, Sparkles, Trash2 } from "lucide-react";
-import { useState, type FC } from "react";
+import { useCallback, useState, type FC } from "react";
 import { toast } from "sonner";
 import { ProposalDocument } from "@/pages/proposal/proposalDocument";
+import { ProposalAdjustChat } from "./proposalAdjustChat";
 import { isProposalLocked, proposalStatusInfo, viewSummary } from "./proposalUtils";
 
 type ItemRow = Omit<ProposalItem, "quantity" | "unitPrice" | "discountPercent" | "total"> & {
@@ -72,6 +73,8 @@ export const ProposalEditorDialog: FC<{ proposalId: string; onClose: () => void 
   const { client, can } = useClientContext();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [adjusting, setAdjusting] = useState(false);
+  const onAdjustBusy = useCallback((value: boolean) => setAdjusting(value), []);
 
   const proposalQuery = useQuery({
     queryKey: ["proposal", client.id, proposalId],
@@ -178,7 +181,7 @@ export const ProposalEditorDialog: FC<{ proposalId: string; onClose: () => void 
   const editItem = (index: number, changes: Partial<ItemRow>) =>
     current && edit({ items: current.items.map((row, i) => (i === index ? { ...row, ...changes } : row)) });
 
-  const busy = save.isPending || ai.isPending || pdf.isPending || whatsapp.isPending || email.isPending || link.isPending;
+  const busy = adjusting || save.isPending || ai.isPending || pdf.isPending || whatsapp.isPending || email.isPending || link.isPending;
   const canShare = !!proposal && !isDirty && proposal.status !== "PENDING_APPROVAL" && proposal.items.length > 0 && !locked;
   const total = current?.items.reduce((sum, row) => sum + rowTotal(row), 0) ?? 0;
 
@@ -406,6 +409,16 @@ export const ProposalEditorDialog: FC<{ proposalId: string; onClose: () => void 
                       {ai.isPending ? "Escrevendo..." : "Reescrever com a IA"}
                     </Button>
                   </div>
+                )}
+
+                {!locked && (
+                  <ProposalAdjustChat
+                    proposal={proposal}
+                    disabled={isDirty || (busy && !adjusting)}
+                    disabledReason={isDirty ? "Salve ou descarte suas alterações antes de pedir ajustes" : undefined}
+                    onApplied={(updated, message) => applyResult(updated, message)}
+                    onBusyChange={onAdjustBusy}
+                  />
                 )}
               </div>
 

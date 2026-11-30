@@ -34,6 +34,10 @@ export const proposalService = {
 
   writeWithAi: async (clientId: string, id: string): Promise<Proposal> => (await api.post(`${base(clientId)}/${id}/ai`)).data,
 
+  /** Pede à IA um ajuste no texto; volta a proposta, a resposta da IA e as seções que mudaram. */
+  adjustWithAi: async (clientId: string, id: string, instruction: string, history: ProposalAdjustTurn[]): Promise<ProposalAdjustResult> =>
+    (await api.post(`${base(clientId)}/${id}/ai/adjust`, { instruction, history })).data,
+
   decideDiscount: async (clientId: string, id: string, approve: boolean): Promise<Proposal> =>
     (await api.post(`${base(clientId)}/${id}/discount`, { approve })).data,
 
