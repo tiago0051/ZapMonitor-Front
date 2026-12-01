@@ -31,6 +31,7 @@ export const skipReasonLabel: Record<string, string> = {
   OPTED_OUT: "Pediu para não receber marketing",
   INVALID_PHONE: "Número inválido",
   FREQUENCY_CAP: "Recebeu outra campanha de marketing há pouco",
+  BLOCKED: "Contato bloqueado",
 };
 
 export const optOutSourceLabel: Record<BroadcastOptOut["source"], string> = {
