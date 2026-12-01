@@ -77,7 +77,7 @@ type AppointmentReminder = {
   contactId: string | null;
   phoneNumber: string | null;
   status: "SENT" | "FAILED" | "SKIPPED";
-  skipReason: "NO_PHONE" | "NO_TEMPLATE" | "SUPERSEDED" | "CANCELED" | null;
+  skipReason: "NO_PHONE" | "NO_TEMPLATE" | "SUPERSEDED" | "CANCELED" | "BLOCKED" | null;
   errorMessage: string | null;
   sentAt: string | null;
   response: "CONFIRMED" | "RESCHEDULE" | null;

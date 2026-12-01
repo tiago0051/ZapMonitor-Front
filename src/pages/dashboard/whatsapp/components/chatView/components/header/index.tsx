@@ -5,6 +5,7 @@ import { formatPhoneNumber } from "@/utils/formatString";
 import {
   ArrowLeft,
   ArrowRightLeft,
+  Ban,
   Briefcase,
   CalendarPlus,
   Forward,
@@ -22,6 +23,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -37,6 +39,8 @@ import { CallButton } from "@/pages/dashboard/whatsapp/calls/callButton";
 import { contactDisplayName } from "@/pages/dashboard/whatsapp/contactDisplayName";
 import { EndServiceDialog } from "../endServiceDialog";
 import { TransferDialog } from "../transferDialog";
+import { BlockContactDialog } from "@/pages/dashboard/whatsapp/block/blockContactDialog";
+import { useContactBlock } from "@/pages/dashboard/whatsapp/block/useContactBlock";
 
 interface HeaderProps {
   contact: WhatsappContactMessage;
@@ -54,6 +58,9 @@ export const Header: FC<HeaderProps> = ({ contact, contactService, serviceAction
   const { isEndDialogOpen, setIsEndDialogOpen } = serviceActions;
   const [isDealsDialogOpen, setIsDealsDialogOpen] = useState(false);
   const [isScheduleOpen, setIsScheduleOpen] = useState(false);
+  const [isBlockOpen, setIsBlockOpen] = useState(false);
+  const contactBlock = useContactBlock(contact.id);
+  const isBlocked = !!contact.blockedAt;
   // Agendar só aparece com o Google Agenda conectado (ou caído, para o diálogo avisar); uma consulta por cliente
   const appointmentOptions = useQuery({
     meta: { errorHandledInline: true },
@@ -71,7 +78,9 @@ export const Header: FC<HeaderProps> = ({ contact, contactService, serviceAction
   const showEndInMenu = canEnd && primaryAction !== "end";
   // Transferir só existe no menu "⋯", que então aparece também no computador
   const canTransfer = serviceActions.canTransferToOthers;
-  const hasMenu = canUseCrm || canSchedule || canForward || showEndInMenu || canTransfer;
+  // Bloquear fica no menu "⋯", que então aparece também no computador
+  const canBlock = contactBlock.canBlock;
+  const hasMenu = canUseCrm || canSchedule || canForward || showEndInMenu || canTransfer || canBlock;
 
   return (
     <header className="bg-card border-border flex flex-shrink-0 items-center gap-1.5 border-b px-2 py-2.5 sm:gap-2 sm:px-3 sm:py-3 md:px-5">
@@ -89,7 +98,15 @@ export const Header: FC<HeaderProps> = ({ contact, contactService, serviceAction
         <p className="text-foreground truncate text-sm font-semibold">
           {contactDisplayName(contact, formatPhoneNumber(contact.phoneNumber))}
         </p>
-        <p className="text-muted-foreground truncate text-xs">{formatPhoneNumber(contact.phoneNumber)}</p>
+        <p className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
+          <span className="truncate">{formatPhoneNumber(contact.phoneNumber)}</span>
+          {isBlocked && (
+            <span className="bg-destructive/10 text-destructive inline-flex flex-shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[11px] font-medium">
+              <Ban className="h-3 w-3" aria-hidden />
+              Bloqueado
+            </span>
+          )}
+        </p>
       </div>
       <div className="flex flex-shrink-0 items-center gap-1">
         {onSearch && (
@@ -103,7 +120,7 @@ export const Header: FC<HeaderProps> = ({ contact, contactService, serviceAction
             <Search className="h-4 w-4" />
           </button>
         )}
-        <CallButton contact={contact} contactService={contactService} />
+        {!isBlocked && <CallButton contact={contact} contactService={contactService} />}
         {canSchedule && (
           <button
             type="button"
@@ -186,7 +203,7 @@ export const Header: FC<HeaderProps> = ({ contact, contactService, serviceAction
                 aria-label="Mais ações"
                 className={cn(
                   "hover:bg-muted text-muted-foreground flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg transition-colors",
-                  !canTransfer && "sm:hidden",
+                  !canTransfer && !canBlock && "sm:hidden",
                 )}
               >
                 <MoreHorizontal className="h-4 w-4" />
@@ -244,6 +261,24 @@ export const Header: FC<HeaderProps> = ({ contact, contactService, serviceAction
                   Encerrar
                 </DropdownMenuItem>
               )}
+              {canBlock && (
+                <>
+                  {(canTransfer || canSchedule || canUseCrm || canForward || serviceActions.canAssumeService || showEndInMenu) && (
+                    <DropdownMenuSeparator />
+                  )}
+                  {isBlocked ? (
+                    <DropdownMenuItem disabled={contactBlock.isPending} onSelect={() => contactBlock.unblock()}>
+                      <Ban className="h-4 w-4" />
+                      Desbloquear contato
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem variant="destructive" disabled={contactBlock.isPending} onSelect={() => setIsBlockOpen(true)}>
+                      <Ban className="h-4 w-4" />
+                      Bloquear contato
+                    </DropdownMenuItem>
+                  )}
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
@@ -253,6 +288,14 @@ export const Header: FC<HeaderProps> = ({ contact, contactService, serviceAction
             onOpenChange={setIsEndDialogOpen}
             contactName={contactName}
             onConfirm={serviceActions.endService}
+          />
+        )}
+        {canBlock && (
+          <BlockContactDialog
+            open={isBlockOpen}
+            onOpenChange={setIsBlockOpen}
+            contactName={contactName}
+            onConfirm={(reason) => contactBlock.block(reason)}
           />
         )}
         {canTransfer && <TransferDialog contact={contact} contactName={contactName} serviceActions={serviceActions} />}

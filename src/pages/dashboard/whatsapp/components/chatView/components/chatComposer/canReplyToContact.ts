@@ -4,5 +4,6 @@ import { isBefore } from "date-fns";
 export const canReplyToContact = (contact: WhatsappContactMessage, contactService?: WhatsappContactService) => {
   const isReplyTimeExpired = contact.replyTimeExpiredAt ? isBefore(new Date(contact.replyTimeExpiredAt), new Date()) : false;
 
-  return { isReplyTimeExpired, canSendMessage: !!contactService?.canBeSentMessage && !isReplyTimeExpired };
+  // Bloqueado não recebe nada; a tela já reage ao bloqueio antes de o atendimento ser recarregado
+  return { isReplyTimeExpired, canSendMessage: !!contactService?.canBeSentMessage && !isReplyTimeExpired && !contact.blockedAt };
 };

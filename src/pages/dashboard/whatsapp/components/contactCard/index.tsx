@@ -3,7 +3,7 @@ import { type DetailedHTMLProps, type FC } from "react";
 import { WhatsappMessageType } from "@/enums/whatsappMessageType.enum";
 import { cn } from "@/lib/utils";
 import { differenceInHours, differenceInMinutes, format } from "date-fns";
-import { AlertCircle, UserRound } from "lucide-react";
+import { AlertCircle, Ban, UserRound } from "lucide-react";
 import { Message } from "./components/message";
 import { ContactAvatar } from "@/components/contact-avatar";
 import { formatConversationTime } from "@/utils/formatString";
@@ -97,7 +97,7 @@ export const ContactCard: FC<ContactCardProps> = ({ contact, active, onClick, hi
   // Na conversa aberta o rascunho já está na caixa de mensagem
   const draftPreview = useDraftPreview(contact.id);
   const showDraft = !!draftPreview && !active;
-  const expirationStatus = getExpirationStatus(contact.replyTimeExpiredAt, now);
+  const expirationStatus = contact.blockedAt ? null : getExpirationStatus(contact.replyTimeExpiredAt, now);
 
   const isWaiting = contact.serviceStatus === WhatsappServiceStatus.WAITING_ATTENDANT && !!contact.queueEnteredAt;
   const waitMinutes = isWaiting ? Math.max(0, differenceInMinutes(now, new Date(contact.queueEnteredAt as string))) : 0;
@@ -172,6 +172,12 @@ export const ContactCard: FC<ContactCardProps> = ({ contact, active, onClick, hi
             </div>
           )}
           <div className="flex flex-wrap items-center gap-1.5">
+            {contact.blockedAt && (
+              <span className="bg-destructive/10 text-destructive flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] leading-none font-medium">
+                <Ban className="h-3 w-3" aria-hidden />
+                Bloqueado
+              </span>
+            )}
             {contact.categories &&
               contact.categories.slice(0, 2).map((t) => (
                 <span

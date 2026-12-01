@@ -20,6 +20,7 @@ type Permission =
   | "api.manage"
   | "contacts.view"
   | "contacts.manage"
+  | "contacts.block"
   | "crm.view"
   | "crm.viewAll"
   | "crm.manage"

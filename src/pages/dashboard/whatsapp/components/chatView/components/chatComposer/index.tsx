@@ -7,6 +7,7 @@ import { DialogSendTemplate } from "../dialogSendTemplate";
 import { ReplyBlockedNotice } from "../replyBlockedNotice";
 import { canReplyToContact } from "./canReplyToContact";
 import { NoteComposer } from "@/pages/dashboard/whatsapp/notes/noteComposer";
+import { BlockedNotice } from "@/pages/dashboard/whatsapp/block/blockedNotice";
 
 type ChatComposerProps = {
   contact: WhatsappContactMessage;
@@ -38,7 +39,9 @@ export const ChatComposer: FC<ChatComposerProps> = ({
   const { isReplyTimeExpired, canSendMessage } = canReplyToContact(contact, contactService);
 
   let replyContent: ReactNode = null;
-  if (canSendMessage)
+  // Bloqueado vem antes de tudo: nem mensagem nem modelo saem para o número
+  if (contact.blockedAt) replyContent = <BlockedNotice contact={contact} />;
+  else if (canSendMessage)
     replyContent = (
       <CreateMessageBar
         contact={contact}

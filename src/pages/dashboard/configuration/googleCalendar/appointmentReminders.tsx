@@ -56,6 +56,7 @@ const skipLabel: Record<NonNullable<AppointmentReminder["skipReason"]>, string> 
   NO_TEMPLATE: "Sem modelo para a janela fechada",
   SUPERSEDED: "Substituído por um lembrete mais próximo",
   CANCELED: "Agendamento desmarcado",
+  BLOCKED: "Contato bloqueado",
 };
 
 const reminderStatus = (reminder: AppointmentReminder) => {

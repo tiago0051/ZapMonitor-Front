@@ -14,6 +14,7 @@ import { Link, useNavigate } from "react-router";
 import { useDebounceValue } from "usehooks-ts";
 import { contactDisplayName, duplicateContactFromError, type DuplicateContact } from "./contactUtils";
 import { ImportContactsDialog } from "./components/importContactsDialog";
+import { BlockedContactsDialog } from "./components/blockedContactsDialog";
 import { ContactBulkActions } from "./components/contactBulkActions";
 import { SegmentBuilder, segmentSelectClassName } from "@/components/segment/segmentBuilder";
 import { emptySegmentRules, segmentConditionError, segmentRulesError } from "@/components/segment/segmentUtils";
@@ -224,6 +225,7 @@ export const Contacts = () => {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {can("contacts.block") && <BlockedContactsDialog />}
           {can("contacts.manage") && <ImportContactsDialog />}
           <DialogNewContact />
         </div>

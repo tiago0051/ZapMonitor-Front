@@ -19,4 +19,7 @@ type WhatsappContactMessage = {
   userIdInService: string | null;
   queueEnteredAt: string | null;
   replyTimeExpiredAt: string;
+  // Preenchido quando a equipe bloqueou o número: nada entra nem sai
+  blockedAt?: string | null;
+  blockReason?: string | null;
 };

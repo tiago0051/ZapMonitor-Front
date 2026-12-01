@@ -84,7 +84,7 @@ type BroadcastRecipient = {
   name: string | null;
   contactId: string | null;
   status: BroadcastRecipientStatus;
-  skipReason: "OPTED_OUT" | "INVALID_PHONE" | "FREQUENCY_CAP" | null;
+  skipReason: "OPTED_OUT" | "INVALID_PHONE" | "FREQUENCY_CAP" | "BLOCKED" | null;
   errorCode: number | null;
   errorMessage: string | null;
   variables: Record<string, string> | null;
