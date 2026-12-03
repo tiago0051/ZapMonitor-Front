@@ -27,11 +27,11 @@ const RecoveryCodesDialog: FC<{ codes: string[] | null; onClose: () => void }> =
   const text = codes?.join("\n") ?? "";
 
   const download = () => {
-    const blob = new Blob([`Códigos de recuperação do ZapMonitor\nCada código vale uma vez.\n\n${text}\n`], { type: "text/plain" });
+    const blob = new Blob([`Códigos de recuperação do ZScale\nCada código vale uma vez.\n\n${text}\n`], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "zapmonitor-codigos-de-recuperacao.txt";
+    link.download = "zscale-codigos-de-recuperacao.txt";
     link.click();
     URL.revokeObjectURL(url);
   };

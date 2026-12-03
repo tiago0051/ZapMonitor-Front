@@ -80,7 +80,7 @@ export function LoginForm({ className, onLoginSuccess, redirectTo = "/auth/selec
           <ShieldCheck className="text-primary h-8 w-8" />
           <h1 className="text-2xl font-bold">Verificação em duas etapas</h1>
           <p className="text-muted-foreground text-sm text-balance">
-            Abra o app autenticador no celular e digite o código de 6 dígitos do ZapMonitor.
+            Abra o app autenticador no celular e digite o código de 6 dígitos do ZScale.
           </p>
         </div>
         <div className="grid gap-2">

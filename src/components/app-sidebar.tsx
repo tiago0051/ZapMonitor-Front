@@ -219,9 +219,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton tooltip={"Início"} asChild>
               <Link to={baseUrl}>
-                <p className="text-foreground text-[10px] font-bold">ZM</p>
-                <p className="bg-foreground rounded-sm px-2 text-2xl font-bold text-white">
-                  Zap<span className="text-primary">Monitor</span>
+                <img src="/favicon.svg" alt="" className="size-6 shrink-0 rounded-sm" />
+                <p className="text-foreground text-2xl font-bold">
+                  Z<span className="text-primary">Scale</span>
                 </p>
               </Link>
             </SidebarMenuButton>

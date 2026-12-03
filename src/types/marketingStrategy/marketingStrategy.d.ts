@@ -2,7 +2,7 @@ type MarketingGoal = "SALES" | "LEADS" | "LAUNCH" | "AWARENESS" | "RECURRENCE";
 type MarketingChannel = "META_ADS" | "GOOGLE_ADS" | "TIKTOK_ADS" | "SOCIAL" | "WHATSAPP_BASE" | "EMAIL";
 type MarketingStrategyStatus = "GENERATING" | "READY" | "FAILED" | "ARCHIVED";
 type MarketingStepStatus = "TODO" | "DOING" | "DONE" | "SKIPPED";
-// O módulo do ZapMonitor que executa o passo
+// O módulo do ZScale que executa o passo
 type MarketingStepAction =
   | "AD_CAMPAIGN"
   | "SOCIAL_POST"

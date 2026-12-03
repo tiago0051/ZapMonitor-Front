@@ -103,7 +103,7 @@ export const SegmentIntelligence: FC = () => {
     <section className="space-y-3">
       {confirmDialog}
       <div>
-        <h3 className="text-base font-semibold">Inteligência do ZapMonitor no seu segmento</h3>
+        <h3 className="text-base font-semibold">Inteligência do ZScale no seu segmento</h3>
         <p className="text-muted-foreground text-sm">
           O que está vendendo para outros clientes do mesmo ramo, para você aproveitar nos seus anúncios.
         </p>
@@ -116,7 +116,7 @@ export const SegmentIntelligence: FC = () => {
 
       {data && !data.segment && (
         <p className="text-muted-foreground rounded-lg border p-3 text-sm">
-          O segmento da sua empresa ainda não foi definido. A equipe do ZapMonitor cuida disso e, assim que estiver definido, esta área
+          O segmento da sua empresa ainda não foi definido. A equipe do ZScale cuida disso e, assim que estiver definido, esta área
           mostra o que funciona para negócios do mesmo ramo. Você não precisa fazer nada.
         </p>
       )}

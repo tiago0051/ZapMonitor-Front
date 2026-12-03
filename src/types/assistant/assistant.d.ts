@@ -1,4 +1,4 @@
-// Assistente do ZapMonitor: conversa que propõe planos; cada passo é aprovado por quem tem a permissão dele
+// Assistente do ZScale: conversa que propõe planos; cada passo é aprovado por quem tem a permissão dele
 
 type AssistantToolKind = "READ" | "CHANGE" | "SENSITIVE";
 

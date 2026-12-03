@@ -10,7 +10,7 @@ type RoutingFieldsProps = {
   routing: AdDraftRouting;
   options: Options;
   disabled: boolean;
-  // Campanha criada na Meta: número e página fazem parte do anúncio e não mudam; o resto é do ZapMonitor e muda
+  // Campanha criada na Meta: número e página fazem parte do anúncio e não mudam; o resto é do ZScale e muda
   destinationLocked?: boolean;
   onChange: (routing: AdDraftRouting) => void;
 };

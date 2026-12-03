@@ -8,7 +8,7 @@ export const crmTextareaClassName =
   "border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 flex min-h-20 w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] disabled:opacity-50";
 
 // Cores sugeridas para novas etapas, na ordem em que são criadas
-export const stageColorOptions = ["#3b82f6", "#8b5cf6", "#f59e0b", "#06b6d4", "#ec4899", "#64748b", "#22c55e", "#ef4444"];
+export const stageColorOptions = ["#3b82f6", "#8b5cf6", "#f59e0b", "#06b6d4", "#ec4899", "#64748b", "#00c950", "#ef4444"];
 
 export const dealStatusLabel: Record<DealStatus, string> = {
   OPEN: "Aberto",

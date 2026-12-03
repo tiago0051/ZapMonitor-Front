@@ -196,7 +196,7 @@ type AdLead = {
   metaAdId: string | null;
   metaCampaignId: string | null;
   fields: { name: string; values: string[] }[];
-  // Telefone digitado no ZapMonitor; tem prioridade sobre o do formulário
+  // Telefone digitado no ZScale; tem prioridade sobre o do formulário
   manualPhone: string | null;
   status: AdLeadStatus;
   error: string | null;
@@ -1056,7 +1056,7 @@ type PlatformAvailableAccount = {
   linked: boolean;
 };
 
-// Link do ZapMonitor que vai no anúncio do YouTube ou do TikTok
+// Link do ZScale que vai no anúncio do YouTube ou do TikTok
 type AdTrackedLink = {
   id: string;
   platform: AdPlatform;

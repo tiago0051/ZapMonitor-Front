@@ -371,7 +371,7 @@ export const EmailSenders = () => {
           <ErrorState message="Não foi possível buscar os remetentes." onRetry={() => query.refetch()} isRetrying={query.isFetching} />
         )}
         {query.isSuccess && query.data.length === 0 && (
-          <EmptyState title="Nenhum remetente" description="Cadastre o domínio da empresa para enviar e-mails pelo ZapMonitor." />
+          <EmptyState title="Nenhum remetente" description="Cadastre o domínio da empresa para enviar e-mails pelo ZScale." />
         )}
         {!!query.data?.length && (
           <ul className="grid gap-3">

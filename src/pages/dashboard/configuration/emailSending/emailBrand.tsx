@@ -133,7 +133,7 @@ const BrandForm: FC<{ brand: EmailBrand }> = ({ brand }) => {
           className={crmTextareaClassName}
         />
         <p className="text-muted-foreground text-xs">
-          Nome e endereço da empresa vão em todo e-mail de marketing, junto do link de descadastro (que o ZapMonitor acrescenta sozinho).
+          Nome e endereço da empresa vão em todo e-mail de marketing, junto do link de descadastro (que o ZScale acrescenta sozinho).
         </p>
       </div>
       {canEdit && (

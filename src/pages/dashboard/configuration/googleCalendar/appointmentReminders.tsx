@@ -192,7 +192,7 @@ const AppointmentRemindersForm: FC<AppointmentRemindersProps & { initial: Appoin
             Lembretes de agendamento
           </CardTitle>
           <CardDescription>
-            O ZapMonitor lê a agenda e manda o lembrete pelo WhatsApp na antecedência escolhida. O contato confirma ou pede para remarcar
+            O ZScale lê a agenda e manda o lembrete pelo WhatsApp na antecedência escolhida. O contato confirma ou pede para remarcar
             por botão, e a resposta aparece no evento: ✅ verde quando confirma, 🔁 laranja quando quer remarcar.
           </CardDescription>
         </div>

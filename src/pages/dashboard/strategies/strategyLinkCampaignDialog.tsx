@@ -15,7 +15,7 @@ type Props = { strategy: MarketingStrategy; onClose: () => void; onSaved: (strat
 
 const platformLabel: Record<LinkableCampaign["platform"], string> = { META: "Meta", GOOGLE: "YouTube", TIKTOK: "TikTok" };
 
-/** Liga à estratégia uma campanha que já existe na conta (criada antes ou fora do ZapMonitor). */
+/** Liga à estratégia uma campanha que já existe na conta (criada antes ou fora do ZScale). */
 export const StrategyLinkCampaignDialog: FC<Props> = ({ strategy, onClose, onSaved }) => {
   const { client } = useClientContext();
   const [search, setSearch] = useState("");

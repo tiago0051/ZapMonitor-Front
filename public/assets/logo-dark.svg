@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 110">
+  <title>ZScale</title>
+  <rect fill="#1d293d" width="110" height="110" rx="16" ry="16"/>
+  <path fill="#fff" d="M6.95,80.77v-9.39l27.07-33.43H10v-8.72h37.72v8.09l-28.23,34.77h29.32v8.68H6.95Z"/>
+  <path fill="#00c950" d="M103,29.23H70A13,13 0 0 0 57,42.23V46.5A13,13 0 0 0 70,59.5H90A4,4 0 0 1 94,63.5V67.8A4,4 0 0 1 90,71.8H57V80.77H90A13,13 0 0 0 103,67.77V63.5A13,13 0 0 0 90,50.5H70A4,4 0 0 1 66,46.5V42.2A4,4 0 0 1 70,38.2H103Z"/>
+  <text x="132" y="76" font-family="Geist, Inter, 'Helvetica Neue', Arial, sans-serif" font-size="58" font-weight="700" fill="#fff">Z<tspan fill="#4ade80">Scale</tspan></text>
+</svg>
