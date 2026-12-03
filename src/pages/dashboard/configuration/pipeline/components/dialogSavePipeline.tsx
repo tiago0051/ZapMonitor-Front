@@ -31,7 +31,7 @@ const buildDefaultStages = (): StageDraft[] => [
   { key: newKey(), name: "Novo lead", color: stageColorOptions[0], type: "OPEN" },
   { key: newKey(), name: "Em negociação", color: stageColorOptions[1], type: "OPEN" },
   { key: newKey(), name: "Proposta enviada", color: stageColorOptions[2], type: "OPEN" },
-  { key: newKey(), name: "Ganho", color: "#22c55e", type: "WON", conversionEvent: "PURCHASE" },
+  { key: newKey(), name: "Ganho", color: "#00c950", type: "WON", conversionEvent: "PURCHASE" },
   { key: newKey(), name: "Perdido", color: "#ef4444", type: "LOST" },
 ];
 

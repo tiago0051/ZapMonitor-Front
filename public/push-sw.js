@@ -1,20 +1,20 @@
-/* Notificações em segundo plano do ZapMonitor (Web Push). Importado pelo service worker gerado pelo vite-plugin-pwa. */
+/* Notificações em segundo plano do ZScale (Web Push). Importado pelo service worker gerado pelo vite-plugin-pwa. */
 
 self.addEventListener("push", (event) => {
   let payload = {};
   try {
     payload = event.data ? event.data.json() : {};
   } catch {
-    payload = { title: "ZapMonitor", body: event.data ? event.data.text() : "" };
+    payload = { title: "ZScale", body: event.data ? event.data.text() : "" };
   }
 
   event.waitUntil(
     (async () => {
-      // Com o ZapMonitor aberto e em foco, o próprio chat já avisa: não repete a notificação
+      // Com o ZScale aberto e em foco, o próprio chat já avisa: não repete a notificação
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       if (windows.some((client) => client.focused && client.visibilityState === "visible")) return;
 
-      await self.registration.showNotification(payload.title || "ZapMonitor", {
+      await self.registration.showNotification(payload.title || "ZScale", {
         body: payload.body || "",
         tag: payload.tag,
         // Uma notificação nova do mesmo contato substitui a anterior e avisa de novo
@@ -34,7 +34,7 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-      // Reaproveita uma janela do ZapMonitor já aberta, levando-a para a conversa
+      // Reaproveita uma janela do ZScale já aberta, levando-a para a conversa
       const existing = windows.find((client) => new URL(client.url).origin === self.location.origin);
       if (existing) {
         await existing.focus();

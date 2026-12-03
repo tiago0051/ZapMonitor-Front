@@ -2,13 +2,13 @@
 trigger: manual
 ---
 
-# ZapMonitor — Documento de Padrões de Design
+# ZScale — Documento de Padrões de Design
 
 ## 1. Identidade da Marca
 
 ### Nome e Logotipo
 
-- **Nome do produto:** ZapMonitor
+- **Nome do produto:** ZScale
 - **Abreviação:** ZM (usada no sidebar colapsado)
 - **Tipografia do logo:**
   - `Zap` — texto branco sobre fundo escuro (`#1D293D`), `font-bold`, `text-2xl`

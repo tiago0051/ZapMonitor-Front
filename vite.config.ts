@@ -22,11 +22,11 @@ export default defineConfig(({ mode }) => {
         includeAssets: ["favicon.svg", "icons/apple-touch-icon.png"],
         // generates 'manifest.webmanifest' file on build
         manifest: {
-          name: "ZapMonitor Whatsapp CRM",
-          short_name: "ZapMonitor",
+          name: "ZScale: WhatsApp, CRM e anúncios",
+          short_name: "ZScale",
           start_url: "/auth/select_client",
           background_color: "#ffffff",
-          theme_color: "#000000",
+          theme_color: "#1d293d",
           icons: [
             {
               src: "/icons/icon-192.png",

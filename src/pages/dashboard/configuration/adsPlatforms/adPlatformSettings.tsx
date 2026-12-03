@@ -36,7 +36,7 @@ const COPY: Record<ConnectablePlatform, { title: string; description: string; co
   TIKTOK: {
     title: "Anúncios do TikTok",
     description:
-      "Autorize o ZapMonitor no TikTok for Business. As campanhas, grupos e anúncios dos anunciantes escolhidos entram no gestor com as métricas do dia.",
+      "Autorize o ZScale no TikTok for Business. As campanhas, grupos e anúncios dos anunciantes escolhidos entram no gestor com as métricas do dia.",
     connect: "Conectar com o TikTok",
     empty: "Entre com um usuário do TikTok for Business que administre os anunciantes da empresa e autorize todos os acessos.",
     env: "TIKTOK_APP_ID e TIKTOK_APP_SECRET no servidor, e o endereço /tiktok-ads/callback cadastrado no app do TikTok",
@@ -235,7 +235,7 @@ export const AdPlatformSettings: FC<{ platform: ConnectablePlatform }> = ({ plat
             <div className="flex flex-wrap items-center gap-2 border-t pt-4">
               {isConfirmingDisconnect ? (
                 <>
-                  <p className="text-sm">Desconectar apaga a cópia das contas no ZapMonitor. Nada muda na plataforma.</p>
+                  <p className="text-sm">Desconectar apaga a cópia das contas no ZScale. Nada muda na plataforma.</p>
                   <Button size="sm" variant="destructive" disabled={disconnect.isPending} onClick={() => disconnect.mutate({ params })}>
                     Desconectar
                   </Button>

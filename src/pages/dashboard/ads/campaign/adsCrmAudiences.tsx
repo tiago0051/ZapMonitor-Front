@@ -108,7 +108,7 @@ export const AdsCrmAudiences: FC<{ account: AdAccount }> = ({ account }) => {
       title: `Apagar o público "${audience.name}"?`,
       description: audience.metaAudienceId
         ? "Ele é apagado também na Meta e sai dos conjuntos que o usam. Não dá para desfazer."
-        : "Ele sai do ZapMonitor. Não dá para desfazer.",
+        : "Ele sai do ZScale. Não dá para desfazer.",
       confirmLabel: "Apagar público",
       destructive: true,
     });
@@ -428,7 +428,7 @@ export const AdsCrmAudiences: FC<{ account: AdAccount }> = ({ account }) => {
                   variant="ghost"
                   className="h-8 w-8"
                   aria-label={`Apagar ${audience.name}`}
-                  title="Apagar no ZapMonitor e na Meta"
+                  title="Apagar no ZScale e na Meta"
                   disabled={remove.isPending}
                   onClick={() => confirmRemove(audience)}
                 >

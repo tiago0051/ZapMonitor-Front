@@ -27,7 +27,7 @@ type OwnerClient = {
   services: number;
   // Vencimento do plano
   plan?: PlanStatus;
-  // Segmento da inteligência de anúncios (definido pela equipe do ZapMonitor)
+  // Segmento da inteligência de anúncios (definido pela equipe do ZScale)
   adSegment: string | null;
   // O cliente pediu para não participar da inteligência compartilhada
   adIntelligenceOptOut: boolean;

@@ -116,7 +116,7 @@ export const AdsLeads = () => {
           <DialogTitle>Informar telefone</DialogTitle>
           <DialogDescription>
             O formulário não trouxe um telefone válido. O lead será processado de novo com este número, que fica registrado como informado
-            no ZapMonitor.
+            no ZScale.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -199,7 +199,7 @@ export const AdsLeads = () => {
                   <TableCell className="text-sm">{leadAnswer(lead, ["full_name", "nome", "nome completo"]) ?? "—"}</TableCell>
                   <TableCell className="text-sm whitespace-nowrap">
                     {lead.manualPhone ? (
-                      <span title="Informado no ZapMonitor">{lead.manualPhone} (informado)</span>
+                      <span title="Informado no ZScale">{lead.manualPhone} (informado)</span>
                     ) : (
                       (leadAnswer(lead, ["phone_number", "telefone", "celular", "whatsapp"]) ?? "—")
                     )}

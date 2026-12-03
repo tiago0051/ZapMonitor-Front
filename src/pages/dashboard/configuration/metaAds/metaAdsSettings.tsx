@@ -126,7 +126,7 @@ export const MetaAdsSettings = () => {
           <CardTitle>{adsEnabled ? "Anúncios da Meta" : "Conexão com a Meta"}</CardTitle>
           <CardDescription>
             {adsEnabled
-              ? "Conecte a Meta e vincule as contas de anúncio que o ZapMonitor vai acompanhar. Nada muda na Meta por aqui: as contas são só lidas e copiadas a cada 6 horas."
+              ? "Conecte a Meta e vincule as contas de anúncio que o ZScale vai acompanhar. Nada muda na Meta por aqui: as contas são só lidas e copiadas a cada 6 horas."
               : "Conecte a Meta para publicar no Facebook e no Instagram pelas Postagens e ler a identidade da marca. A página e o Instagram são escolhidos em Identidade da marca."}
           </CardDescription>
         </div>
@@ -275,7 +275,7 @@ export const MetaAdsSettings = () => {
             <div className="flex flex-wrap items-center gap-2 border-t pt-4">
               {isConfirmingDisconnect ? (
                 <>
-                  <p className="text-sm">Desconectar apaga a cópia de todas as contas no ZapMonitor. Nada muda na Meta.</p>
+                  <p className="text-sm">Desconectar apaga a cópia de todas as contas no ZScale. Nada muda na Meta.</p>
                   <Button
                     size="sm"
                     variant="destructive"

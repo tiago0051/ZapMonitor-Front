@@ -187,7 +187,7 @@ const FlowFollowUpDialog: FC<FlowFollowUpDialogProps> = ({ clientId, initial, wh
         <DialogHeader>
           <DialogTitle>Follow-up</DialogTitle>
           <DialogDescription>
-            Quando o contato para de responder enquanto a IA ou uma pergunta do fluxo espera por ele, o ZapMonitor manda estas mensagens.
+            Quando o contato para de responder enquanto a IA ou uma pergunta do fluxo espera por ele, o ZScale manda estas mensagens.
             Cada espera conta a partir da última mensagem enviada. Se o contato responder, a sequência para e recomeça na próxima mensagem
             que ficar sem resposta.
           </DialogDescription>

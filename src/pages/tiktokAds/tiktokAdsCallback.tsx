@@ -18,7 +18,7 @@ export const TikTokAdsCallback = () => {
   return (
     <div className="flex h-screen items-center justify-center p-6 text-center text-sm">
       {isOrphan
-        ? "Esta página fecha sozinha quando aberta pelo ZapMonitor. Volte ao painel e conecte o TikTok de novo."
+        ? "Esta página fecha sozinha quando aberta pelo ZScale. Volte ao painel e conecte o TikTok de novo."
         : "Conectando o TikTok…"}
     </div>
   );

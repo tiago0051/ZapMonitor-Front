@@ -334,7 +334,7 @@ export const DealSheet: FC<DealSheetProps> = ({ dealId, onClose }) => {
                   Este negócio ainda não tem telefone
                 </p>
                 <p className="text-muted-foreground text-xs">
-                  O lead chegou sem um telefone válido. Ao adicionar, o ZapMonitor liga o contato do WhatsApp ao negócio (ou cria um novo) e
+                  O lead chegou sem um telefone válido. Ao adicionar, o ZScale liga o contato do WhatsApp ao negócio (ou cria um novo) e
                   libera a conversa e os fluxos da etapa.
                 </p>
                 <div className="flex gap-2">

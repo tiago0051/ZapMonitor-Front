@@ -50,7 +50,7 @@ export const MetaAdsTokenDialog = ({ clientId, open, onOpenChange }: MetaAdsToke
         <DialogHeader>
           <DialogTitle>Vincular conta com token</DialogTitle>
           <DialogDescription>
-            Gere um token no portfólio da empresa (Configurações do negócio → Usuários do sistema → Gerar token) para o app do ZapMonitor,
+            Gere um token no portfólio da empresa (Configurações do negócio → Usuários do sistema → Gerar token) para o app do ZScale,
             com a conta de anúncio atribuída e as permissões ads_read ou ads_management. O token fica guardado criptografado e vale só para
             as contas vinculadas por aqui.
           </DialogDescription>

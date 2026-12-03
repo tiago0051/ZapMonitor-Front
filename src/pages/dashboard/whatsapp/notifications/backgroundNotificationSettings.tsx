@@ -49,7 +49,7 @@ export const BackgroundNotificationSettings: FC = () => {
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">Com o app fechado</p>
           <p className="text-muted-foreground text-xs">
-            Notificações deste cliente no celular ou no computador, mesmo sem o ZapMonitor aberto. Cada cliente é ativado à parte.
+            Notificações deste cliente no celular ou no computador, mesmo sem o ZScale aberto. Cada cliente é ativado à parte.
           </p>
         </div>
       </div>
@@ -58,7 +58,7 @@ export const BackgroundNotificationSettings: FC = () => {
 
       {!push.isChecking && push.status === "needsInstall" && (
         <p className="rounded-md bg-sky-50 p-2 text-xs text-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
-          No iPhone, instale o app primeiro: no Safari, toque em Compartilhar → Adicionar à Tela de Início. Depois abra o ZapMonitor pelo
+          No iPhone, instale o app primeiro: no Safari, toque em Compartilhar → Adicionar à Tela de Início. Depois abra o ZScale pelo
           ícone e ative aqui. Precisa do iOS 16.4 ou mais novo.
         </p>
       )}
