@@ -13,7 +13,7 @@ import { requestErrorHandling } from "@/utils/request";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { CircleDashed, Film, GalleryHorizontal, Image as ImageIcon, Link2, Plus, Sparkles } from "lucide-react";
-import { useState, type FC, type FormEvent } from "react";
+import { useEffect, useState, type FC, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { PostsResults } from "./postsResults";
 import { PostSetupNotice } from "./postSetupNotice";
@@ -280,7 +280,7 @@ export const Posts = () => {
   const { client, can } = useClientContext();
   const baseUrl = useBaseUrl();
   // ?view=results abre direto a visão de resultados (link do bloco Orgânico em Anúncios)
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   // ?tab=agenda abre a pauta de artes (link do aviso de artes para aprovar)
   const [status, setStatus] = useState(
     searchParams.get("view") === "results" ? "results" : searchParams.get("tab") === "agenda" ? "agenda" : "",
@@ -288,7 +288,23 @@ export const Posts = () => {
   const showAgenda = status === "agenda";
   const showResults = status === "results" || showAgenda;
   const [page, setPage] = useState(1);
+  // ?new=1 (botão Novo post do início e do menu) já abre a criação
   const [creating, setCreating] = useState(false);
+  const openNew = searchParams.get("new") === "1";
+  // Ajuste no próprio render (e não no efeito): vale também quando já está nesta tela e clica de novo no atalho
+  if (openNew && !creating && can("posts.manage")) setCreating(true);
+  useEffect(() => {
+    if (!openNew) return;
+    // Tira o parâmetro para fechar e recarregar não reabrirem a criação
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete("new");
+        return next;
+      },
+      { replace: true },
+    );
+  }, [openNew, setSearchParams]);
   const [linksOpen, setLinksOpen] = useState(false);
 
   const setupQuery = useQuery({

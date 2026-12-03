@@ -8,6 +8,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuAction,
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -37,9 +38,12 @@ import {
   FiZap,
   FiPackage,
   FiFileText,
+  FiMoreHorizontal,
+  FiPlus,
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
-import { ChevronsUpDown, PanelLeftIcon } from "lucide-react";
+import { ChevronDown, ChevronsUpDown, PanelLeftIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -76,18 +80,61 @@ type NavItem = {
 };
 
 // Itens sem permissão ficam visíveis para qualquer membro do cliente; os do CRM, anúncios, redes sociais e agência também
-// dependem do plano. Seções sem nenhum item visível somem. O marketing fica dividido nas três frentes da agência.
-const navSections: { label: string | null; items: NavItem[] }[] = [
+// dependem do plano. No topo só as áreas do dia a dia (atendimento e postagens primeiro); o resto fica recolhido em "Mais".
+const mainItems: NavItem[] = [
+  { title: "Início", icon: FiHome, url: "" },
   {
-    label: null,
+    title: "Atendimento",
+    icon: FaWhatsapp,
+    url: "whatsapp",
+    permission: "whatsapp.chat",
+    badges: ["queueWaiting"],
+    badgeLabel: "esperando na fila",
+  },
+  {
+    title: "Postagens",
+    icon: FiInstagram,
+    url: "posts",
+    permission: "posts.view",
+    requiresOrganic: true,
+    badges: ["postsApprovals"],
+    badgeLabel: "postagens esperando aprovação",
+  },
+  {
+    title: "CRM",
+    icon: FiColumns,
+    url: "crm",
+    permission: "crm.view",
+    requiresCrm: true,
+    badges: ["crmTasksDue"],
+    badgeLabel: "tarefas vencidas ou para hoje",
+  },
+  {
+    title: "Tráfego pago",
+    icon: FiSpeaker,
+    url: "ads",
+    permission: "ads.view",
+    requiresAds: true,
+    badges: ["adsApprovals"],
+    badgeLabel: "mudanças esperando aprovação",
+  },
+];
+
+// Seções sem nenhum item visível somem
+const moreSections: { label: string; items: NavItem[] }[] = [
+  {
+    label: "Relacionamento",
     items: [
-      { title: "Início", icon: FiHome, url: "" },
-      { title: "Assistente", icon: FiZap, url: "assistant" },
+      { title: "Contatos", icon: FiBook, url: "contacts", permission: "contacts.view" },
+      { title: "Propostas", icon: FiFileText, url: "proposals", permission: "crm.view", requiresCrm: true },
+      { title: "Disparos", icon: FiSend, url: "broadcasts", permission: "broadcasts.view" },
+      { title: "E-mails", icon: FiMail, url: "email", permission: "email.view" },
     ],
   },
   {
-    label: "Agência",
+    label: "Marketing",
     items: [
+      { title: "Assistente", icon: FiZap, url: "assistant" },
       { title: "Agência", icon: FiCompass, url: "agency", permission: "agency.view", requiresAgency: true },
       { title: "Estratégias", icon: FiTarget, url: "strategies", permission: "strategies.view" },
       { title: "Ofertas", icon: FiPackage, url: "offers", permission: "offers.view" },
@@ -99,62 +146,8 @@ const navSections: { label: string | null; items: NavItem[] }[] = [
         badges: ["plannerTasksDue"],
         badgeLabel: "tarefas vencidas ou para hoje",
       },
-    ],
-  },
-  {
-    label: "Tráfego pago",
-    items: [
-      {
-        title: "Anúncios",
-        icon: FiSpeaker,
-        url: "ads",
-        permission: "ads.view",
-        requiresAds: true,
-        badges: ["adsApprovals"],
-        badgeLabel: "mudanças esperando aprovação",
-      },
-    ],
-  },
-  {
-    label: "Orgânico",
-    items: [
-      {
-        title: "Postagens",
-        icon: FiInstagram,
-        url: "posts",
-        permission: "posts.view",
-        requiresOrganic: true,
-        badges: ["postsApprovals"],
-        badgeLabel: "postagens esperando aprovação",
-      },
       // O estúdio também faz criativos de anúncio: basta um dos dois módulos
       { title: "Estúdio", icon: FiImage, url: "studio", anyPermission: ["ads.manage", "posts.manage"], requiresAdsOrOrganic: true },
-    ],
-  },
-  {
-    label: "WhatsApp e relacionamento",
-    items: [
-      {
-        title: "WhatsApp",
-        icon: FaWhatsapp,
-        url: "whatsapp",
-        permission: "whatsapp.chat",
-        badges: ["queueWaiting"],
-        badgeLabel: "esperando na fila",
-      },
-      { title: "Contatos", icon: FiBook, url: "contacts", permission: "contacts.view" },
-      {
-        title: "CRM",
-        icon: FiColumns,
-        url: "crm",
-        permission: "crm.view",
-        requiresCrm: true,
-        badges: ["crmTasksDue"],
-        badgeLabel: "tarefas vencidas ou para hoje",
-      },
-      { title: "Propostas", icon: FiFileText, url: "proposals", permission: "crm.view", requiresCrm: true },
-      { title: "Disparos", icon: FiSend, url: "broadcasts", permission: "broadcasts.view" },
-      { title: "E-mails", icon: FiMail, url: "email", permission: "email.view" },
     ],
   },
   {
@@ -166,6 +159,16 @@ const navSections: { label: string | null; items: NavItem[] }[] = [
     ],
   },
 ];
+
+const MORE_OPEN_KEY = "zscale:sidebarMoreOpen";
+
+const readMoreOpen = () => {
+  try {
+    return localStorage.getItem(MORE_OPEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
 
 const formatBadge = (count: number) => (count > 99 ? "99+" : String(count));
 
@@ -181,7 +184,7 @@ const initialsOf = (name: string | undefined) =>
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { logout, user } = useUserContext();
-  const { toggleSidebar, setOpenMobile, isMobile } = useSidebar();
+  const { toggleSidebar, setOpenMobile, isMobile, state, setOpen } = useSidebar();
   const baseUrl = useBaseUrl();
   const { can, canUseCrm, canUseAds, client, access } = useClientContext();
   const { pathname } = useLocation();
@@ -211,6 +214,70 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     (!item.requiresAdsOrOrganic || access.adsEnabled || access.organicEnabled) &&
     (!item.requiresAgency || access.agencyEnabled);
   const badgeCount = (item: NavItem) => (item.badges ?? []).reduce((total, key) => total + (badges?.[key] ?? 0), 0);
+
+  const visibleMore = moreSections
+    .map((section) => ({ ...section, items: section.items.filter(isVisible) }))
+    .filter((section) => section.items.length > 0);
+  const moreItems = visibleMore.flatMap((section) => section.items);
+  const moreBadge = moreItems.reduce((total, item) => total + badgeCount(item), 0);
+  // Abre sozinho quando a tela atual está dentro do "Mais"; senão vale a última escolha
+  const isInMore = moreItems.some((item) => isActive(`${baseUrl}/${item.url}`));
+  const [moreOpen, setMoreOpen] = React.useState(readMoreOpen);
+  const showMore = moreOpen || isInMore;
+  const toggleMore = () => {
+    // Menu encolhido: abre o menu inteiro com o "Mais" aberto
+    if (state === "collapsed" && !isMobile) {
+      setOpen(true);
+      setMoreOpen(true);
+      return;
+    }
+    const next = !showMore;
+    setMoreOpen(next);
+    try {
+      if (next) localStorage.setItem(MORE_OPEN_KEY, "1");
+      else localStorage.removeItem(MORE_OPEN_KEY);
+    } catch {
+      // Sem armazenamento, vale só nesta visita
+    }
+  };
+
+  const renderItem = (item: NavItem) => {
+    const url = item.url ? `${baseUrl}/${item.url}` : baseUrl;
+    const count = badgeCount(item);
+    const badgeText = count > 0 ? `${formatBadge(count)} ${item.badgeLabel ?? ""}`.trim() : null;
+    const showNewPost = item.url === "posts" && can("posts.manage");
+    return (
+      <SidebarMenuItem key={item.title}>
+        <SidebarMenuButton asChild tooltip={badgeText ? `${item.title} · ${badgeText}` : item.title} isActive={isActive(url)}>
+          <Link to={url} className="font-medium">
+            <item.icon />
+            <span>{item.title}</span>
+            {badgeText && <span className="sr-only">, {badgeText}</span>}
+          </Link>
+        </SidebarMenuButton>
+        {showNewPost && (
+          // Atalho do fluxo mais usado depois do atendimento: abre a criação direto
+          <SidebarMenuAction asChild showOnHover={false} className={cn(count > 0 && "right-8")}>
+            <Link to={`${baseUrl}/posts?new=1`} title="Novo post" aria-label="Novo post">
+              <FiPlus />
+            </Link>
+          </SidebarMenuAction>
+        )}
+        {count > 0 && (
+          <>
+            <SidebarMenuBadge className="bg-primary text-primary-foreground rounded-full px-1.5" aria-hidden>
+              {formatBadge(count)}
+            </SidebarMenuBadge>
+            {/* Menu encolhido: só um ponto no ícone; o número fica no balão */}
+            <span
+              aria-hidden
+              className="bg-primary pointer-events-none absolute top-1 right-1 hidden size-2 rounded-full group-data-[collapsible=icon]:block"
+            />
+          </>
+        )}
+      </SidebarMenuItem>
+    );
+  };
 
   return (
     <Sidebar variant="floating" collapsible="icon" {...props}>
@@ -245,46 +312,40 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent className="gap-0">
-        {navSections.map((section) => {
-          const items = section.items.filter(isVisible);
-          if (items.length === 0) return null;
-
-          return (
-            <SidebarGroup key={section.label ?? "main"} className="py-1">
-              {section.label && <SidebarGroupLabel>{section.label}</SidebarGroupLabel>}
-              <SidebarMenu className="gap-1">
-                {items.map((item) => {
-                  const url = item.url ? `${baseUrl}/${item.url}` : baseUrl;
-                  const count = badgeCount(item);
-                  const badgeText = count > 0 ? `${formatBadge(count)} ${item.badgeLabel ?? ""}`.trim() : null;
-                  return (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton asChild tooltip={badgeText ? `${item.title} · ${badgeText}` : item.title} isActive={isActive(url)}>
-                        <Link to={url} className="font-medium">
-                          <item.icon />
-                          <span>{item.title}</span>
-                          {badgeText && <span className="sr-only">, {badgeText}</span>}
-                        </Link>
-                      </SidebarMenuButton>
-                      {count > 0 && (
-                        <>
-                          <SidebarMenuBadge className="bg-primary text-primary-foreground rounded-full px-1.5" aria-hidden>
-                            {formatBadge(count)}
-                          </SidebarMenuBadge>
-                          {/* Menu encolhido: só um ponto no ícone; o número fica no balão */}
-                          <span
-                            aria-hidden
-                            className="bg-primary pointer-events-none absolute top-1 right-1 hidden size-2 rounded-full group-data-[collapsible=icon]:block"
-                          />
-                        </>
-                      )}
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
+        <SidebarGroup className="py-1">
+          <SidebarMenu className="gap-1">{mainItems.filter(isVisible).map(renderItem)}</SidebarMenu>
+        </SidebarGroup>
+        {visibleMore.length > 0 && (
+          <SidebarGroup className="py-1">
+            <SidebarMenu className="gap-1">
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip={moreBadge > 0 ? `Mais · ${formatBadge(moreBadge)} pendentes` : "Mais"}
+                  aria-expanded={showMore}
+                  onClick={toggleMore}
+                  className="text-muted-foreground"
+                >
+                  <FiMoreHorizontal />
+                  <span>Mais</span>
+                  <ChevronDown className={cn("ml-auto transition-transform", showMore && "rotate-180")} aria-hidden />
+                </SidebarMenuButton>
+                {!showMore && moreBadge > 0 && (
+                  <span
+                    aria-hidden
+                    className="bg-primary pointer-events-none absolute top-1 right-1 size-2 rounded-full"
+                  />
+                )}
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
+        {showMore &&
+          visibleMore.map((section) => (
+            <SidebarGroup key={section.label} className="py-1">
+              <SidebarGroupLabel>{section.label}</SidebarGroupLabel>
+              <SidebarMenu className="gap-1">{section.items.map(renderItem)}</SidebarMenu>
             </SidebarGroup>
-          );
-        })}
+          ))}
       </SidebarContent>
       {/* Conta, troca de cliente e painéis num menu só: o rodapé ocupa uma linha e sobra espaço para o menu principal */}
       <SidebarFooter>
