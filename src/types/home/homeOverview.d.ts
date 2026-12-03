@@ -39,8 +39,21 @@ type HomeMarketing = {
   hasStrategy: boolean;
 };
 
+// Áreas principais do início já configuradas (plano e permissão o front confere com o acesso)
+type HomeAreaSetup = {
+  // Há um número de WhatsApp cadastrado
+  whatsapp: boolean;
+  // Há um funil ativo
+  crm: boolean;
+  // A página da marca (Facebook/Instagram) foi escolhida
+  posts: boolean;
+  // Há uma conta de anúncio ligada (Meta, Google Ads ou TikTok)
+  ads: boolean;
+};
+
 type HomeOverview = {
   metrics: HomeMetrics;
   onboarding: HomeOnboarding;
   marketing: HomeMarketing | null;
+  setup: HomeAreaSetup;
 };
