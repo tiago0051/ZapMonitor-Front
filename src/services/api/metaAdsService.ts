@@ -392,6 +392,12 @@ export const metaAdsService = {
     return response.data;
   },
 
+  /** Cópia da campanha (pedido, plano e destino da conversa) como rascunho novo; nada é criado na Meta. */
+  duplicateDraft: async ({ params }: { params: { clientId: string; draftId: string } }): Promise<AdCampaignDraft> => {
+    const response = await api.post(`/client/${params.clientId}/meta-ads/draft/${params.draftId}/duplicate`);
+    return response.data;
+  },
+
   deleteDraft: async ({ params }: { params: { clientId: string; draftId: string } }): Promise<void> => {
     await api.delete(`/client/${params.clientId}/meta-ads/draft/${params.draftId}`);
   },
