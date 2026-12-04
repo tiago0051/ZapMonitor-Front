@@ -17,6 +17,7 @@ import {
   ArrowLeft,
   CalendarClock,
   Check,
+  Copy,
   Loader2,
   Megaphone,
   Play,
@@ -151,9 +152,9 @@ const AbTestResult: FC<{ draft: AdCampaignDraft; currency: string }> = ({ draft,
 const isDraftLocked = (draft: AdCampaignDraft, canManage: boolean) =>
   !!draft.published?.campaignId || draft.status === "PUBLISHING" || !canManage;
 
-type DraftEditorProps = { account: AdAccount; draft: AdCampaignDraft; onBack: () => void };
+type DraftEditorProps = { account: AdAccount; draft: AdCampaignDraft; onBack: () => void; onDuplicated: (copy: AdCampaignDraft) => void };
 
-const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack }) => {
+const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack, onDuplicated }) => {
   const { client, can } = useClientContext();
   const queryClient = useQueryClient();
   const options = useCampaignOptions(account);
@@ -247,6 +248,15 @@ const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack }) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["metaAds", "drafts"] });
       onBack();
+    },
+  });
+  const duplicate = useMutation({
+    mutationFn: metaAdsService.duplicateDraft,
+    onError: requestErrorHandling,
+    onSuccess: (copy) => {
+      queryClient.invalidateQueries({ queryKey: ["metaAds", "drafts"] });
+      toast.success("Cópia criada como rascunho", { description: "Revise e crie na Meta quando quiser." });
+      onDuplicated(copy);
     },
   });
   const [activateAt, setActivateAt] = useState(() => format(new Date(Date.now() + 24 * 60 * 60 * 1000), "yyyy-MM-dd'T'08:00"));
@@ -353,11 +363,24 @@ const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack }) => {
             )}
           </span>
         )}
+        {can("ads.manage") && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="ml-auto"
+            disabled={duplicate.isPending || draft.status === "PUBLISHING"}
+            title={draft.status === "PUBLISHING" ? "Espere a campanha terminar de ser criada na Meta" : undefined}
+            onClick={() => guard(() => duplicate.mutate({ params }))}
+          >
+            {duplicate.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Copy className="h-4 w-4" />}
+            Duplicar
+          </Button>
+        )}
         {!draft.published?.campaignId && can("ads.manage") && (
           <Button
             size="icon"
             variant="ghost"
-            className="ml-auto h-8 w-8"
+            className="h-8 w-8"
             aria-label="Apagar a campanha"
             disabled={remove.isPending}
             onClick={confirmRemove}
@@ -623,6 +646,17 @@ export const AdsCampaignBuilder: FC<{ account: AdAccount; initialDraftId?: strin
     queryFn: () => metaAdsService.findAssets({ params }),
   });
 
+  const duplicate = useMutation({
+    mutationFn: metaAdsService.duplicateDraft,
+    onError: requestErrorHandling,
+    onSuccess: (copy) => {
+      queryClient.invalidateQueries({ queryKey: ["metaAds", "drafts"] });
+      queryClient.setQueryData(["metaAds", "draft", client.id, copy.id], copy);
+      toast.success("Cópia criada como rascunho", { description: "Revise e crie na Meta quando quiser." });
+      setOpenDraftId(copy.id);
+    },
+  });
+
   const create = useMutation({
     mutationFn: metaAdsService.createDraft,
     onError: requestErrorHandling,
@@ -636,7 +670,18 @@ export const AdsCampaignBuilder: FC<{ account: AdAccount; initialDraftId?: strin
 
   if (openDraftId) {
     if (draftQuery.isLoading || !draftQuery.data) return <LoadingState />;
-    return <DraftEditor key={draftQuery.data.updatedAt} account={account} draft={draftQuery.data} onBack={() => setOpenDraftId(null)} />;
+    return (
+      <DraftEditor
+        key={draftQuery.data.updatedAt}
+        account={account}
+        draft={draftQuery.data}
+        onBack={() => setOpenDraftId(null)}
+        onDuplicated={(copy) => {
+          queryClient.setQueryData(["metaAds", "draft", client.id, copy.id], copy);
+          setOpenDraftId(copy.id);
+        }}
+      />
+    );
   }
 
   return (
@@ -696,10 +741,10 @@ export const AdsCampaignBuilder: FC<{ account: AdAccount; initialDraftId?: strin
         {!!draftsQuery.data?.length && (
           <ul className="divide-y rounded-lg border">
             {draftsQuery.data.map((draft) => (
-              <li key={draft.id}>
+              <li key={draft.id} className="hover:bg-muted/50 flex items-center">
                 <button
                   type="button"
-                  className="hover:bg-muted/50 flex w-full flex-wrap items-center gap-2 px-3 py-2 text-left"
+                  className="flex min-w-0 flex-1 flex-wrap items-center gap-2 px-3 py-2 text-left"
                   onClick={() => setOpenDraftId(draft.id)}
                 >
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{draft.name}</span>
@@ -715,6 +760,23 @@ export const AdsCampaignBuilder: FC<{ account: AdAccount; initialDraftId?: strin
                   </span>
                   <span className="text-muted-foreground text-xs">{format(new Date(draft.updatedAt), "dd/MM HH:mm")}</span>
                 </button>
+                {can("ads.manage") && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="mr-1 h-8 w-8 shrink-0"
+                    aria-label={`Duplicar ${draft.name}`}
+                    title="Duplicar como rascunho"
+                    disabled={duplicate.isPending || draft.status === "PUBLISHING"}
+                    onClick={() => duplicate.mutate({ params: { clientId: client.id, draftId: draft.id } })}
+                  >
+                    {duplicate.isPending && duplicate.variables?.params.draftId === draft.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                  </Button>
+                )}
               </li>
             ))}
           </ul>
