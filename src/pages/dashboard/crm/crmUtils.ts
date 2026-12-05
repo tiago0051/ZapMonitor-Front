@@ -107,3 +107,16 @@ export const pipelinesForNewDeal = (activePipelines: Pipeline[], deals: Deal[]) 
   activePipelines.filter(
     (pipeline) => pipeline.allowMultipleOpenDeals || !deals.some((deal) => deal.pipelineId === pipeline.id && deal.status === "OPEN"),
   );
+
+// Quem cuida da etapa (funis moldados): a IA só move negócios para etapas da IA ou de ambos
+export const stageOwnerLabel: Record<PipelineStageOwner, string> = {
+  AI: "IA",
+  TEAM: "Equipe",
+  BOTH: "IA e equipe",
+};
+
+export const stageOwnerDescription: Record<PipelineStageOwner, string> = {
+  AI: "O agente de IA conduz o negócio nesta etapa",
+  TEAM: "Só a equipe move: o agente de IA não leva negócios para cá",
+  BOTH: "O agente de IA e a equipe podem mover",
+};

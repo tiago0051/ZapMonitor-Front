@@ -13,7 +13,8 @@ import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState, type FC } from "react";
 import { toast } from "sonner";
 import { useClientContext } from "@/context/ClientContext/clientContext";
-import { conversionEventLabel } from "@/pages/dashboard/crm/crmUtils";
+import { conversionEventLabel, stageOwnerDescription, stageOwnerLabel } from "@/pages/dashboard/crm/crmUtils";
+import { TASK_TYPES, taskTypeLabel } from "@/pages/dashboard/crm/taskUtils";
 
 type DialogSavePipelineProps = {
   clientId: string;
@@ -139,6 +140,25 @@ const StageRow: FC<StageRowProps> = ({ stage, flows, fields, onChange, disabled,
         </label>
       )}
       {stage.type === "OPEN" && (
+        <label className="flex items-center gap-2" title={stageOwnerDescription[stage.owner ?? "BOTH"]}>
+          <span className="text-muted-foreground shrink-0">Quem cuida</span>
+          <select
+            aria-label={`Quem cuida da etapa ${stage.name}`}
+            value={stage.owner ?? "BOTH"}
+            disabled={disabled}
+            onChange={(event) => onChange({ ...stage, owner: event.target.value as PipelineStageOwner })}
+            className={`${crmSelectClassName} h-8 text-xs`}
+          >
+            {(Object.keys(stageOwnerLabel) as PipelineStageOwner[]).map((owner) => (
+              <option key={owner} value={owner}>
+                {stageOwnerLabel[owner]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {stage.type === "OPEN" && <AutoTasksEditor stage={stage} onChange={onChange} disabled={disabled} />}
+      {stage.type === "OPEN" && (
         <label
           className="flex cursor-pointer items-center gap-2"
           title="Negócio que entra nesta etapa conta como reunião agendada no custo por reunião dos anúncios"
@@ -191,8 +211,123 @@ const StageRow: FC<StageRowProps> = ({ stage, flows, fields, onChange, disabled,
         </label>
       )}
     </div>
+    {stage.type === "OPEN" && (stage.owner ?? "BOTH") !== "TEAM" && (
+      <label className="flex items-center gap-2 text-xs sm:pl-11">
+        <span className="text-muted-foreground shrink-0">O que a IA faz aqui</span>
+        <Input
+          aria-label={`O que a IA faz na etapa ${stage.name}`}
+          value={stage.aiGoal ?? ""}
+          maxLength={500}
+          disabled={disabled}
+          placeholder="Ex.: entender a necessidade e pedir os documentos"
+          onChange={(event) => onChange({ ...stage, aiGoal: event.target.value || null })}
+          className="h-8 text-xs"
+        />
+      </label>
+    )}
   </div>
 );
+
+const MAX_AUTO_TASKS = 3;
+
+/** Tarefas criadas sozinhas para o dono do negócio quando ele entra na etapa; ficam desligadas até alguém ligar. */
+const AutoTasksEditor: FC<{ stage: StageDraft; onChange: (stage: StageDraft) => void; disabled: boolean }> = ({
+  stage,
+  onChange,
+  disabled,
+}) => {
+  const tasks = stage.autoTasks ?? [];
+  const setTasks = (next: StageAutoTask[]) =>
+    onChange({ ...stage, autoTasks: next, autoTasksEnabled: next.length > 0 && !!stage.autoTasksEnabled });
+  const updateTask = (index: number, task: StageAutoTask) => setTasks(tasks.map((item, position) => (position === index ? task : item)));
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button type="button" variant="outline" size="sm" className="h-8 text-xs font-normal" disabled={disabled}>
+          {tasks.length === 0
+            ? "Sem tarefas automáticas"
+            : `${tasks.length} tarefa(s) ${stage.autoTasksEnabled ? "ligada(s)" : "desligada(s)"}`}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-80 space-y-3">
+        <p className="text-muted-foreground text-xs">
+          Quando um negócio entra em {stage.name || "esta etapa"}, estas tarefas são criadas para o responsável do negócio.
+        </p>
+        {tasks.map((task, index) => (
+          <div key={index} className="grid gap-1.5 rounded-md border p-2">
+            <Input
+              aria-label="Título da tarefa"
+              value={task.title}
+              maxLength={120}
+              placeholder="Ex.: Ligar para o cliente"
+              onChange={(event) => updateTask(index, { ...task, title: event.target.value })}
+              className="h-8 text-xs"
+            />
+            <div className="flex items-center gap-2 text-xs">
+              <select
+                aria-label="Tipo da tarefa"
+                value={task.type}
+                onChange={(event) => updateTask(index, { ...task, type: event.target.value as DealTaskType })}
+                className={`${crmSelectClassName} h-8 text-xs`}
+              >
+                {TASK_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {taskTypeLabel[type]}
+                  </option>
+                ))}
+              </select>
+              <span className="text-muted-foreground">prazo</span>
+              <Input
+                type="number"
+                min={1}
+                max={720}
+                aria-label="Prazo em horas"
+                value={task.dueInHours}
+                onChange={(event) =>
+                  updateTask(index, { ...task, dueInHours: Math.max(1, Math.min(720, event.target.valueAsNumber || 1)) })
+                }
+                className="h-8 w-16 text-xs"
+              />
+              <span className="text-muted-foreground">h</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="ml-auto h-7 w-7"
+                aria-label="Remover tarefa"
+                onClick={() => setTasks(tasks.filter((_, position) => position !== index))}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          </div>
+        ))}
+        <div className="flex items-center justify-between gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={tasks.length >= MAX_AUTO_TASKS}
+            onClick={() => setTasks([...tasks, { title: "", dueInHours: 24, type: "OTHER" }])}
+          >
+            <Plus className="h-4 w-4" />
+            Tarefa
+          </Button>
+          {tasks.length > 0 && (
+            <label className="flex cursor-pointer items-center gap-2 text-sm">
+              <Checkbox
+                checked={!!stage.autoTasksEnabled}
+                onCheckedChange={(checked) => onChange({ ...stage, autoTasksEnabled: checked === true })}
+              />
+              Ligadas
+            </label>
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+};
 
 export const DialogSavePipeline: FC<DialogSavePipelineProps> = ({ clientId, pipeline }) => {
   const { access } = useClientContext();
@@ -282,6 +417,10 @@ export const DialogSavePipeline: FC<DialogSavePipelineProps> = ({ clientId, pipe
           conversionEvent,
           countsAsMeeting,
           winProbability,
+          owner,
+          autoTasks,
+          autoTasksEnabled,
+          aiGoal,
         }) => ({
           id,
           name: stageName.trim(),
@@ -294,6 +433,14 @@ export const DialogSavePipeline: FC<DialogSavePipelineProps> = ({ clientId, pipe
           conversionEvent: conversionEvent ?? null,
           countsAsMeeting: type === "OPEN" && !!countsAsMeeting,
           winProbability: type === "OPEN" ? (winProbability ?? null) : null,
+          owner: owner ?? "BOTH",
+          // Tarefa sem título não vai; sem tarefas, não há o que ligar
+          autoTasks:
+            type === "OPEN"
+              ? (autoTasks ?? []).filter((task) => task.title.trim()).map((task) => ({ ...task, title: task.title.trim() }))
+              : [],
+          autoTasksEnabled: type === "OPEN" && !!autoTasksEnabled && (autoTasks ?? []).some((task) => task.title.trim()),
+          aiGoal: type === "OPEN" && owner !== "TEAM" ? aiGoal?.trim() || null : null,
         }),
       ),
     };

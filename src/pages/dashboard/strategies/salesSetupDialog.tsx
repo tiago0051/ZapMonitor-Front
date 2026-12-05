@@ -3,11 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { useClientContext } from "@/context/ClientContext/clientContext";
+import { DialogMoldFunnel } from "@/pages/dashboard/configuration/pipeline/components/dialogMoldFunnel";
 import { useBaseUrl } from "@/hooks/use-baseUrl";
 import { marketingStrategyService } from "@/services/api/marketingStrategyService";
 import { requestErrorHandling } from "@/utils/request";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, Wand2 } from "lucide-react";
 import { useState, type FC, type FormEvent } from "react";
 import { Link } from "react-router";
 import { selectClassName } from "./strategyUtils";
@@ -27,7 +28,7 @@ const NEW = "";
  * inativo, em rascunho. Nada vai para o ar sem a pessoa testar e publicar o fluxo.
  */
 export const SalesSetupDialog: FC<Props> = ({ strategy, stepId, onClose, onDone }) => {
-  const { client } = useClientContext();
+  const { client, can } = useClientContext();
   const baseUrl = useBaseUrl();
   // Nulo = ainda não escolhido: vale a sugestão (o primeiro funil e grupo, o agente que já vende a oferta, o roteiro da oferta)
   const [pickedPipelineId, setPipelineId] = useState<string | null>(null);
@@ -173,6 +174,25 @@ export const SalesSetupDialog: FC<Props> = ({ strategy, stepId, onClose, onDone 
                     </option>
                   ))}
                 </select>
+                {can("crm.manage") && (
+                  <DialogMoldFunnel
+                    clientId={client.id}
+                    strategyId={strategy.id}
+                    offerIds={data.offer ? [data.offer.id] : undefined}
+                    trigger={
+                      <Button type="button" variant="link" size="sm" className="h-auto justify-self-start p-0 text-xs">
+                        <Wand2 className="h-3.5 w-3.5" />
+                        Criar um funil sob medida para esta venda
+                      </Button>
+                    }
+                    onCreated={(created) => {
+                      setPipelineId(created.pipeline.id);
+                      options.refetch();
+                      // Com o fluxo de IA junto, a venda já ficou montada e ligada à estratégia
+                      if (created.salesFlow) onDone();
+                    }}
+                  />
+                )}
               </div>
 
               <div className="grid gap-1">

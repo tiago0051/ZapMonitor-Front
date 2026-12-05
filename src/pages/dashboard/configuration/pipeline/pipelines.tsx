@@ -5,14 +5,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { crmService } from "@/services/api/crmService";
 import { requestErrorHandling } from "@/utils/request";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Columns3 } from "lucide-react";
-import { useParams } from "react-router";
+import { useClientContext } from "@/context/ClientContext/clientContext";
+import { useBaseUrl } from "@/hooks/use-baseUrl";
+import { Columns3, Workflow } from "lucide-react";
+import { Link, useParams } from "react-router";
 import { toast } from "sonner";
+import { DialogMoldFunnel } from "./components/dialogMoldFunnel";
 import { DialogSavePipeline } from "./components/dialogSavePipeline";
+import { SheetFunnelReview } from "./components/sheetFunnelReview";
 
 export const Pipelines = () => {
   const { clientId } = useParams();
   const queryClient = useQueryClient();
+  const { can } = useClientContext();
+  const baseUrl = useBaseUrl();
 
   const findAllPipelinesQuery = useSuspenseQuery({
     meta: { errorHandledInline: true },
@@ -41,7 +47,10 @@ export const Pipelines = () => {
             atendimento do próprio negócio, não pelo funil.
           </CardDescription>
         </div>
-        <DialogSavePipeline clientId={clientId!} />
+        <div className="flex flex-wrap gap-2">
+          {can("crm.manage") && <DialogMoldFunnel clientId={clientId!} />}
+          <DialogSavePipeline clientId={clientId!} />
+        </div>
       </CardHeader>
       <CardContent>
         {pipelines.length === 0 && (
@@ -57,6 +66,7 @@ export const Pipelines = () => {
                     <Columns3 className="text-primary h-5 w-5 shrink-0" />
                     <h3 className="truncate text-base font-semibold">{pipeline.name}</h3>
                     <Badge variant={pipeline.active ? "default" : "secondary"}>{pipeline.active ? "Ativo" : "Inativo"}</Badge>
+                    {pipeline.moldedAt && <Badge variant="outline">Sob medida</Badge>}
                   </div>
                   <DialogSavePipeline clientId={clientId!} pipeline={pipeline} />
                 </div>
@@ -70,20 +80,30 @@ export const Pipelines = () => {
                   ))}
                 </div>
 
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="self-start"
-                  disabled={setPipelineActive.isPending}
-                  onClick={() =>
-                    setPipelineActive.mutate({
-                      params: { clientId: clientId!, pipelineId: pipeline.id },
-                      body: { active: !pipeline.active },
-                    })
-                  }
-                >
-                  {pipeline.active ? "Desativar" : "Ativar"}
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={setPipelineActive.isPending}
+                    onClick={() =>
+                      setPipelineActive.mutate({
+                        params: { clientId: clientId!, pipelineId: pipeline.id },
+                        body: { active: !pipeline.active },
+                      })
+                    }
+                  >
+                    {pipeline.active ? "Desativar" : "Ativar"}
+                  </Button>
+                  <SheetFunnelReview clientId={clientId!} pipeline={pipeline} />
+                  {pipeline.salesFlowId && can("flows.manage") && (
+                    <Button variant="ghost" size="sm" asChild>
+                      <Link to={`${baseUrl}/configuration/flow/${pipeline.salesFlowId}`}>
+                        <Workflow className="h-4 w-4" />
+                        Fluxo de IA
+                      </Link>
+                    </Button>
+                  )}
+                </div>
               </div>
             ))}
           </div>
