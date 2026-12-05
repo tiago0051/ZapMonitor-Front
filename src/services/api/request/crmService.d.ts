@@ -18,6 +18,10 @@ type SavePipelineStageRequestBody = {
   countsAsMeeting?: boolean;
   // Chance de ganho (0 a 100) para a previsão do relatório
   winProbability?: number | null;
+  owner?: PipelineStageOwner;
+  autoTasks?: StageAutoTask[];
+  autoTasksEnabled?: boolean;
+  aiGoal?: string | null;
 };
 
 type SavePipelineRequestBody = {

@@ -43,7 +43,18 @@ type PipelineStage = {
   countsAsMeeting: boolean;
   // Chance de ganho (0 a 100) para a previsão do relatório, quando o negócio não tem nota da IA
   winProbability: number | null;
+  // Quem cuida da etapa: o agente de IA só move negócios para etapas da IA ou de ambos
+  owner: PipelineStageOwner;
+  // Tarefas criadas sozinhas quando um negócio entra na etapa (só com autoTasksEnabled)
+  autoTasks: StageAutoTask[];
+  autoTasksEnabled: boolean;
+  // O que a IA faz nesta etapa
+  aiGoal: string | null;
 };
+
+type PipelineStageOwner = "AI" | "TEAM" | "BOTH";
+
+type StageAutoTask = { title: string; dueInHours: number; type: DealTaskType };
 
 type ConversionEventName = "LEAD_SUBMITTED" | "QUALIFIED_LEAD" | "PURCHASE";
 
@@ -54,6 +65,10 @@ type Pipeline = {
   // Mais de um negócio aberto do mesmo contato no funil (recompra); por padrão, um só
   allowMultipleOpenDeals: boolean;
   stages: PipelineStage[];
+  // Funil moldado: modelo de venda de origem e o fluxo de IA criado junto
+  templateKey: string | null;
+  moldedAt: string | null;
+  salesFlowId: string | null;
   createdAt: string;
   updatedAt: string;
 };

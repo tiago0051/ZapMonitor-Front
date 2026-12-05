@@ -236,15 +236,27 @@ const AgentCrmSettings: FC<{
             hint="Da etapa de lead qualificado em diante, o agente só move quando os critérios de qualificação das ofertas dele estão atendidos."
           >
             <div className="space-y-1.5">
-              {pipeline?.stages.map((stage) => (
-                <label key={stage.id} className="flex cursor-pointer items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={crm.stageIds.includes(stage.id)}
-                    onCheckedChange={(checked) => update({ crm: { ...crm, stageIds: toggleId(crm.stageIds, stage.id, checked === true) } })}
-                  />
-                  {stage.name}
-                </label>
-              ))}
+              {pipeline?.stages.map((stage) => {
+                // d-06: a IA não move negócio para etapa só da equipe (Perdido sempre pode)
+                const teamOnly = stage.type !== "LOST" && stage.owner === "TEAM";
+                return (
+                  <label
+                    key={stage.id}
+                    className={`flex items-center gap-2 text-sm ${teamOnly ? "text-muted-foreground cursor-not-allowed" : "cursor-pointer"}`}
+                    title={teamOnly ? "Etapa só da equipe: a IA não move negócios para cá" : undefined}
+                  >
+                    <Checkbox
+                      checked={crm.stageIds.includes(stage.id)}
+                      disabled={teamOnly && !crm.stageIds.includes(stage.id)}
+                      onCheckedChange={(checked) =>
+                        update({ crm: { ...crm, stageIds: toggleId(crm.stageIds, stage.id, checked === true) } })
+                      }
+                    />
+                    {stage.name}
+                    {teamOnly && <span className="text-xs">(só a equipe)</span>}
+                  </label>
+                );
+              })}
             </div>
           </Field>
 
