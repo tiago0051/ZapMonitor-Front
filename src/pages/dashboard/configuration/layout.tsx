@@ -25,6 +25,7 @@ import {
   MonitorPlay,
   Clapperboard,
   Gauge,
+  Plug,
   type LucideIcon,
 } from "lucide-react";
 import { Suspense, useEffect, useRef, type ReactNode } from "react";
@@ -33,6 +34,7 @@ import { AccountSettings } from "./account/accountSettings";
 import { useParams, useSearchParams } from "react-router";
 import { AiAgents } from "./aiAgent/aiAgents";
 import { GoogleCalendarSettings } from "./googleCalendar/googleCalendarSettings";
+import { HttpIntegrationSettings } from "./httpIntegration/httpIntegrationSettings";
 import { ClientConfiguration } from "./client";
 import { Flows } from "./flow/flows";
 import { CompanyHoursSettings } from "./companyHours/companyHoursSettings";
@@ -202,6 +204,13 @@ const configurationGroups: { label: string; sections: ConfigurationSection[] }[]
         icon: CalendarDays,
         content: <GoogleCalendarSettings />,
         permission: "googleCalendar.manage",
+      },
+      {
+        id: "httpIntegrations",
+        label: "Integrações HTTP",
+        icon: Plug,
+        content: <HttpIntegrationSettings />,
+        permission: "httpIntegrations.manage",
       },
       { id: "api", label: "API", icon: Code2, content: <ClientConfiguration />, permission: "api.manage" },
     ],
