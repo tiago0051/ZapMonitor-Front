@@ -18,12 +18,13 @@ import { httpIntegrationService } from "@/services/api/httpIntegrationService";
 import { requestErrorHandling } from "@/utils/request";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { FileJson, History, KeyRound, MoreHorizontal, Pencil, Play, Plug, Plus, Trash2 } from "lucide-react";
+import { FileJson, History, KeyRound, LayoutTemplate, MoreHorizontal, Pencil, Play, Plug, Plus, Trash2 } from "lucide-react";
 import { useState, type FC } from "react";
 import { toast } from "sonner";
 import { DialogHttpEndpoint } from "./dialogHttpEndpoint";
 import { DialogHttpEndpointTest } from "./dialogHttpEndpointTest";
 import { DialogHttpIntegration } from "./dialogHttpIntegration";
+import { DialogHttpIntegrationPreset } from "./dialogHttpIntegrationPreset";
 import { DialogOpenApiImport } from "./dialogOpenApiImport";
 import { authTypeLabel, deliveriesOf, methodClassName } from "./httpIntegrationUtils";
 import { SheetHttpIntegrationCalls } from "./sheetHttpIntegrationCalls";
@@ -33,6 +34,7 @@ type Pending =
   | { kind: "endpoint"; integration: HttpIntegration; endpoint?: HttpIntegrationEndpoint }
   | { kind: "test"; integration: HttpIntegration; endpoint: HttpIntegrationEndpoint }
   | { kind: "import"; integration?: HttpIntegration }
+  | { kind: "preset" }
   | { kind: "calls"; integration: HttpIntegration }
   | { kind: "deleteIntegration"; integration: HttpIntegration }
   | { kind: "deleteEndpoint"; integration: HttpIntegration; endpoint: HttpIntegrationEndpoint };
@@ -97,7 +99,10 @@ export const HttpIntegrationSettings = () => {
               em cada agente, em Agentes de IA → Integrações.
             </CardDescription>
           </div>
-          <div className="flex shrink-0 gap-2">
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setPending({ kind: "preset" })}>
+              <LayoutTemplate className="mr-1.5 h-4 w-4" /> Modelo pronto
+            </Button>
             <Button variant="outline" onClick={() => setPending({ kind: "import" })}>
               <FileJson className="mr-1.5 h-4 w-4" /> Importar OpenAPI
             </Button>
@@ -111,7 +116,7 @@ export const HttpIntegrationSettings = () => {
             <EmptyState
               icon={Plug}
               title="Nenhuma integração"
-              description="Cadastre a API da empresa à mão ou importe o Swagger/OpenAPI dela."
+              description="Cadastre a API da empresa à mão, importe o Swagger/OpenAPI dela ou comece por um modelo pronto (ex.: Zenvia)."
             />
           </CardContent>
         )}
@@ -217,6 +222,7 @@ export const HttpIntegrationSettings = () => {
         open={pending?.kind === "import"}
         onOpenChange={(open) => !open && close()}
       />
+      {pending?.kind === "preset" && <DialogHttpIntegrationPreset clientId={client.id} open onOpenChange={(open) => !open && close()} />}
       {pending?.kind === "calls" && (
         <SheetHttpIntegrationCalls
           clientId={client.id}
@@ -233,7 +239,9 @@ export const HttpIntegrationSettings = () => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {pending?.kind === "deleteEndpoint" ? `Apagar ${pending.endpoint.name}?` : `Apagar ${pending?.integration?.name}?`}
+              {pending?.kind === "deleteEndpoint"
+                ? `Apagar ${pending.endpoint.name}?`
+                : `Apagar ${pending?.kind === "deleteIntegration" ? pending.integration.name : ""}?`}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {pending?.kind === "deleteEndpoint"

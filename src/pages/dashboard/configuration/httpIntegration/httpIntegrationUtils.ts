@@ -24,6 +24,8 @@ export const typeLabel: Record<HttpParameterType, string> = {
   NUMBER: "Número",
   INTEGER: "Inteiro",
   BOOLEAN: "Sim/não",
+  ARRAY: "Lista",
+  OBJECT: "Objeto",
 };
 
 export const pdfSourceLabel: Record<HttpPdfSource, string> = {
@@ -43,6 +45,7 @@ export const EMPTY_ENDPOINT: SaveHttpEndpointBody = {
   fixedHeaders: {},
   bodyTemplate: null,
   outputs: { pdf: null, digitableLine: null, pixCode: null, aiFields: [] },
+  settings: { idempotencyHeader: null, requiresContact: false },
   enabled: true,
 };
 
@@ -95,6 +98,10 @@ export function endpointToBody(endpoint: HttpIntegrationEndpoint): SaveHttpEndpo
     fixedHeaders: endpoint.fixedHeaders,
     bodyTemplate: endpoint.bodyTemplate,
     outputs: endpoint.outputs,
+    settings: endpoint.settings,
     enabled: endpoint.enabled,
   };
 }
+
+/** Variáveis do contato aceitas nos modelos ({{contato.x}} é sempre o da conversa; a IA não troca). */
+export const CONTACT_VARIABLES = ["nome", "primeiro_nome", "telefone", "telefone_digitos", "email", "documento", "contato_id"];

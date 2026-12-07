@@ -41,9 +41,11 @@ const EndpointTestBody: FC<Props> = ({ clientId, integration, endpoint, onOpenCh
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["httpIntegrationCalls", clientId, integration.id] }),
   });
   const result = test.data;
-  const usesContact = /\{\{\s*(contato\.)?(telefone|nome|primeiro_nome|documento|email)\s*\}\}/i.test(
-    JSON.stringify([endpoint.path, endpoint.fixedQuery, endpoint.fixedHeaders, endpoint.bodyTemplate, integration.headers]),
-  );
+  const usesContact =
+    !!endpoint.settings?.requiresContact ||
+    /\{\{\s*(contato\.)?(telefone|telefone_digitos|nome|primeiro_nome|documento|email|contato_id)\s*\}\}/i.test(
+      JSON.stringify([endpoint.path, endpoint.fixedQuery, endpoint.fixedHeaders, endpoint.bodyTemplate, integration.headers]),
+    );
 
   const run = () =>
     test.mutate({
@@ -73,7 +75,13 @@ const EndpointTestBody: FC<Props> = ({ clientId, integration, endpoint, onOpenCh
                 <Input
                   value={args[parameter.name] ?? ""}
                   onChange={(event) => setArgs({ ...args, [parameter.name]: event.target.value })}
-                  placeholder={parameter.description}
+                  placeholder={
+                    parameter.type === "ARRAY" || parameter.type === "OBJECT"
+                      ? `JSON: ${parameter.type === "ARRAY" ? "[...]" : "{...}"}`
+                      : parameter.enum?.length
+                        ? parameter.enum.join(" | ")
+                        : parameter.description
+                  }
                 />
               </div>
             ))}

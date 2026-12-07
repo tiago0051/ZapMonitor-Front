@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { FileText, Plus, Trash2 } from "lucide-react";
 import { useState, type FC, type ReactNode } from "react";
 import {
+  CONTACT_VARIABLES,
   fieldClassName,
   HTTP_METHODS,
   linesToMap,
@@ -23,6 +24,28 @@ const Field: FC<{ label: string; hint?: ReactNode; children: ReactNode; classNam
   </div>
 );
 
+type ParameterExtra = { enumText: string; schemaText: string; schemaError: boolean };
+
+const toExtra = (parameter: HttpEndpointParameter): ParameterExtra => ({
+  enumText: (parameter.enum ?? []).join(", "),
+  schemaText: parameter.schema ? JSON.stringify(parameter.schema, null, 2) : "",
+  schemaError: false,
+});
+
+const isStructured = (type: HttpParameterType) => type === "ARRAY" || type === "OBJECT";
+
+const SCHEMA_PLACEHOLDER = `{
+  "type": "ARRAY",
+  "items": {
+    "type": "OBJECT",
+    "properties": {
+      "productId": { "type": "STRING", "description": "Id do produto" },
+      "quantity": { "type": "INTEGER" }
+    },
+    "required": ["productId", "quantity"]
+  }
+}`;
+
 type Props = {
   value: SaveHttpEndpointBody;
   onChange: (value: SaveHttpEndpointBody) => void;
@@ -34,6 +57,11 @@ export const EndpointForm: FC<Props> = ({ value, onChange, baseUrl }) => {
   const [queryText, setQueryText] = useState(() => mapToLines(value.fixedQuery));
   const [headersText, setHeadersText] = useState(() => mapToLines(value.fixedHeaders));
   const [aiFieldsText, setAiFieldsText] = useState(() => (value.outputs.aiFields ?? []).join(", "));
+  // Texto dos valores aceitos e do formato de cada parâmetro (mesma ordem dos parâmetros)
+  const [extras, setExtras] = useState<ParameterExtra[]>(() => value.parameters.map(toExtra));
+  const setExtra = (index: number, changes: Partial<ParameterExtra>) =>
+    setExtras((current) => current.map((extra, i) => (i === index ? { ...extra, ...changes } : extra)));
+  const setSettings = (changes: Partial<HttpEndpointSettings>) => set({ settings: { ...(value.settings ?? {}), ...changes } });
   const set = (changes: Partial<SaveHttpEndpointBody>) => onChange({ ...value, ...changes });
   const setOutputs = (changes: Partial<HttpEndpointOutputs>) => set({ outputs: { ...value.outputs, ...changes } });
   const setParameter = (index: number, changes: Partial<HttpEndpointParameter>) =>
@@ -105,9 +133,10 @@ export const EndpointForm: FC<Props> = ({ value, onChange, baseUrl }) => {
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() =>
-              set({ parameters: [...value.parameters, { name: "", location: "QUERY", type: "STRING", description: "", required: true }] })
-            }
+            onClick={() => {
+              set({ parameters: [...value.parameters, { name: "", location: "QUERY", type: "STRING", description: "", required: true }] });
+              setExtras((current) => [...current, { enumText: "", schemaText: "", schemaError: false }]);
+            }}
           >
             <Plus className="mr-1 h-4 w-4" /> Parâmetro
           </Button>
@@ -130,7 +159,15 @@ export const EndpointForm: FC<Props> = ({ value, onChange, baseUrl }) => {
             <select
               className={fieldClassName}
               value={parameter.type}
-              onChange={(event) => setParameter(index, { type: event.target.value as HttpParameterType })}
+              onChange={(event) => {
+                const type = event.target.value as HttpParameterType;
+                // Valores aceitos só em texto; formato só em lista/objeto
+                setParameter(index, {
+                  type,
+                  enum: type === "STRING" ? parameter.enum : null,
+                  schema: isStructured(type) ? parameter.schema : null,
+                });
+              }}
             >
               {(Object.keys(typeLabel) as HttpParameterType[]).map((type) => (
                 <option key={type} value={type}>
@@ -147,7 +184,10 @@ export const EndpointForm: FC<Props> = ({ value, onChange, baseUrl }) => {
               variant="ghost"
               size="icon"
               aria-label="Remover parâmetro"
-              onClick={() => set({ parameters: value.parameters.filter((_, i) => i !== index) })}
+              onClick={() => {
+                set({ parameters: value.parameters.filter((_, i) => i !== index) });
+                setExtras((current) => current.filter((_, i) => i !== index));
+              }}
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -157,15 +197,61 @@ export const EndpointForm: FC<Props> = ({ value, onChange, baseUrl }) => {
               value={parameter.description}
               onChange={(event) => setParameter(index, { description: event.target.value })}
             />
+            {parameter.type === "STRING" && (
+              <Input
+                className="sm:col-span-5"
+                placeholder="Valores aceitos (opcional), separados por vírgula: PIX, CREDIT_CARD"
+                value={extras[index]?.enumText ?? ""}
+                onChange={(event) => {
+                  setExtra(index, { enumText: event.target.value });
+                  const values = event.target.value
+                    .split(",")
+                    .map((item) => item.trim())
+                    .filter(Boolean);
+                  setParameter(index, { enum: values.length ? values : null });
+                }}
+              />
+            )}
+            {isStructured(parameter.type) && (
+              <div className="space-y-1 sm:col-span-5">
+                <textarea
+                  className={`${textareaClassName} min-h-28 font-mono text-xs`}
+                  placeholder={SCHEMA_PLACEHOLDER}
+                  value={extras[index]?.schemaText ?? ""}
+                  onChange={(event) => {
+                    const text = event.target.value;
+                    if (!text.trim()) {
+                      setExtra(index, { schemaText: text, schemaError: false });
+                      setParameter(index, { schema: null });
+                      return;
+                    }
+                    try {
+                      const schema = JSON.parse(text) as HttpJsonSchema;
+                      setExtra(index, { schemaText: text, schemaError: false });
+                      setParameter(index, { schema });
+                    } catch {
+                      setExtra(index, { schemaText: text, schemaError: true });
+                    }
+                  }}
+                />
+                <p className={`text-xs ${extras[index]?.schemaError ? "text-destructive" : "text-muted-foreground"}`}>
+                  {extras[index]?.schemaError
+                    ? "JSON inválido: o formato salvo continua o anterior."
+                    : `Formato que a IA monta, em JSON: type (STRING, NUMBER, INTEGER, BOOLEAN, ARRAY, OBJECT), description, enum, items (da lista), properties e required (do objeto).${parameter.type === "ARRAY" ? " Sem formato, é uma lista de textos." : ""}`}
+                </p>
+              </div>
+            )}
           </div>
         ))}
       </div>
 
       <details className="rounded-lg border p-3">
-        <summary className="cursor-pointer text-sm font-medium">Query, headers e corpo fixos</summary>
+        <summary className="cursor-pointer text-sm font-medium">Query, headers, corpo e segurança da chamada</summary>
         <div className="mt-3 space-y-3">
           <p className="text-muted-foreground text-xs">
-            Aceitam variáveis do contato: {"{{telefone}}"}, {"{{nome}}"}, {"{{documento}}"}, {"{{email}}"}, além de {"{{parametro}}"}.
+            Aceitam {"{{parametro}}"} e as variáveis do contato da conversa:{" "}
+            {CONTACT_VARIABLES.map((name) => `{{contato.${name}}}`).join(", ")}. Com "contato." o valor é sempre o da conversa, mesmo que a
+            IA mande outro.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Query fixa" hint='Uma por linha: "nome: valor".'>
@@ -176,7 +262,7 @@ export const EndpointForm: FC<Props> = ({ value, onChange, baseUrl }) => {
                   setQueryText(event.target.value);
                   set({ fixedQuery: linesToMap(event.target.value) });
                 }}
-                placeholder="telefone: {{telefone}}"
+                placeholder="telefone: {{contato.telefone_digitos}}"
               />
             </Field>
             <Field label="Headers fixos do endpoint" hint='Uma por linha: "nome: valor".'>
@@ -199,10 +285,36 @@ export const EndpointForm: FC<Props> = ({ value, onChange, baseUrl }) => {
                 className={`${textareaClassName} min-h-28 font-mono text-xs`}
                 value={value.bodyTemplate ?? ""}
                 onChange={(event) => set({ bodyTemplate: event.target.value || null })}
-                placeholder={'{\n  "cpf": "{{cpf}}",\n  "telefone": "{{telefone}}"\n}'}
+                placeholder={'{\n  "cpf": "{{cpf}}",\n  "telefone": "{{contato.telefone_digitos}}"\n}'}
               />
             </Field>
           )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field
+              label="Header de idempotência (opcional)"
+              hint="Ex.: Idempotency-Key. A mesma conversa pedindo a mesma coisa manda a mesma chave, e a API não duplica o pedido."
+            >
+              <Input
+                value={value.settings?.idempotencyHeader ?? ""}
+                onChange={(event) => setSettings({ idempotencyHeader: event.target.value || null })}
+                placeholder="Idempotency-Key"
+                maxLength={100}
+              />
+            </Field>
+            <label className="flex items-start gap-2 pt-6 text-sm">
+              <Checkbox
+                className="mt-0.5"
+                checked={!!value.settings?.requiresContact}
+                onCheckedChange={(checked) => setSettings({ requiresContact: checked === true })}
+              />
+              <span>
+                Só chamar numa conversa com o contato
+                <span className="text-muted-foreground block text-xs">
+                  Para pedidos e consultas no telefone do contato. Na simulação, a chamada é só descrita.
+                </span>
+              </span>
+            </label>
+          </div>
         </div>
       </details>
 

@@ -22,6 +22,21 @@ export const httpIntegrationService = {
     return response.data;
   },
 
+  findPresets: async ({ params }: ClientParams): Promise<HttpIntegrationPreset[]> => {
+    const response = await api.get<HttpIntegrationPreset[]>(`${base(params.clientId)}/presets`);
+    return response.data;
+  },
+
+  createFromPreset: async ({
+    params,
+    body,
+  }: { params: { clientId: string; preset: string } } & {
+    body: { baseUrl: string; token: string; name?: string };
+  }): Promise<HttpIntegration> => {
+    const response = await api.post<HttpIntegration>(`${base(params.clientId)}/presets/${params.preset}`, body);
+    return response.data;
+  },
+
   delete: async ({ params }: IntegrationParams): Promise<void> => {
     await api.delete(`${base(params.clientId)}/${params.integrationId}`);
   },
@@ -103,7 +118,7 @@ export const httpIntegrationService = {
     body,
   }: {
     params: { clientId: string; aiAgentId: string };
-    body: { enabled: boolean; endpointIds: string[] };
+    body: { enabled: boolean; endpointIds: string[]; fixedArgs: HttpFixedArgs };
   }): Promise<HttpIntegrationTool> => {
     const response = await api.put<HttpIntegrationTool>(
       `/client/${params.clientId}/ai-agent/${params.aiAgentId}/tool/http-integrations`,

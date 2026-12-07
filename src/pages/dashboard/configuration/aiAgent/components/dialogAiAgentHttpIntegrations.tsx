@@ -2,9 +2,10 @@ import { ErrorState, LoadingState } from "@/components/state-message";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useClientContext } from "@/context/ClientContext/clientContext";
-import { methodClassName } from "@/pages/dashboard/configuration/httpIntegration/httpIntegrationUtils";
+import { fieldClassName, methodClassName } from "@/pages/dashboard/configuration/httpIntegration/httpIntegrationUtils";
 import { httpIntegrationService } from "@/services/api/httpIntegrationService";
 import { requestErrorHandling } from "@/utils/request";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -71,6 +72,9 @@ const ToolBody: FC<Props & { tool: HttpIntegrationTool; queryKey: string[]; onCl
 }) => {
   const [enabled, setEnabled] = useState(tool.enabled);
   const [endpointIds, setEndpointIds] = useState<string[]>(tool.endpointIds);
+  const [fixedArgs, setFixedArgs] = useState<HttpFixedArgs>(tool.fixedArgs ?? {});
+  const setFixed = (integrationId: string, name: string, value: string) =>
+    setFixedArgs((current) => ({ ...current, [integrationId]: { ...(current[integrationId] ?? {}), [name]: value } }));
   const [, setSearchParams] = useSearchParams();
   const { can } = useClientContext();
   const queryClient = useQueryClient();
@@ -129,6 +133,43 @@ const ToolBody: FC<Props & { tool: HttpIntegrationTool; queryKey: string[]; onCl
                   <p className="flex items-center gap-1.5 text-sm font-semibold">
                     <Plug className="h-4 w-4 text-violet-500" /> {integration.name}
                   </p>
+                  {integration.parameters.length > 0 && (
+                    <details className="rounded-lg border p-2.5" open={Object.values(fixedArgs[integration.id] ?? {}).some(Boolean)}>
+                      <summary className="cursor-pointer text-sm font-medium">Valores fixos neste agente (opcional)</summary>
+                      <p className="text-muted-foreground mt-1 text-xs">
+                        Preenchido, o valor vale em toda chamada deste agente e a IA não pergunta. Ex.: o evento que este agente vende.
+                      </p>
+                      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                        {integration.parameters.map((parameter) => {
+                          const value = fixedArgs[integration.id]?.[parameter.name] ?? "";
+                          return (
+                            <label key={parameter.name} className="space-y-1 text-xs">
+                              <span className="font-mono">{parameter.name}</span>
+                              {parameter.enum?.length ? (
+                                <select
+                                  className={fieldClassName}
+                                  value={value}
+                                  onChange={(event) => setFixed(integration.id, parameter.name, event.target.value)}
+                                >
+                                  <option value="">A IA escolhe</option>
+                                  {parameter.enum.map((option) => (
+                                    <option key={option}>{option}</option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <Input
+                                  value={value}
+                                  placeholder={parameter.description}
+                                  maxLength={500}
+                                  onChange={(event) => setFixed(integration.id, parameter.name, event.target.value)}
+                                />
+                              )}
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </details>
+                  )}
                   {integration.endpoints.map((endpoint) => (
                     <label key={endpoint.id} className="hover:bg-muted flex cursor-pointer items-start gap-2 rounded-lg border p-2.5">
                       <Checkbox
@@ -175,7 +216,13 @@ const ToolBody: FC<Props & { tool: HttpIntegrationTool; queryKey: string[]; onCl
               toast.error("Escolha pelo menos um endpoint");
               return;
             }
-            save.mutate({ params: { clientId, aiAgentId: aiAgent.id }, body: { enabled, endpointIds } });
+            // Só os preenchidos
+            const cleanFixed = Object.fromEntries(
+              Object.entries(fixedArgs)
+                .map(([id, values]) => [id, Object.fromEntries(Object.entries(values).filter(([, value]) => value.trim()))])
+                .filter(([, values]) => Object.keys(values).length > 0),
+            );
+            save.mutate({ params: { clientId, aiAgentId: aiAgent.id }, body: { enabled, endpointIds, fixedArgs: cleanFixed } });
           }}
         >
           Salvar

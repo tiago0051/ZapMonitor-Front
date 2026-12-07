@@ -71,6 +71,7 @@ const IntegrationDialogBody: FC<Props> = ({ clientId, integration, onOpenChange,
   const [login, setLogin] = useState<HttpLoginConfig>({ ...DEFAULT_LOGIN, ...(savedConfig.login ?? {}) });
   const [headers, setHeaders] = useState<HttpNameValue[]>(source?.headers ?? []);
   const [timeoutSeconds, setTimeoutSeconds] = useState(source?.timeoutSeconds ?? 20);
+  const [aiInstructions, setAiInstructions] = useState(source?.aiInstructions ?? "");
   const secrets = integration?.authConfig.secrets;
 
   const save = useMutation({
@@ -111,6 +112,7 @@ const IntegrationDialogBody: FC<Props> = ({ clientId, integration, onOpenChange,
       authConfig,
       headers: headers.filter((header) => header.name.trim()),
       timeoutSeconds,
+      aiInstructions: aiInstructions.trim() || null,
     });
   };
 
@@ -332,6 +334,17 @@ const IntegrationDialogBody: FC<Props> = ({ clientId, integration, onOpenChange,
             </div>
           ))}
         </div>
+        <Field
+          label="Regras para a IA (opcional)"
+          hint="Valem para todos os agentes que usam esta integração, somadas às instruções de cada agente. Ex.: confirme o valor antes de gerar o boleto."
+        >
+          <textarea
+            className={`${textareaClassName} min-h-24`}
+            value={aiInstructions}
+            onChange={(event) => setAiInstructions(event.target.value)}
+            maxLength={4000}
+          />
+        </Field>
       </div>
 
       <DialogFooter>

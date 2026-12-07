@@ -2,7 +2,7 @@
 
 type HttpIntegrationAuthType = "NONE" | "API_KEY" | "BEARER" | "BASIC" | "LOGIN";
 type HttpParameterLocation = "PATH" | "QUERY" | "BODY" | "HEADER";
-type HttpParameterType = "STRING" | "NUMBER" | "INTEGER" | "BOOLEAN";
+type HttpParameterType = "STRING" | "NUMBER" | "INTEGER" | "BOOLEAN" | "ARRAY" | "OBJECT";
 type HttpPdfSource = "RESPONSE" | "URL_FIELD" | "BASE64_FIELD";
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -36,12 +36,33 @@ type HttpAuthConfigView = Omit<HttpAuthConfig, "keyValue" | "token" | "password"
   secrets: { keyValue: boolean; token: boolean; password: boolean };
 };
 
+// Formato de lista/objeto que a IA monta (ex.: itens do pedido com participantes)
+type HttpJsonSchema = {
+  type: HttpParameterType;
+  description?: string | null;
+  enum?: string[] | null;
+  items?: HttpJsonSchema | null;
+  properties?: Record<string, HttpJsonSchema> | null;
+  required?: string[] | null;
+};
+
 type HttpEndpointParameter = {
   name: string;
   location: HttpParameterLocation;
   type: HttpParameterType;
   description: string;
   required: boolean;
+  // Valores aceitos (só texto)
+  enum?: string[] | null;
+  // ARRAY e OBJECT
+  schema?: HttpJsonSchema | null;
+};
+
+type HttpEndpointSettings = {
+  // Header com chave igual para a mesma conversa pedindo a mesma coisa
+  idempotencyHeader?: string | null;
+  // Só chama numa conversa com o contato
+  requiresContact?: boolean;
 };
 
 type HttpEndpointOutputs = {
@@ -64,6 +85,7 @@ type HttpIntegrationEndpoint = {
   fixedHeaders: Record<string, string>;
   bodyTemplate: string | null;
   outputs: HttpEndpointOutputs;
+  settings: HttpEndpointSettings;
   enabled: boolean;
   createdAt: string;
   updatedAt: string;
@@ -78,6 +100,7 @@ type HttpIntegration = {
   authConfig: HttpAuthConfigView;
   headers: HttpNameValue[];
   timeoutSeconds: number;
+  aiInstructions: string | null;
   tokenExpiresAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -92,6 +115,7 @@ type SaveHttpIntegrationBody = {
   authConfig: HttpAuthConfig;
   headers: HttpNameValue[];
   timeoutSeconds?: number;
+  aiInstructions?: string | null;
 };
 
 type SaveHttpEndpointBody = {
@@ -105,6 +129,7 @@ type SaveHttpEndpointBody = {
   fixedHeaders?: Record<string, string>;
   bodyTemplate?: string | null;
   outputs: HttpEndpointOutputs;
+  settings?: HttpEndpointSettings | null;
   enabled?: boolean;
 };
 
@@ -160,8 +185,27 @@ type HttpIntegrationToolEndpoint = {
   delivers: string[];
 };
 
+// { [integrationId]: { parametro: valor } } fixos no agente
+type HttpFixedArgs = Record<string, Record<string, string>>;
+
 type HttpIntegrationTool = {
   enabled: boolean;
   endpointIds: string[];
-  integrations: { id: string; name: string; endpoints: HttpIntegrationToolEndpoint[] }[];
+  fixedArgs: HttpFixedArgs;
+  integrations: {
+    id: string;
+    name: string;
+    // Parâmetros de texto/número que o agente pode deixar fixos
+    parameters: { name: string; description: string; enum: string[] | null }[];
+    endpoints: HttpIntegrationToolEndpoint[];
+  }[];
+};
+
+type HttpIntegrationPreset = {
+  key: string;
+  name: string;
+  description: string;
+  baseUrlHint: string;
+  tokenLabel: string;
+  endpoints: { name: string; method: string }[];
 };
