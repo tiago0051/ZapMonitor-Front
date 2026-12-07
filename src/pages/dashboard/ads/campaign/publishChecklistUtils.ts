@@ -3,6 +3,10 @@ export type ChecklistItem = { label: string; ok: boolean; details: string[] };
 /** A Meta exige data de fim para veicular só em alguns horários; o servidor pede pelo menos 2 dias de prazo. */
 export const SCHEDULE_MIN_DAYS = 2;
 
+// A Meta aceita de 2 a 10 cartões no carrossel (CAROUSEL_MIN_CARDS/CAROUSEL_MAX_CARDS no servidor)
+export const CAROUSEL_MIN_CARDS = 2;
+export const CAROUSEL_MAX_CARDS = 10;
+
 type ChecklistInput = {
   routing: AdDraftRouting;
   plan: AdCampaignPlan | null;
@@ -59,9 +63,21 @@ export const buildPublishChecklist = ({
   const assetIds = new Set(assets.map((asset) => asset.id));
   for (const creative of plan.creatives) {
     const label = `Anúncio "${creative.name.trim() || creative.key}"`;
-    if (!creative.primaryText.trim() || !creative.headline.trim()) textDetails.push(`${label}: preencha o texto e o título`);
     if (!creative.welcomeMessage.trim()) textDetails.push(`${label}: preencha a mensagem de boas-vindas`);
-    if (!creative.assetId || !assetIds.has(creative.assetId)) creativeDetails.push(`${label}: escolha uma imagem ou vídeo`);
+    if (creative.format === "CAROUSEL") {
+      const cards = creative.cards ?? [];
+      if (!creative.primaryText.trim()) textDetails.push(`${label}: preencha o texto principal`);
+      if (cards.length < CAROUSEL_MIN_CARDS || cards.length > CAROUSEL_MAX_CARDS)
+        creativeDetails.push(`${label}: o carrossel precisa de ${CAROUSEL_MIN_CARDS} a ${CAROUSEL_MAX_CARDS} cartões`);
+      cards.forEach((card, index) => {
+        if (!card.headline.trim()) textDetails.push(`${label}: preencha o título do cartão ${index + 1}`);
+        if (!card.assetId || !assetIds.has(card.assetId))
+          creativeDetails.push(`${label}: escolha a imagem ou vídeo do cartão ${index + 1}`);
+      });
+    } else {
+      if (!creative.primaryText.trim() || !creative.headline.trim()) textDetails.push(`${label}: preencha o texto e o título`);
+      if (!creative.assetId || !assetIds.has(creative.assetId)) creativeDetails.push(`${label}: escolha uma imagem ou vídeo`);
+    }
   }
   items.push({ label: "Textos, títulos e mensagem de boas-vindas dos anúncios", ok: textDetails.length === 0, details: textDetails });
   items.push({ label: "Imagem ou vídeo em cada anúncio", ok: creativeDetails.length === 0, details: creativeDetails });

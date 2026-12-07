@@ -466,7 +466,14 @@ type AdPlanCreative = {
   advantageEnhancements: boolean;
   // Arte sugerida pelo piloto e ainda não criada: o prompt preenche o estúdio
   creativeBrief?: AdPlanCreativeBrief | null;
+  // Carrossel: cartões com mídia, título e descrição próprios; sem o campo vale imagem ou vídeo único
+  format?: AdPlanCreativeFormat;
+  cards?: AdPlanCarouselCard[] | null;
 };
+
+type AdPlanCreativeFormat = "SINGLE" | "CAROUSEL";
+
+type AdPlanCarouselCard = { key: string; assetId: string | null; headline: string; description: string | null };
 
 type AdPlanCreativeBrief = { format: "IMAGE" | "VIDEO"; angle: string; prompt: string };
 
