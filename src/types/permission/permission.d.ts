@@ -17,6 +17,7 @@ type Permission =
   | "quickReplies.manage"
   | "channels.manage"
   | "googleCalendar.manage"
+  | "httpIntegrations.manage"
   | "api.manage"
   | "contacts.view"
   | "contacts.manage"
