@@ -8,6 +8,7 @@ import { conversionEventLabel } from "@/pages/dashboard/crm/crmUtils";
 import { metaAdsService } from "@/services/api/metaAdsService";
 import { requestErrorHandling } from "@/utils/request";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
 import { useState, type FC } from "react";
 import { toast } from "sonner";
 
@@ -77,6 +78,19 @@ const ConversionForm: FC<{ settings: ConversionSettings }> = ({ settings }) => {
           <span className="text-muted-foreground block text-xs">
             Só negócios vindos de anúncio. O evento de cada etapa é escolhido na configuração do funil.
           </span>
+          {/* d-08: liga sozinho com a Meta e o WhatsApp oficial conectados; desligado pela pessoa, fica desligado */}
+          {settings.enabled && settings.autoEnabledAt && (
+            <span className="block text-xs text-emerald-700 dark:text-emerald-400">
+              Ligado pelo sistema em {format(new Date(settings.autoEnabledAt), "dd/MM/yyyy")}, quando a Meta e o WhatsApp oficial ficaram
+              conectados.
+            </span>
+          )}
+          {!settings.enabled && settings.disabledByUserAt && (
+            <span className="text-muted-foreground block text-xs">Desligado por você; o sistema não liga de novo sozinho.</span>
+          )}
+          {!settings.enabled && !settings.disabledByUserAt && (
+            <span className="text-muted-foreground block text-xs">Liga sozinho quando a Meta e o WhatsApp oficial estiverem conectados.</span>
+          )}
         </span>
       </label>
       <label className="flex cursor-pointer items-start gap-2 text-sm">

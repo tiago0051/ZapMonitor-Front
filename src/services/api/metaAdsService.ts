@@ -14,6 +14,12 @@ export const metaAdsService = {
     return response.data;
   },
 
+  /** Escolhe sozinho conta, página e conjunto de dados quando há uma opção só; com várias, devolve a sugestão para confirmar. */
+  runSetup: async ({ params, body }: MetaAdsClientParams & { body: MetaSetupPicks }): Promise<MetaSetup> => {
+    const response = await api.post<MetaSetup>(`/client/${params.clientId}/meta-ads/connection/setup`, body);
+    return response.data;
+  },
+
   disconnect: async ({ params }: MetaAdsClientParams): Promise<void> => {
     await api.delete(`/client/${params.clientId}/meta-ads/connection`);
   },
@@ -296,7 +302,11 @@ export const metaAdsService = {
   findAttendanceSettings: async (clientId: string): Promise<AdAttendanceSettings> =>
     (await api.get<AdAttendanceSettings>(`/client/${clientId}/meta-ads/attendance-settings`)).data,
 
-  saveAttendanceSettings: async (clientId: string, body: AdAttendanceSettings): Promise<AdAttendanceSettings> =>
+  // Com o horário da empresa cadastrado, só os limites da fila vão; o horário vem de lá
+  saveAttendanceSettings: async (
+    clientId: string,
+    body: Omit<AdAttendanceSettings, "hours" | "hoursSource"> & { hours?: BroadcastSendWindow },
+  ): Promise<AdAttendanceSettings> =>
     (await api.put<AdAttendanceSettings>(`/client/${clientId}/meta-ads/attendance-settings`, body)).data,
 
   findAttendanceQueues: async (clientId: string): Promise<AdAttendanceQueue[]> =>

@@ -25,7 +25,8 @@ export const STATION_CONTENT: Record<OnboardingStationKey, StationContent> = {
   CONNECT: {
     title: "Conectar",
     shortTitle: "Conectar",
-    description: "Ligue o WhatsApp da empresa e, se for anunciar, a sua conta do Facebook.",
+    description:
+      "Ligue o WhatsApp da empresa e, se for anunciar, entre com o Facebook: a conta, a página e o resto a gente escolhe e você só confere.",
     icon: Plug,
   },
   SERVICE: {
@@ -88,6 +89,26 @@ export const ITEM_CONTENT: Record<string, ItemContent> = {
     permission: "ads.manage",
   },
   adAccount: { label: "Escolher a conta de anúncios", action: "Escolher conta", permission: "ads.manage" },
+  metaPage: {
+    label: "Página do Facebook da empresa (o Instagram vem junto)",
+    action: "Conferir página",
+    permission: "ads.manage",
+  },
+  starterTemplates: {
+    label: "Três mensagens prontas enviadas para a Meta aprovar (retomar conversa, lembrete e acompanhamento)",
+    action: "Ver modelos",
+    permission: "templates.manage",
+  },
+  resumeFollowUp: {
+    label: "A mensagem de retomar conversa foi aprovada: use no follow-up do atendimento, que você tinha mudado",
+    action: "Abrir fluxos",
+    permission: "flows.manage",
+  },
+  companyHours: {
+    label: "Horário da empresa (vale para o atendimento e para os anúncios)",
+    action: "Ver horário",
+    permission: "flows.manage",
+  },
   flowOnNumber: { label: "Atendimento automático ligado em cada número", action: "Abrir fluxos", permission: "flows.manage" },
   testedFlow: { label: "Conversar com o atendimento no simulador", action: "Abrir fluxos", permission: "flows.manage" },
   aiAgent: { label: "Agente de IA que responde e qualifica", action: "Criar agente", permission: "aiAgents.manage" },
