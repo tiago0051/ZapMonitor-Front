@@ -57,6 +57,7 @@ import { MarketingReportButton } from "@/pages/report/marketingReportDialog";
 import { AdsAutonomy } from "./autonomy/adsAutonomy";
 import { AdsCreativeBank } from "./autonomy/adsCreativeBank";
 import { AdsCycle } from "./autonomy/adsCycle";
+import { AdsShadow } from "./autonomy/adsShadow";
 import { adAutonomyService } from "@/services/api/adAutonomyService";
 
 const StatusChip: FC<{ status: string }> = ({ status }) => {
@@ -263,7 +264,7 @@ const TAB_GROUPS: TabGroup[] = [
   { id: "create", label: "Criar", tabs: ["create", "pilot"] },
   { id: "ai", label: "IA", tabs: ["suggestions", "experiments", "learnings", "strategy", "changes"] },
   // Tráfego autônomo: o mandato da conta e o banco de criativos aprovados (só Meta)
-  { id: "autonomy", label: "Autônomo", tabs: ["autonomy", "creative-bank", "cycle"] },
+  { id: "autonomy", label: "Autônomo", tabs: ["autonomy", "shadow", "creative-bank", "cycle"] },
   { id: "settings", label: "Configurar", tabs: ["automation", "conversions"] },
 ];
 
@@ -284,6 +285,7 @@ const TAB_LABEL: Record<string, string> = {
   autonomy: "Mandato",
   "creative-bank": "Banco de criativos",
   cycle: "Ciclo",
+  shadow: "Modo sombra",
 };
 
 // Mesmos status e chave da aba Mudanças, para as duas telas dividirem a mesma consulta
@@ -647,6 +649,10 @@ export const AdsPage = () => {
 
         <TabsContent value="creative-bank" className={tabContentClassName}>
           <AdsCreativeBank key={currentAccount.id} account={currentAccount} />
+        </TabsContent>
+
+        <TabsContent value="shadow" className={tabContentClassName}>
+          <AdsShadow key={currentAccount.id} account={currentAccount} />
         </TabsContent>
 
         <TabsContent value="cycle" className={tabContentClassName}>

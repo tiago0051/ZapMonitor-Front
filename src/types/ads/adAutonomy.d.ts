@@ -77,7 +77,11 @@ type AdAutonomyEventKind =
   | "BANK_LOW"
   | "CYCLE_SETUP"
   | "CYCLE_STAGE"
-  | "CYCLE_RUN";
+  | "CYCLE_RUN"
+  | "SHADOW_STARTED"
+  | "SHADOW_READY"
+  | "SHADOW_ENDED"
+  | "SHADOW_RUN";
 
 type AdAutonomyEvent = {
   id: string;
@@ -223,3 +227,57 @@ type AdCycle = {
 };
 
 type SetupAdCycleBody = { templateAdSetMetaId: string; testDailyBudget: number; scaleDailyBudget: number };
+
+// ---------- Modo sombra (fase 4) ----------
+
+type AdShadowStatus = "OPEN" | "EVALUATED" | "NOT_EVALUABLE";
+type AdShadowManagerAction = "SAME" | "OPPOSITE" | "NONE";
+type AdShadowOutcome = "RIGHT" | "WRONG" | "NEUTRAL";
+
+type AdShadowScoreRow = {
+  action: AdAutonomyAction;
+  label: string;
+  decisions: number;
+  judged: number;
+  right: number;
+  wrong: number;
+  hitRate: number | null;
+  compared: number;
+  agreed: number;
+  agreementRate: number | null;
+  eligible: boolean;
+};
+
+type AdShadowDecision = {
+  id: string;
+  action: AdAutonomyAction;
+  targetLevel: string;
+  targetMetaId: string;
+  targetName: string;
+  before: Record<string, unknown>;
+  after: Record<string, unknown>;
+  reason: string;
+  metrics: Record<string, unknown>;
+  decidedAt: string;
+  evaluateAt: string;
+  status: AdShadowStatus;
+  managerAction: AdShadowManagerAction | null;
+  managerDetail: string | null;
+  outcome: AdShadowOutcome | null;
+  outcomeDetail: string | null;
+};
+
+type AdShadow = {
+  active: boolean;
+  required: boolean;
+  canStart: boolean;
+  startedAt: string | null;
+  endedAt: string | null;
+  endedByUserName: string | null;
+  lastRunAt: string | null;
+  lastRunSummary: string | null;
+  readiness: { days: number; ready: boolean; canEnd: boolean; reasons: string[] } | null;
+  scoreboard: AdShadowScoreRow[];
+  total: AdShadowScoreRow;
+  decisions: AdShadowDecision[];
+};

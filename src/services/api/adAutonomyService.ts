@@ -137,4 +137,26 @@ export const adAutonomyService = {
     const response = await api.post<AdCycle>(`${base(params.clientId, params.accountId)}/cycle/hypotheses`);
     return response.data;
   },
+
+  // ---------- Modo sombra ----------
+
+  findShadow: async ({ params }: AccountParams): Promise<AdShadow> => {
+    const response = await api.get<AdShadow>(`${base(params.clientId, params.accountId)}/shadow`);
+    return response.data;
+  },
+
+  startShadow: async ({ params }: AccountParams): Promise<AdShadow> => {
+    const response = await api.post<AdShadow>(`${base(params.clientId, params.accountId)}/shadow/start`);
+    return response.data;
+  },
+
+  endShadow: async ({ params }: AccountParams): Promise<AdShadow> => {
+    const response = await api.post<AdShadow>(`${base(params.clientId, params.accountId)}/shadow/end`);
+    return response.data;
+  },
+
+  runShadow: async ({ params }: AccountParams): Promise<AdShadow> => {
+    const response = await api.post<AdShadow>(`${base(params.clientId, params.accountId)}/shadow/run`);
+    return response.data;
+  },
 };

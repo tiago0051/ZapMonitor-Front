@@ -32,6 +32,10 @@ export const autonomyEventLabel: Record<AdAutonomyEventKind, string> = {
   CYCLE_SETUP: "Estrutura do ciclo",
   CYCLE_STAGE: "Ciclo: mudança de estado",
   CYCLE_RUN: "Ciclo do dia",
+  SHADOW_STARTED: "Modo sombra iniciado",
+  SHADOW_READY: "Modo sombra pronto",
+  SHADOW_ENDED: "Modo sombra encerrado",
+  SHADOW_RUN: "Modo sombra",
 };
 
 export const cycleStageInfo: Record<AdCycleStage, { label: string; description: string; className: string }> = {
@@ -118,3 +122,17 @@ export const parseNumber = (value: string) => {
 };
 
 export const secondsLabel = (value: number) => `${Math.floor(value / 60)}:${String(Math.round(value % 60)).padStart(2, "0")}`;
+
+export const shadowManagerLabel: Record<AdShadowManagerAction, string> = {
+  SAME: "Gestor fez o mesmo",
+  OPPOSITE: "Gestor fez o contrário",
+  NONE: "Gestor não mexeu",
+};
+
+export const shadowOutcomeInfo: Record<AdShadowOutcome, { label: string; className: string }> = {
+  RIGHT: { label: "Acertou", className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" },
+  WRONG: { label: "Errou", className: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200" },
+  NEUTRAL: { label: "Sem dados", className: "bg-muted text-muted-foreground" },
+};
+
+export const percentLabel = (value: number | null) => (value === null ? "—" : `${Math.round(value * 100)}%`);
