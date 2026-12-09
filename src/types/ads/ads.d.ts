@@ -346,7 +346,18 @@ type AdChange = {
   appliedAt: string | null;
   revertedByName: string | null;
   revertedAt: string | null;
+  // Números que dispararam a regra (métrica, limite, valor medido, período e gasto)
+  evidence?: AdChangeEvidence | null;
   createdAt: string;
+};
+
+type AdChangeEvidence = {
+  metric?: string;
+  operator?: string;
+  threshold?: number;
+  value?: number | null;
+  periodDays?: number;
+  spend?: number;
 };
 
 type AdGuardrails = {

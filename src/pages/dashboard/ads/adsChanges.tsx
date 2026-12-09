@@ -9,12 +9,20 @@ import { format } from "date-fns";
 import { ArrowRight, Check, GitPullRequestArrow, Undo2, X } from "lucide-react";
 import { useState, type FC } from "react";
 import { toast } from "sonner";
-import { changeStateLabel, changeStatusInfo, suggestionActionLabel, targetLevelLabel } from "./adsUtils";
+import {
+  changeStateLabel,
+  changeStatusInfo,
+  formatMoney,
+  metaLabel,
+  ruleMetricLabel,
+  suggestionActionLabel,
+  targetLevelLabel,
+} from "./adsUtils";
 
 const PENDING: AdChangeStatus[] = ["PENDING_APPROVAL", "BLOCKED", "FAILED"];
 const HISTORY: AdChangeStatus[] = ["APPLIED", "REVERTED", "REJECTED", "EXPIRED"];
 
-const ChangeCard: FC<{ change: AdChange; currency: string }> = ({ change, currency }) => {
+export const ChangeCard: FC<{ change: AdChange; currency: string }> = ({ change, currency }) => {
   const { client, can } = useClientContext();
   const queryClient = useQueryClient();
   const [isConfirmingRevert, setIsConfirmingRevert] = useState(false);
@@ -72,6 +80,15 @@ const ChangeCard: FC<{ change: AdChange; currency: string }> = ({ change, curren
         <span className={cn("rounded px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap", status.className)}>{status.label}</span>
       </header>
       {change.reason && <p className="text-sm">{change.reason}</p>}
+      {change.evidence?.metric && (
+        <p className="text-muted-foreground text-xs">
+          Motivo medido: {metaLabel(ruleMetricLabel, change.evidence.metric)}{" "}
+          {change.evidence.operator === "LESS_THAN" ? "abaixo de" : "acima de"} {change.evidence.threshold} (medido:{" "}
+          {change.evidence.value ?? "—"}
+          {change.evidence.periodDays ? ` em ${change.evidence.periodDays} dia(s)` : ""}
+          {change.evidence.spend !== undefined ? ` · gasto ${formatMoney(change.evidence.spend, currency)}` : ""})
+        </p>
+      )}
       {change.expiresAt && change.status === "PENDING_APPROVAL" && (
         <p className="text-muted-foreground text-xs">
           Vale até {format(new Date(change.expiresAt), "HH:mm")}; depois disso a fila é conferida de novo.
