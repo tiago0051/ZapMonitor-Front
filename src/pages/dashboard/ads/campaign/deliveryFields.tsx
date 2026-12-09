@@ -59,7 +59,7 @@ type DeliveryFieldsProps = {
   onDurationChange: (durationDays: number | null) => void;
 };
 
-/** Entrega da campanha: o que a Meta otimiza (conversas ou vendas do CRM) e se os anúncios rodam só no horário da equipe. */
+/** Entrega da campanha: o que a Meta otimiza (conversas ou vendas do CRM) e se os anúncios rodam só no horário de atendimento (o da empresa). */
 export const DeliveryFields: FC<DeliveryFieldsProps> = ({
   plan,
   durationDays,
@@ -147,7 +147,7 @@ export const DeliveryFields: FC<DeliveryFieldsProps> = ({
           />
           <div className="min-w-0 space-y-0.5">
             <Label htmlFor="plan-team-hours" className="flex items-center gap-1.5 text-sm">
-              Mostrar os anúncios só no horário da equipe
+              Mostrar os anúncios só no horário de atendimento
               <MetricHelp term="TEAM_HOURS" />
             </Label>
             {options?.teamHours && <p className="text-muted-foreground text-xs">{describeSendWindow(options.teamHours)}</p>}
@@ -155,11 +155,11 @@ export const DeliveryFields: FC<DeliveryFieldsProps> = ({
         </div>
         {noTeamHours && (
           <DisabledReason>
-            Defina o horário e os dias da equipe em{" "}
-            <Link className="underline underline-offset-2" to={`${baseUrl}/ads?tab=automation`}>
-              Configurar → Automação
+            Cadastre o horário da empresa em{" "}
+            <Link className="underline underline-offset-2" to={`${baseUrl}/configuration?tab=companyHours`}>
+              Configurações → Horário da empresa
             </Link>
-            , na parte do atendimento.
+            . Ele vale para o atendimento e para os anúncios.
           </DisabledReason>
         )}
         {teamHoursOnly && (

@@ -4,7 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useClientContext } from "@/context/ClientContext/clientContext";
 import { cn } from "@/lib/utils";
-import { sendWindowError } from "@/pages/dashboard/broadcasts/broadcastUtils";
+import { minutesToTime, sendWindowError, WEEKDAYS } from "@/pages/dashboard/broadcasts/broadcastUtils";
+import { useBaseUrl } from "@/hooks/use-baseUrl";
+import { Link } from "react-router";
 import { SendWindowFields } from "@/pages/dashboard/broadcasts/components/sendWindowFields";
 import { metaAdsService } from "@/services/api/metaAdsService";
 import { requestErrorHandling } from "@/utils/request";
@@ -14,10 +16,16 @@ import { toast } from "sonner";
 
 const SettingsForm: FC<{ settings: AdAttendanceSettings; canEdit: boolean }> = ({ settings, canEdit }) => {
   const { client } = useClientContext();
+  const baseUrl = useBaseUrl();
   const queryClient = useQueryClient();
   const [values, setValues] = useState(settings);
+  // d-03: com o horário da empresa cadastrado, ele vale para os anúncios e aqui só ficam os limites da fila
+  const fromCompany = settings.hoursSource === "COMPANY";
   const save = useMutation({
-    mutationFn: () => metaAdsService.saveAttendanceSettings(client.id, values),
+    mutationFn: () => {
+      const { hours, ...limits } = values;
+      return metaAdsService.saveAttendanceSettings(client.id, fromCompany ? limits : { ...limits, hours });
+    },
     onError: requestErrorHandling,
     onSuccess: (saved) => {
       queryClient.setQueryData(["metaAds", "attendanceSettings", client.id], saved);
@@ -26,7 +34,12 @@ const SettingsForm: FC<{ settings: AdAttendanceSettings; canEdit: boolean }> = (
   });
   const number = (key: "queueLimit" | "maxWaitMinutes" | "reducePercent") => (event: React.ChangeEvent<HTMLInputElement>) =>
     setValues({ ...values, [key]: Number(event.target.value) });
-  const error = sendWindowError(values.hours);
+  const error = fromCompany ? null : sendWindowError(values.hours);
+  const companyLink = (
+    <Link className="underline underline-offset-2" to={`${baseUrl}/configuration?tab=companyHours`}>
+      {fromCompany ? "Alterar o horário da empresa" : "Cadastrar o horário da empresa"}
+    </Link>
+  );
   const disabled = !canEdit || save.isPending;
 
   return (
@@ -41,7 +54,7 @@ const SettingsForm: FC<{ settings: AdAttendanceSettings; canEdit: boolean }> = (
         <span>
           Propor mudanças de verba pela fila do atendimento
           <span className="text-muted-foreground block text-xs">
-            A cada 15 minutos, no horário da equipe: com a fila do grupo que atende um conjunto cheia, propõe reduzir a verba dele; quando a
+            A cada 15 minutos, no horário de atendimento: com a fila do grupo que atende um conjunto cheia, propõe reduzir a verba dele; quando a
             fila anda, propõe voltar ao valor de antes. Toda proposta pede aprovação, chega no celular de quem aprova e vence se a fila
             mudar.
           </span>
@@ -92,13 +105,27 @@ const SettingsForm: FC<{ settings: AdAttendanceSettings; canEdit: boolean }> = (
         </div>
       </div>
       <div className="grid gap-1">
-        <p className="text-xs font-medium">Horário da equipe</p>
-        <SendWindowFields
-          value={values.hours}
-          onChange={(hours) => hours && setValues({ ...values, hours })}
-          idPrefix="attendance-hours"
-          disabled={disabled}
-        />
+        <p className="text-xs font-medium">Horário de atendimento</p>
+        {fromCompany ? (
+          <p className="text-muted-foreground text-xs">
+            {values.hours.days.length
+              ? `Vem do horário da empresa: ${values.hours.days.map((day) => WEEKDAYS[day]).join(", ")}, das ${minutesToTime(values.hours.startMinute)} às ${minutesToTime(Math.min(values.hours.endMinute, 1439))}. `
+              : "O horário da empresa está sem dias abertos. "}
+            {companyLink}
+          </p>
+        ) : (
+          <>
+            <p className="text-muted-foreground text-xs">
+              Cadastre o horário da empresa para usar o mesmo horário no atendimento e nos anúncios; até lá vale este. {companyLink}
+            </p>
+            <SendWindowFields
+              value={values.hours}
+              onChange={(hours) => hours && setValues({ ...values, hours })}
+              idPrefix="attendance-hours"
+              disabled={disabled}
+            />
+          </>
+        )}
       </div>
       {canEdit && (
         <Button size="sm" disabled={disabled || !!error} onClick={() => save.mutate()}>
@@ -109,7 +136,7 @@ const SettingsForm: FC<{ settings: AdAttendanceSettings; canEdit: boolean }> = (
   );
 };
 
-/** Verba no ritmo do atendimento: limites da fila, horário da equipe e a fila de cada grupo agora. */
+/** Verba no ritmo do atendimento: limites da fila, horário de atendimento (o da empresa) e a fila de cada grupo agora. */
 export const AdsAttendance = () => {
   const { client, can } = useClientContext();
   const settingsQuery = useQuery({

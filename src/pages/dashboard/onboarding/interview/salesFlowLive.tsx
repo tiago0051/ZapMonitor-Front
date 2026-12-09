@@ -52,7 +52,7 @@ export const SalesFlowLive: FC<{ interview: ClientInterview }> = ({ interview })
 
   const closeSimulator = () => {
     setIsSimulating(false);
-    // O simulador marca a conversa no servidor; recarrega para liberar o "Ligar no meu número"
+    // A conversa conta quando o fluxo respondeu uma mensagem; recarrega para liberar o "Ligar no meu número"
     void queryClient.invalidateQueries({ queryKey: interviewQueryKey(client.id) });
   };
   const linkedNumbers = interview.numbers.filter((number) => salesFlow.whatsappConfigurationIds.includes(number.id));
@@ -82,7 +82,12 @@ export const SalesFlowLive: FC<{ interview: ClientInterview }> = ({ interview })
             ) : (
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs">1</span>
             )}
-            <span className="min-w-0 flex-1 text-sm">Conversar com o atendimento</span>
+            <span className="min-w-0 flex-1 text-sm">
+              Conversar com o atendimento
+              {!salesFlow.simulatedAt && (
+                <span className="text-muted-foreground block text-xs">Mande uma mensagem como cliente e espere a resposta.</span>
+              )}
+            </span>
             <Button size="sm" variant={salesFlow.simulatedAt ? "outline" : "default"} onClick={() => setIsSimulating(true)}>
               <MessageCircle className="h-4 w-4" />
               {salesFlow.simulatedAt ? "Conversar de novo" : "Conversar"}
@@ -121,7 +126,7 @@ export const SalesFlowLive: FC<{ interview: ClientInterview }> = ({ interview })
                   size="sm"
                   onClick={() => goLive.mutate()}
                   disabled={!canGoLive || goLive.isPending}
-                  title={salesFlow.simulatedAt ? undefined : "Converse com o atendimento antes"}
+                  title={salesFlow.simulatedAt ? undefined : "Mande uma mensagem no simulador e veja a resposta antes"}
                 >
                   {goLive.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Power className="h-4 w-4" />}
                   Ligar no meu número

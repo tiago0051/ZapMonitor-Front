@@ -84,7 +84,7 @@ export const AdsAttendanceInsights: FC<Props> = ({ account, startDate, endDate }
           <div>
             <h3 className="text-sm font-semibold">Quando os leads chegam</h3>
             <p className="text-muted-foreground text-xs">
-              Negócios por hora de chegada; as barras escuras são do horário da equipe. A taxa de venda aparece ao passar o mouse.
+              Negócios por hora de chegada; as barras escuras são do horário de atendimento. A taxa de venda aparece ao passar o mouse.
             </p>
           </div>
           <div className="flex h-28 items-end gap-0.5 rounded-lg border p-2" role="img" aria-label="Negócios por hora de chegada">
@@ -110,7 +110,7 @@ export const AdsAttendanceInsights: FC<Props> = ({ account, startDate, endDate }
                 hours.outsideWinRate !== null &&
                 hours.insideWinRate !== null &&
                 hours.outsideWinRate < hours.insideWinRate * 0.7 &&
-                " Vale programar a veiculação para o horário da equipe ou ter uma resposta automática que segure esses leads."}
+                " Vale programar a veiculação para o horário de atendimento ou ter uma resposta automática que segure esses leads."}
             </p>
           )}
         </div>

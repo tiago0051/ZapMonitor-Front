@@ -47,7 +47,7 @@ export const AdsCampaignTests: FC<{ account: AdAccount }> = ({ account }) => {
           </h3>
           <p className="text-muted-foreground text-sm">
             Com um vencedor na escala, a IA testa uma coisa da campanha por vez, sempre com o mesmo criativo: otimizar por conversa ou por
-            compra, público amplo, parecido com quem comprou ou reengajamento, e dia todo ou só no horário da equipe. A cada 60 dias, um
+            compra, público amplo, parecido com quem comprou ou reengajamento, e dia todo ou só no horário de atendimento. A cada 60 dias, um
             grupo de controle confirma que a verba traz venda a mais. Toda segunda começa o próximo.
           </p>
         </div>

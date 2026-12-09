@@ -388,7 +388,7 @@ export const metricGlossary: Record<GlossaryTerm, { title: string; description: 
       "O que a Meta procura entregar. Por conversas, ela mostra o anúncio para quem tende a chamar no WhatsApp. Por vendas, ela usa as vendas marcadas como ganhas no CRM para achar quem tende a comprar; precisa de vendas suficientes toda semana para aprender.",
   },
   TEAM_HOURS: {
-    title: "Só no horário da equipe",
+    title: "Só no horário de atendimento",
     description:
       "Os anúncios param fora do horário em que a equipe atende, para ninguém chamar e ficar sem resposta. A Meta só permite isso com verba total e data de fim, por isso precisa de um prazo.",
   },
