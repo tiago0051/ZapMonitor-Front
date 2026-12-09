@@ -317,6 +317,13 @@ export const metaAdsService = {
     return response.data;
   },
 
+  searchLocations: async ({ params, query }: MetaAdsAccountParams & { query: string }): Promise<AdPlanLocation[]> => {
+    const response = await api.get<AdPlanLocation[]>(`/client/${params.clientId}/meta-ads/account/${params.accountId}/locations`, {
+      params: { q: query },
+    });
+    return response.data;
+  },
+
   findSpendStatus: async ({ params }: MetaAdsAccountParams): Promise<AdSpendStatus> => {
     const response = await api.get<AdSpendStatus>(`/client/${params.clientId}/meta-ads/account/${params.accountId}/spend-status`);
     return response.data;
