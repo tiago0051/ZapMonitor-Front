@@ -159,4 +159,23 @@ export const adAutonomyService = {
     const response = await api.post<AdShadow>(`${base(params.clientId, params.accountId)}/shadow/run`);
     return response.data;
   },
+
+  // ---------- Testes de campanha ----------
+
+  findCampaignTests: async ({ params }: AccountParams): Promise<AdCampaignTest[]> => {
+    const response = await api.get<AdCampaignTest[]>(`${base(params.clientId, params.accountId)}/cycle/campaign-tests`);
+    return response.data;
+  },
+
+  runCampaignTests: async ({ params }: AccountParams): Promise<{ lines: string[]; tests: AdCampaignTest[] }> => {
+    const response = await api.post<{ lines: string[]; tests: AdCampaignTest[] }>(
+      `${base(params.clientId, params.accountId)}/cycle/campaign-tests/run`,
+    );
+    return response.data;
+  },
+
+  stopCampaignTest: async ({ params, testId }: AccountParams & { testId: string }): Promise<AdCampaignTest> => {
+    const response = await api.post<AdCampaignTest>(`${base(params.clientId, params.accountId)}/cycle/campaign-tests/${testId}/stop`);
+    return response.data;
+  },
 };

@@ -95,7 +95,8 @@ type AdAutonomyEventKind =
   | "STEP_RELOCKED"
   | "AUTO_REVERTED"
   | "ANOMALY"
-  | "DAILY_SUMMARY";
+  | "DAILY_SUMMARY"
+  | "CAMPAIGN_TEST";
 
 type AdAutonomyEvent = {
   id: string;
@@ -294,4 +295,22 @@ type AdShadow = {
   scoreboard: AdShadowScoreRow[];
   total: AdShadowScoreRow;
   decisions: AdShadowDecision[];
+};
+
+// ---------- Testes de campanha (fase 6) ----------
+
+type AdCampaignTestVariable = "OPTIMIZATION" | "AUDIENCE" | "SCHEDULE" | "HOLDOUT";
+type AdCampaignTestStatus = "RUNNING" | "WINNER" | "INCONCLUSIVE" | "STOPPED" | "FAILED";
+
+type AdCampaignTest = {
+  id: string;
+  variable: AdCampaignTestVariable;
+  label: string;
+  status: AdCampaignTestStatus;
+  hypothesis: string;
+  arms: { key: string; label: string; adSetMetaId: string | null }[];
+  createdAt: string;
+  endsAt: string;
+  result: string | null;
+  winnerLabel: string | null;
 };

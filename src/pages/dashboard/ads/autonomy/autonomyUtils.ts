@@ -41,6 +41,7 @@ export const autonomyEventLabel: Record<AdAutonomyEventKind, string> = {
   AUTO_REVERTED: "Desfeito sozinho",
   ANOMALY: "Anomalia",
   DAILY_SUMMARY: "Resumo do dia",
+  CAMPAIGN_TEST: "Teste de campanha",
 };
 
 export const cycleStageInfo: Record<AdCycleStage, { label: string; description: string; className: string }> = {
@@ -141,3 +142,11 @@ export const shadowOutcomeInfo: Record<AdShadowOutcome, { label: string; classNa
 };
 
 export const percentLabel = (value: number | null) => (value === null ? "—" : `${Math.round(value * 100)}%`);
+
+export const campaignTestStatusInfo: Record<AdCampaignTestStatus, { label: string; className: string }> = {
+  RUNNING: { label: "Rodando", className: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200" },
+  WINNER: { label: "Com vencedor", className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" },
+  INCONCLUSIVE: { label: "Sem conclusão", className: "bg-muted text-muted-foreground" },
+  STOPPED: { label: "Parado", className: "bg-muted text-muted-foreground" },
+  FAILED: { label: "Falhou", className: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200" },
+};
