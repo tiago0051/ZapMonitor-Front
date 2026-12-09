@@ -23,6 +23,7 @@ import { fieldSelectClassName } from "./campaignUtils";
 import { PLAN_CATEGORY_ELEMENT_ID, planCreativeElementId } from "./complianceUtils";
 import { CAROUSEL_MAX_CARDS, CAROUSEL_MIN_CARDS } from "./publishChecklistUtils";
 import { CountryPicker } from "./countryPicker";
+import { LocationPicker } from "./locationPicker";
 import type { CampaignAudienceOption } from "./useCampaignOptions";
 import { toast } from "sonner";
 
@@ -519,6 +520,16 @@ export const PlanEditor: FC<PlanEditorProps> = ({ account, plan, audiences, asse
             <div className="flex items-center gap-1">
               Países
               <CountryPicker selected={adSet.countries} disabled={disabled} onChange={(countries) => setAdSet(adSet.key, { countries })} />
+            </div>
+            <div className="flex items-center gap-1">
+              Locais
+              <LocationPicker
+                clientId={client.id}
+                accountId={account.id}
+                selected={adSet.locations ?? []}
+                disabled={disabled}
+                onChange={(locations) => setAdSet(adSet.key, { locations })}
+              />
             </div>
             <label className="flex items-center gap-2">
               <Checkbox

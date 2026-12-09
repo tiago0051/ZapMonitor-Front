@@ -1,3 +1,4 @@
+import { locationError } from "./locationUtils";
 export type ChecklistItem = { label: string; ok: boolean; details: string[] };
 
 /** A Meta exige data de fim para veicular só em alguns horários; o servidor pede pelo menos 2 dias de prazo. */
@@ -50,13 +51,18 @@ export const buildPublishChecklist = ({
   for (const adSet of plan.adSets) {
     const label = adSet.name.trim() || adSet.key;
     if (!adSet.name.trim()) adSetDetails.push(`Conjunto "${label}": dê um nome`);
-    if (adSet.countries.length === 0) adSetDetails.push(`Conjunto "${label}": escolha pelo menos um país`);
+    if (adSet.countries.length === 0 && !adSet.locations?.length)
+      adSetDetails.push(`Conjunto "${label}": escolha pelo menos um país ou local`);
+    for (const location of adSet.locations ?? []) {
+      const error = locationError(location);
+      if (error) adSetDetails.push(`Conjunto "${label}": ${error}`);
+    }
     if (adSet.ageMin < 18 || adSet.ageMax > 65 || adSet.ageMin > adSet.ageMax)
       adSetDetails.push(`Conjunto "${label}": idade entre 18 e 65`);
     if (!plan.creatives.some((creative) => creative.adSetKey === adSet.key))
       adSetDetails.push(`Conjunto "${label}": crie pelo menos um anúncio`);
   }
-  items.push({ label: "Conjuntos com país, idade e pelo menos um anúncio", ok: adSetDetails.length === 0, details: adSetDetails });
+  items.push({ label: "Conjuntos com local, idade e pelo menos um anúncio", ok: adSetDetails.length === 0, details: adSetDetails });
 
   const textDetails: string[] = [];
   const creativeDetails: string[] = [];

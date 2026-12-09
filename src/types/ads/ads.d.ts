@@ -440,12 +440,26 @@ type AdCampaignBrief = {
   notes: string | null;
 };
 
+// Local do conjunto: estado ou município (chave da busca da Meta) ou endereço com raio
+type AdPlanLocationType = "REGION" | "CITY" | "ADDRESS";
+
+type AdPlanLocation = {
+  type: AdPlanLocationType;
+  key?: string | null;
+  name: string;
+  countryCode: string;
+  // Município: 17 a 80 km (opcional); endereço: 1 a 80 km
+  radiusKm?: number | null;
+};
+
 type AdPlanAdSet = {
   key: string;
   name: string;
   ageMin: number;
   ageMax: number;
   countries: string[];
+  // Estados, municípios e endereços com raio; com eles, o país deles não vai inteiro
+  locations?: AdPlanLocation[];
   advantageAudience: boolean;
   // Ids dos públicos na Meta
   includeAudienceIds: string[];
