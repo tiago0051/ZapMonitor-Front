@@ -70,9 +70,11 @@ export const ITEM_CONTENT: Record<string, ItemContent> = {
     permission: "serviceGroups.manage",
   },
   team: { label: "Convidar sócio ou atendentes", action: "Convidar", permission: "members.manage" },
-  interview: { label: "Perguntas sobre o negócio respondidas", action: "Ver respostas", permission: "brand.manage" },
-  brand: { label: "Contar sobre a sua marca", action: "Preencher a marca", permission: "brand.manage" },
-  pipeline: { label: "Montar o funil de vendas", action: "Criar funil", permission: "crm.manage" },
+  interview: {
+    label: "Responder as perguntas sobre o negócio e montar tudo",
+    action: "Responder",
+    permission: "brand.manage",
+  },
   number: { label: "Conectar o WhatsApp da empresa", action: "Conectar número", permission: "channels.manage" },
   officialNumber: {
     label: "Conectar o WhatsApp pela conta oficial da Meta",

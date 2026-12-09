@@ -711,7 +711,7 @@ type AdCreativeInsights = {
 
 type AdBrandSource = {
   id: string;
-  kind: "TEXT" | "FILE";
+  kind: "TEXT" | "FILE" | "SITE";
   name: string;
   mimeType: string | null;
   preview: string;

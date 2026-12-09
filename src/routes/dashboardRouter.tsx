@@ -29,6 +29,9 @@ const AgencyPage = lazy(() => import("@/pages/dashboard/agency/agencyPage").then
 const OnboardingPage = lazy(() =>
   import("@/pages/dashboard/onboarding/onboardingPage").then((module) => ({ default: module.OnboardingPage })),
 );
+const InterviewPage = lazy(() =>
+  import("@/pages/dashboard/onboarding/interview/interviewPage").then((module) => ({ default: module.InterviewPage })),
+);
 const OffersPage = lazy(() => import("@/pages/dashboard/offers/offersPage").then((module) => ({ default: module.OffersPage })));
 
 export const DashboardRouter: FC = () => {
@@ -60,6 +63,8 @@ export const DashboardRouter: FC = () => {
           <Route path="assistant" element={<AssistantPage />} />
           {/* Roteiro Começar: todo membro vê o andamento; cada botão respeita a permissão da área */}
           <Route path="comecar" element={<OnboardingPage />} />
+          {/* Entrevista e revisão do "Montar tudo"; ler é de todos, responder só quem configura */}
+          <Route path="comecar/entrevista" element={<InterviewPage />} />
           <Route
             path="email/*"
             element={
