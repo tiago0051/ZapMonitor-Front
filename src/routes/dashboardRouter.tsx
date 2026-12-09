@@ -32,6 +32,9 @@ const OnboardingPage = lazy(() =>
 const InterviewPage = lazy(() =>
   import("@/pages/dashboard/onboarding/interview/interviewPage").then((module) => ({ default: module.InterviewPage })),
 );
+const FirstCampaignPage = lazy(() =>
+  import("@/pages/dashboard/onboarding/campaign/firstCampaignPage").then((module) => ({ default: module.FirstCampaignPage })),
+);
 const OffersPage = lazy(() => import("@/pages/dashboard/offers/offersPage").then((module) => ({ default: module.OffersPage })));
 
 export const DashboardRouter: FC = () => {
@@ -65,6 +68,8 @@ export const DashboardRouter: FC = () => {
           <Route path="comecar" element={<OnboardingPage />} />
           {/* Entrevista e revisão do "Montar tudo"; ler é de todos, responder só quem configura */}
           <Route path="comecar/entrevista" element={<InterviewPage />} />
+          {/* Primeira campanha guiada (o4): pedir, aprovar e publicar em um clique; cada botão confere a permissão */}
+          <Route path="comecar/campanha" element={<FirstCampaignPage />} />
           <Route
             path="email/*"
             element={

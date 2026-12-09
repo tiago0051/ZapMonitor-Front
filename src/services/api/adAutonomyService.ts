@@ -178,4 +178,46 @@ export const adAutonomyService = {
     const response = await api.post<AdCampaignTest>(`${base(params.clientId, params.accountId)}/cycle/campaign-tests/${testId}/stop`);
     return response.data;
   },
+
+  // ---------- Primeira campanha guiada (Começar) ----------
+
+  findFirstCampaign: async ({ params }: AccountParams): Promise<AdFirstCampaign> => {
+    const response = await api.get<AdFirstCampaign>(`${base(params.clientId, params.accountId)}/first-campaign`);
+    return response.data;
+  },
+
+  // Agenda o piloto e, sem mandato, pede a sugestão dele (IA): pode demorar
+  startFirstCampaign: async ({ params, body }: AccountParams & { body: StartAdFirstCampaignBody }): Promise<AdFirstCampaign> => {
+    const response = await api.post<AdFirstCampaign>(`${base(params.clientId, params.accountId)}/first-campaign/start`, body, {
+      timeout: 120000,
+    });
+    return response.data;
+  },
+
+  suggestFirstCampaignMandate: async ({
+    params,
+    testDailyBudget,
+  }: AccountParams & { testDailyBudget?: number | null }): Promise<AdMandateSuggestion> => {
+    const response = await api.post<AdMandateSuggestion>(
+      `${base(params.clientId, params.accountId)}/first-campaign/suggest-mandate`,
+      { testDailyBudget },
+      { timeout: 120000 },
+    );
+    return response.data;
+  },
+
+  // Cria tudo na Meta e liga: pode demorar
+  publishFirstCampaign: async ({
+    params,
+    body,
+  }: AccountParams & { body: PublishAdFirstCampaignBody }): Promise<AdFirstCampaignPublishResult> => {
+    const response = await api.post<AdFirstCampaignPublishResult>(
+      `${base(params.clientId, params.accountId)}/first-campaign/publish`,
+      body,
+      {
+        timeout: 180000,
+      },
+    );
+    return response.data;
+  },
 };

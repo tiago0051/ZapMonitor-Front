@@ -118,7 +118,7 @@ export const ITEM_CONTENT: Record<string, ItemContent> = {
     permission: "templates.manage",
   },
   campaignDraft: { label: "Pedir a campanha para a IA", action: "Pedir campanha", permission: "ads.manage" },
-  campaignPublished: { label: "Publicar a campanha", action: "Ver campanhas", permission: "ads.manage" },
+  campaignPublished: { label: "Aprovar os anúncios e publicar", action: "Aprovar e publicar", permission: "ads.approve" },
   saleEvent: { label: "Avisar as vendas para a Meta", action: "Configurar", permission: "ads.manage" },
   adConversation: { label: "Primeira conversa vinda do anúncio", action: "Ver conversas", permission: "whatsapp.chat" },
   adDeal: { label: "A conversa virou negócio no funil", action: "Abrir o funil", permission: "crm.view" },
