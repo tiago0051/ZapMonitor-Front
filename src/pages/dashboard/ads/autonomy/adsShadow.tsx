@@ -72,6 +72,12 @@ export const AdsShadow: FC<{ account: AdAccount }> = ({ account }) => {
             O piloto decide todo dia o que faria na conta (pausar, trocar criativo, mover e mudar verba, criar testes) sem mexer em nada.
             Uma semana depois, cada decisão é comparada com o que você fez e com o resultado.
           </p>
+          {shadow.cleanAccount && (
+            <p className="text-sm">
+              Conta nova: quem decide é o próprio ciclo da primeira campanha. Cada sugestão dele espera a sua aprovação e, uma semana
+              depois, é julgada pelo resultado (custo por venda contra o máximo do mandato e contra a semana anterior).
+            </p>
+          )}
           {shadow.active && shadow.startedAt && (
             <p className="text-sm">
               Desde {format(new Date(shadow.startedAt), "dd/MM")} ({readiness?.days ?? 0} dia(s)).{" "}
@@ -239,11 +245,13 @@ const ShadowCard: FC<{ decision: AdShadowDecision; label?: string; currency: str
       </div>
       {budget && <p className="text-xs">{budget}</p>}
       <p className="text-muted-foreground">{decision.reason}</p>
-      {decision.managerAction && (
-        <p className="text-xs">
-          <strong>{shadowManagerLabel[decision.managerAction]}:</strong> {decision.managerDetail}
-        </p>
-      )}
+      {decision.source === "CYCLE"
+        ? decision.managerDetail && <p className="text-xs">{decision.managerDetail}</p>
+        : decision.managerAction && (
+            <p className="text-xs">
+              <strong>{shadowManagerLabel[decision.managerAction]}:</strong> {decision.managerDetail}
+            </p>
+          )}
       {decision.outcomeDetail && <p className="text-xs">{decision.outcomeDetail}</p>}
     </div>
   );
