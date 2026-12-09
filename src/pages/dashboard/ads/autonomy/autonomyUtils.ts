@@ -29,6 +29,64 @@ export const autonomyEventLabel: Record<AdAutonomyEventKind, string> = {
   BANK_BATCH_READY: "Lote de criativos",
   BANK_DECIDED: "Banco de criativos",
   BANK_LOW: "Banco baixo",
+  CYCLE_SETUP: "Estrutura do ciclo",
+  CYCLE_STAGE: "Ciclo: mudança de estado",
+  CYCLE_RUN: "Ciclo do dia",
+};
+
+export const cycleStageInfo: Record<AdCycleStage, { label: string; description: string; className: string }> = {
+  TESTING: {
+    label: "Teste",
+    description: "Verba fixa pequena, juntando dados",
+    className: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200",
+  },
+  VALIDATING: {
+    label: "Validação",
+    description: "Vendeu dentro do custo; precisa repetir",
+    className: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+  },
+  SCALING: {
+    label: "Escala",
+    description: "Vencedor rodando na campanha de escala",
+    className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+  },
+  FATIGUED: {
+    label: "Cansaço",
+    description: "Caiu na escala; saindo",
+    className: "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200",
+  },
+  RETIRED: { label: "Aposentado", description: "Fora do ciclo", className: "bg-muted text-muted-foreground" },
+};
+
+export const cycleOutcomeLabel: Record<AdCycleOutcome, string> = {
+  GRADUATED: "Graduou",
+  LOSER: "Não vendeu",
+  FATIGUED: "Cansou",
+  INCONCLUSIVE: "Sem conclusão",
+};
+
+export const hypothesisVariableLabel: Record<AdHypothesisVariable, string> = {
+  HOOK: "Gancho",
+  OFFER: "Oferta",
+  PROOF: "Prova",
+  AUDIENCE: "Público",
+  FORMAT: "Formato",
+};
+
+export const hypothesisSourceLabel: Record<AdHypothesisSource, string> = {
+  SCOREBOARD: "placar de traços",
+  OBJECTIONS: "objeções das conversas",
+  DIARY: "diário",
+  MAESTRO: "maestro",
+  BANK: "banco",
+};
+
+export const hypothesisStatusInfo: Record<AdHypothesisStatus, { label: string; className: string }> = {
+  PROPOSED: { label: "Na fila", className: "bg-muted text-muted-foreground" },
+  TESTING: { label: "Em teste", className: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200" },
+  CONFIRMED: { label: "Confirmada", className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" },
+  REJECTED: { label: "Refutada", className: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200" },
+  DROPPED: { label: "Sem conclusão", className: "bg-muted text-muted-foreground" },
 };
 
 export const bankOriginLabel: Record<AdBankOrigin, string> = {

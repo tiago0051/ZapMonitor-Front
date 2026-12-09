@@ -105,4 +105,36 @@ export const adAutonomyService = {
     });
     return response.data;
   },
+
+  // ---------- Ciclo da campanha ----------
+
+  findCycle: async ({ params }: AccountParams): Promise<AdCycle> => {
+    const response = await api.get<AdCycle>(`${base(params.clientId, params.accountId)}/cycle`);
+    return response.data;
+  },
+
+  setupCycle: async ({ params, body }: AccountParams & { body: SetupAdCycleBody }): Promise<AdCycleSetup> => {
+    const response = await api.post<AdCycleSetup>(`${base(params.clientId, params.accountId)}/cycle/setup`, body);
+    return response.data;
+  },
+
+  updateCycle: async ({ params, testDailyBudget }: AccountParams & { testDailyBudget: number }): Promise<AdCycleSetup> => {
+    const response = await api.put<AdCycleSetup>(`${base(params.clientId, params.accountId)}/cycle`, { testDailyBudget });
+    return response.data;
+  },
+
+  setCycleEnabled: async ({ params, enabled }: AccountParams & { enabled: boolean }): Promise<AdCycleSetup> => {
+    const response = await api.post<AdCycleSetup>(`${base(params.clientId, params.accountId)}/cycle/enabled`, { enabled });
+    return response.data;
+  },
+
+  runCycle: async ({ params }: AccountParams): Promise<AdCycleSetup> => {
+    const response = await api.post<AdCycleSetup>(`${base(params.clientId, params.accountId)}/cycle/run`);
+    return response.data;
+  },
+
+  proposeHypotheses: async ({ params }: AccountParams): Promise<AdCycle> => {
+    const response = await api.post<AdCycle>(`${base(params.clientId, params.accountId)}/cycle/hypotheses`);
+    return response.data;
+  },
 };

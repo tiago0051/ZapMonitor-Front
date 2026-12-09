@@ -74,7 +74,10 @@ type AdAutonomyEventKind =
   | "REVIEW_DISMISSED"
   | "BANK_BATCH_READY"
   | "BANK_DECIDED"
-  | "BANK_LOW";
+  | "BANK_LOW"
+  | "CYCLE_SETUP"
+  | "CYCLE_STAGE"
+  | "CYCLE_RUN";
 
 type AdAutonomyEvent = {
   id: string;
@@ -155,3 +158,68 @@ type AdBankTexts = {
   description?: string | null;
   welcomeMessage?: string;
 };
+
+// ---------- Ciclo da campanha (fase 3) ----------
+
+type AdCycleStage = "TESTING" | "VALIDATING" | "SCALING" | "FATIGUED" | "RETIRED";
+type AdCycleOutcome = "GRADUATED" | "LOSER" | "FATIGUED" | "INCONCLUSIVE";
+type AdHypothesisVariable = "HOOK" | "OFFER" | "PROOF" | "AUDIENCE" | "FORMAT";
+type AdHypothesisSource = "SCOREBOARD" | "OBJECTIONS" | "DIARY" | "MAESTRO" | "BANK";
+type AdHypothesisStatus = "PROPOSED" | "TESTING" | "CONFIRMED" | "REJECTED" | "DROPPED";
+
+type AdCycleSetup = {
+  enabled: boolean;
+  templateAdSetMetaId: string;
+  testCampaignMetaId: string;
+  scaleCampaignMetaId: string;
+  scaleAdSetMetaId: string;
+  testDailyBudget: number;
+  scaleDailyBudget: number;
+  lastScaleStepAt: string | null;
+  lastRunAt: string | null;
+  lastRunSummary: string | null;
+  lastRunError: string | null;
+};
+
+type AdCycleMetrics = { spend: number; conversations: number; qualified: number; sales: number };
+
+type AdCycleItem = {
+  id: string;
+  stage: AdCycleStage;
+  label: string;
+  bankItemId: string;
+  hypothesisId: string | null;
+  testAdSetMetaId: string | null;
+  scaleAdMetaId: string | null;
+  launchedAt: string;
+  stageChangedAt: string;
+  metrics: AdCycleMetrics | null;
+  reason: string | null;
+  outcome: AdCycleOutcome | null;
+  previewUrl: string | null;
+};
+
+type AdHypothesis = {
+  id: string;
+  week: string;
+  bankItemId: string;
+  bankItemAngle: string;
+  variable: AdHypothesisVariable;
+  statement: string;
+  source: AdHypothesisSource;
+  priority: number;
+  status: AdHypothesisStatus;
+  result: string | null;
+};
+
+type AdCycleTemplate = { metaId: string; name: string; campaignName: string; status: string; destinationType: string | null };
+
+type AdCycle = {
+  setup: AdCycleSetup | null;
+  items: AdCycleItem[];
+  hypotheses: AdHypothesis[];
+  templates: AdCycleTemplate[];
+  untested: number;
+};
+
+type SetupAdCycleBody = { templateAdSetMetaId: string; testDailyBudget: number; scaleDailyBudget: number };
