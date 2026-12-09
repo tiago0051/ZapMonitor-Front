@@ -75,6 +75,12 @@ export const flowService = {
     return response.data;
   },
 
+  // d-09: só depois de conversar no simulador; publica, ativa e liga nos números
+  goLive: async ({ params, body }: GoLiveFlowRequestData): Promise<Flow> => {
+    const response = await api.post(`/client/${params.clientId}/flow/${params.flowId}/go-live`, body);
+    return response.data;
+  },
+
   activate: async ({ params }: ToggleFlowRequestData): Promise<Flow> => {
     const response = await api.put(`/client/${params.clientId}/flow/${params.flowId}/activate`);
     return response.data;
