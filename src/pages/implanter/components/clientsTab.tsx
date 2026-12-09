@@ -13,7 +13,9 @@ import { Link, useSearchParams } from "react-router";
 import { DialogCreateClient } from "./dialogCreateClient";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import { AlertTriangle, CheckCircle2, Circle, Search, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Circle, Hourglass, Search, X } from "lucide-react";
+import { STATION_CONTENT } from "@/pages/dashboard/onboarding/onboardingContent";
+import { cn } from "@/lib/utils";
 
 const STEP_LABELS: { key: keyof ImplanterClientHealth["steps"]; label: string }[] = [
   { key: "numberConnected", label: "Número de WhatsApp conectado" },
@@ -21,6 +23,36 @@ const STEP_LABELS: { key: keyof ImplanterClientHealth["steps"]; label: string }[
   { key: "groupWithPeople", label: "Grupo de atendimento com pessoas" },
   { key: "aiAgent", label: "Agente de IA criado" },
 ];
+
+// A partir de quantos dias na mesma estação do Começar o tenant conta como parado
+const STUCK_DAYS = 3;
+
+const isStuck = (health: ImplanterClientHealth | undefined) =>
+  !!health?.onboarding && !health.onboarding.completedAt && health.onboarding.daysInStation >= STUCK_DAYS;
+
+const daysLabel = (days: number) => (days === 0 ? "desde hoje" : days === 1 ? "há 1 dia" : `há ${days} dias`);
+
+/** Estação do Começar e há quanto tempo o tenant está nela. */
+const ClientOnboardingStation = ({ onboarding }: { onboarding: NonNullable<ImplanterClientHealth["onboarding"]> }) => {
+  if (onboarding.completedAt)
+    return (
+      <p className="flex items-center gap-1.5 text-xs">
+        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-600" aria-hidden />
+        Começar concluído em {format(onboarding.completedAt, "dd/MM/yyyy")}
+      </p>
+    );
+
+  const stuck = onboarding.daysInStation >= STUCK_DAYS;
+  return (
+    <p className={cn("flex items-center gap-1.5 text-xs", stuck && "text-amber-700 dark:text-amber-400")}>
+      <Hourglass className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      <span>
+        <span className="font-medium">Começar: {STATION_CONTENT[onboarding.currentStation].title}</span>{" "}
+        {daysLabel(onboarding.daysInStation)}
+      </span>
+    </p>
+  );
+};
 
 // Busca sem acento e sem diferença de maiúsculas
 const normalize = (value: string) =>
@@ -34,14 +66,15 @@ const ClientHealth = ({ health }: { health: ImplanterClientHealth | undefined })
 
   return (
     <CardContent className="flex flex-col gap-3 border-t pt-3">
+      {health.onboarding && <ClientOnboardingStation onboarding={health.onboarding} />}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-medium">Primeiros passos</span>
+          <span className="font-medium">Atendimento pronto</span>
           <span className="text-muted-foreground tabular-nums">
             {health.completedSteps} de {health.totalSteps}
           </span>
         </div>
-        <Progress value={(health.completedSteps / health.totalSteps) * 100} aria-label="Progresso dos primeiros passos" />
+        <Progress value={(health.completedSteps / health.totalSteps) * 100} aria-label="Progresso do atendimento" />
         <ul className="grid gap-1 pt-1 text-xs">
           {STEP_LABELS.map((step) => (
             <li key={step.key} className="flex items-center gap-1.5">
@@ -95,6 +128,7 @@ export const ClientsTab = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get("q") ?? "";
   const onlyAlerts = searchParams.get("alerts") === "1";
+  const onlyStuck = searchParams.get("stuck") === "1";
   const updateParam = (key: string, value: string) =>
     setSearchParams(
       (current) => {
@@ -128,8 +162,10 @@ export const ClientsTab = () => {
   const clients = allClients?.filter(
     (client) =>
       (!normalizedSearch || normalize(client.name).includes(normalizedSearch)) &&
-      (!onlyAlerts || (healthByClient.get(client.id)?.alerts.length ?? 0) > 0),
+      (!onlyAlerts || (healthByClient.get(client.id)?.alerts.length ?? 0) > 0) &&
+      (!onlyStuck || isStuck(healthByClient.get(client.id))),
   );
+  const stuckCount = allClients?.filter((client) => isStuck(healthByClient.get(client.id))).length ?? 0;
   const withAlerts = allClients?.filter((client) => (healthByClient.get(client.id)?.alerts.length ?? 0) > 0).length ?? 0;
 
   return (
@@ -166,6 +202,17 @@ export const ClientsTab = () => {
           <AlertTriangle className="h-4 w-4" />
           Com alertas{findHealthQuery.data ? ` (${withAlerts})` : ""}
         </Button>
+        <Button
+          variant={onlyStuck ? "default" : "outline"}
+          size="sm"
+          aria-pressed={onlyStuck}
+          disabled={!onlyStuck && stuckCount === 0}
+          onClick={() => updateParam("stuck", onlyStuck ? "" : "1")}
+          title={`Na mesma etapa do Começar há ${STUCK_DAYS} dias ou mais`}
+        >
+          <Hourglass className="h-4 w-4" />
+          Parados no Começar{findHealthQuery.data ? ` (${stuckCount})` : ""}
+        </Button>
         <div className="flex items-center justify-between gap-2 sm:ml-auto">
           <p className="text-muted-foreground text-sm">
             {clients ? `${clients.length} ${clients.length === 1 ? "tenant" : "tenants"}` : ""}
@@ -187,7 +234,7 @@ export const ClientsTab = () => {
         <EmptyState title="Nenhum tenant cadastrado" description="Crie o primeiro tenant pelo botão acima." />
       )}
       {allClients && allClients.length > 0 && clients?.length === 0 && (
-        <EmptyState title="Nenhum tenant encontrado" description="Mude a busca ou tire o filtro de alertas." />
+        <EmptyState title="Nenhum tenant encontrado" description="Mude a busca ou tire os filtros." />
       )}
 
       {clients && (

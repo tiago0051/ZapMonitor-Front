@@ -5,7 +5,7 @@ export const implanterService = {
     const response = await api.get("/implanter/clients");
     return response.data;
   },
-  /** Primeiros passos, último atendimento e alertas de cada tenant que o usuário implanta. */
+  /** Atendimento pronto, estação do Começar, último atendimento e alertas de cada tenant que o usuário implanta. */
   findClientsHealth: async (): Promise<ImplanterClientHealth[]> => {
     const response = await api.get("/implanter/clients/health");
     return response.data;
