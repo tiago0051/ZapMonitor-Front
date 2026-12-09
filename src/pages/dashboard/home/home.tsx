@@ -1,18 +1,18 @@
 import { ErrorState } from "@/components/state-message";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useClientContext } from "@/context/ClientContext/clientContext";
 import { useUserContext } from "@/context/UserContext/userContext";
+import { useBaseUrl } from "@/hooks/use-baseUrl";
 import { useMenuBadges } from "@/hooks/use-menu-badges";
+import { useOnboarding } from "@/hooks/use-onboarding";
 import { homeService } from "@/services/api/homeService";
 import { useQuery } from "@tanstack/react-query";
 import { ListChecks } from "lucide-react";
-import { useState, type FC } from "react";
-import { GettingStarted } from "./components/gettingStarted";
-import { useGuideSteps, useGuideVisibility } from "./components/gettingStartedSteps";
-import { GuideBar } from "./components/guideBar";
+import type { FC } from "react";
+import { Link } from "react-router";
+import { OnboardingCard } from "../onboarding/onboardingCard";
+import { stationPosition } from "../onboarding/onboardingContent";
 import { MainAreas } from "./components/mainAreas";
-import { MarketingSteps } from "./components/marketingSteps";
 
 // Fila e conversas mudam o tempo todo; o resto é barato de recontar
 const REFRESH_INTERVAL_MS = 60 * 1000;
@@ -24,12 +24,14 @@ const greeting = (date: Date) => {
   return "Boa noite";
 };
 
-/** Início enxuto: as quatro áreas principais e, para quem configura, o próximo passo numa linha. */
+/** Início enxuto: as quatro áreas principais e, enquanto a empresa não terminou o Começar, o passo atual numa linha. */
 export const HomePage: FC = () => {
-  const { client, can } = useClientContext();
+  const { client } = useClientContext();
   const { user } = useUserContext();
+  const baseUrl = useBaseUrl();
   const badges = useMenuBadges();
-  const [guideOpen, setGuideOpen] = useState(false);
+  const { query: onboardingQuery, canSetup } = useOnboarding();
+  const onboarding = onboardingQuery.data;
 
   const overviewQuery = useQuery({
     meta: { errorHandledInline: true },
@@ -39,12 +41,10 @@ export const HomePage: FC = () => {
     refetchInterval: REFRESH_INTERVAL_MS,
   });
 
-  const steps = useGuideSteps(overviewQuery.data?.onboarding);
-  const { isHidden, setHidden } = useGuideVisibility(client.id, user?.id ?? "");
-  const pendingSteps = steps.filter((step) => !step.done).length;
-  const marketing = can("ads.view") || can("strategies.view") ? overviewQuery.data?.marketing : null;
-
   const firstName = user?.name?.trim().split(/\s+/)[0];
+  // Cartão oculto: o atalho fica no cabeçalho até a empresa chegar à rotina
+  const position = onboarding ? stationPosition(onboarding) : null;
+  const showOnboardingShortcut = canSetup && !!onboarding?.hidden && !onboarding.completedAt && !!position;
 
   return (
     <div className="mx-auto size-full max-w-6xl overflow-auto px-4 py-6">
@@ -57,13 +57,17 @@ export const HomePage: FC = () => {
             </h1>
             <p className="text-muted-foreground text-sm">O que você quer fazer agora?</p>
           </div>
-          {isHidden && pendingSteps > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => setHidden(false)}>
-              <ListChecks className="h-4 w-4" />
-              Primeiros passos ({steps.length - pendingSteps}/{steps.length})
+          {showOnboardingShortcut && (
+            <Button variant="ghost" size="sm" asChild>
+              <Link to={`${baseUrl}/comecar`}>
+                <ListChecks className="h-4 w-4" />
+                Começar ({position.done}/{position.total})
+              </Link>
             </Button>
           )}
         </header>
+
+        <OnboardingCard />
 
         {overviewQuery.isError ? (
           <ErrorState
@@ -79,30 +83,7 @@ export const HomePage: FC = () => {
             isLoading={overviewQuery.isLoading}
           />
         )}
-
-        {!isHidden && pendingSteps > 0 && (
-          <GuideBar steps={steps} onShowAll={() => setGuideOpen(true)} onHide={() => setHidden(true)} />
-        )}
       </div>
-
-      <Dialog open={guideOpen} onOpenChange={setGuideOpen}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Primeiros passos</DialogTitle>
-            <DialogDescription>O que falta para deixar tudo pronto, na ordem que mais ajuda.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <GettingStarted
-              steps={steps}
-              onHide={() => {
-                setGuideOpen(false);
-                setHidden(true);
-              }}
-            />
-            <MarketingSteps marketing={marketing} />
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

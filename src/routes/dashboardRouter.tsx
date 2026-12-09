@@ -26,6 +26,9 @@ const PlannerRouter = lazy(() => import("./plannerRouter"));
 const StrategiesRouter = lazy(() => import("./strategiesRouter"));
 const ProposalsPage = lazy(() => import("@/pages/dashboard/proposals/proposalsPage").then((module) => ({ default: module.ProposalsPage })));
 const AgencyPage = lazy(() => import("@/pages/dashboard/agency/agencyPage").then((module) => ({ default: module.AgencyPage })));
+const OnboardingPage = lazy(() =>
+  import("@/pages/dashboard/onboarding/onboardingPage").then((module) => ({ default: module.OnboardingPage })),
+);
 const OffersPage = lazy(() => import("@/pages/dashboard/offers/offersPage").then((module) => ({ default: module.OffersPage })));
 
 export const DashboardRouter: FC = () => {
@@ -55,6 +58,8 @@ export const DashboardRouter: FC = () => {
           <Route path="configuration/*" element={<ConfigurationRouter />} />
           {/* Todo membro conversa; o assistente age com as permissões de quem está logado */}
           <Route path="assistant" element={<AssistantPage />} />
+          {/* Roteiro Começar: todo membro vê o andamento; cada botão respeita a permissão da área */}
+          <Route path="comecar" element={<OnboardingPage />} />
           <Route
             path="email/*"
             element={
