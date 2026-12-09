@@ -12,6 +12,7 @@ export const billingResources: BillingResource[] = [
   "ADS_ACCOUNTS",
   "ORGANIC_ACCESS",
   "WEEKLY_ARTS",
+  "AD_CREATIVES",
   "AGENCY_ACCESS",
   "EMAIL_SENDS",
 ];
@@ -32,6 +33,7 @@ export const billingResourceLabel: Record<BillingResource, string> = {
   ORGANIC_ACCESS: "Módulo de redes sociais",
   AGENCY_ACCESS: "Maestro e Agência",
   WEEKLY_ARTS: "Artes por semana",
+  AD_CREATIVES: "Criativos de anúncio por mês",
 };
 
 // Como uma unidade aparece na tabela de preços
@@ -51,6 +53,7 @@ export const billingResourceUnit: Record<BillingResource, string> = {
   ORGANIC_ACCESS: "por acesso",
   AGENCY_ACCESS: "por acesso",
   WEEKLY_ARTS: "por arte por semana",
+  AD_CREATIVES: "por criativo por mês",
 };
 
 // Recursos liga/desliga: quantidade 0 ou 1

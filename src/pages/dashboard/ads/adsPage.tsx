@@ -54,6 +54,9 @@ import { AdsExperiments } from "./experiments/adsExperiments";
 import { StrategyIntentBanner } from "../strategies/strategyIntentBanner";
 import { OrganicResultsBlock } from "../posts/postsResults";
 import { MarketingReportButton } from "@/pages/report/marketingReportDialog";
+import { AdsAutonomy } from "./autonomy/adsAutonomy";
+import { AdsCreativeBank } from "./autonomy/adsCreativeBank";
+import { adAutonomyService } from "@/services/api/adAutonomyService";
 
 const StatusChip: FC<{ status: string }> = ({ status }) => {
   const info = effectiveStatusInfo(status);
@@ -253,11 +256,13 @@ const MULTI_PLATFORM_TABS = [
   "automation",
 ];
 
-// Catorze abas em quatro grupos: o grupo fica em cima e as abas dele numa segunda linha menor
+// Dezesseis abas em cinco grupos: o grupo fica em cima e as abas dele numa segunda linha menor
 const TAB_GROUPS: TabGroup[] = [
   { id: "overview", label: "Visão geral", tabs: ["results", "campaigns", "audiences", "leads"] },
   { id: "create", label: "Criar", tabs: ["create", "pilot"] },
   { id: "ai", label: "IA", tabs: ["suggestions", "experiments", "learnings", "strategy", "changes"] },
+  // Tráfego autônomo: o mandato da conta e o banco de criativos aprovados (só Meta)
+  { id: "autonomy", label: "Autônomo", tabs: ["autonomy", "creative-bank"] },
   { id: "settings", label: "Configurar", tabs: ["automation", "conversions"] },
 ];
 
@@ -275,6 +280,8 @@ const TAB_LABEL: Record<string, string> = {
   changes: "Mudanças",
   automation: "Automação",
   conversions: "Eventos",
+  autonomy: "Mandato",
+  "creative-bank": "Banco de criativos",
 };
 
 // Mesmos status e chave da aba Mudanças, para as duas telas dividirem a mesma consulta
@@ -418,6 +425,14 @@ export const AdsPage = () => {
     enabled: !!account,
     staleTime: 60_000,
   });
+  // Mesma chave da aba do banco: o contador e a tela dividem a consulta
+  const bankQuery = useQuery({
+    meta: { errorHandledInline: true },
+    queryKey: ["adAutonomy", "bank", client.id, account?.id],
+    queryFn: () => adAutonomyService.findBank({ params: { clientId: client.id, accountId: account!.id } }),
+    enabled: !!account && account.platform === "META",
+    staleTime: 60_000,
+  });
   const pendingChangesCount = pendingChangesQuery.data?.filter((change) => change.status === "PENDING_APPROVAL").length;
   const openSuggestionsCount = openSuggestionsQuery.data?.length;
 
@@ -450,6 +465,10 @@ export const AdsPage = () => {
   const tabCount: Record<string, { count: number | undefined; label: string }> = {
     changes: { count: pendingChangesCount, label: "mudança(s) para aprovar" },
     suggestions: { count: openSuggestionsCount, label: "sugestão(ões) aberta(s)" },
+    "creative-bank": {
+      count: bankQuery.data?.items.filter((item) => item.status === "PENDING_APPROVAL").length,
+      label: "criativo(s) para aprovar",
+    },
   };
   const groupCount = (group: TabGroup) => group.tabs.reduce((total, item) => total + (tabCount[item]?.count ?? 0), 0) || undefined;
   const tabTitle = (item: string) => {
@@ -618,6 +637,14 @@ export const AdsPage = () => {
 
         <TabsContent value="changes" className={tabContentClassName}>
           <AdsChanges key={currentAccount.id} account={currentAccount} />
+        </TabsContent>
+
+        <TabsContent value="autonomy" className={tabContentClassName}>
+          <AdsAutonomy key={currentAccount.id} account={currentAccount} />
+        </TabsContent>
+
+        <TabsContent value="creative-bank" className={tabContentClassName}>
+          <AdsCreativeBank key={currentAccount.id} account={currentAccount} />
         </TabsContent>
 
         <TabsContent value="automation" className={tabContentClassName}>

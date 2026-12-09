@@ -18,7 +18,9 @@ type BillingResource =
   // Maestro e área Agência
   | "AGENCY_ACCESS"
   // Artes criadas pela IA por semana
-  | "WEEKLY_ARTS";
+  | "WEEKLY_ARTS"
+  // Criativos de anúncio que a IA gera por mês para o banco
+  | "AD_CREATIVES";
 
 type PriceTableStatus = "IN_FORCE" | "SCHEDULED" | "PAST";
 
