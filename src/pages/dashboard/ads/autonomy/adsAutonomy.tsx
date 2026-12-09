@@ -348,7 +348,19 @@ export const AdsAutonomy: FC<{ account: AdAccount }> = ({ account }) => {
           <p className="text-sm font-medium">O que a IA pode fazer sozinha</p>
           {mandate.actions.map((item) => (
             <div key={item.action} className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="min-w-0 flex-1">{item.label}</span>
+              <span className="min-w-0 flex-1">
+                {item.label}
+                <span className="text-muted-foreground block text-xs">
+                  Degrau {item.step} ·{" "}
+                  {item.unlocked ? (
+                    <span className="text-emerald-700 dark:text-emerald-300">
+                      liberada{item.unlockedAt ? ` em ${format(new Date(item.unlockedAt), "dd/MM")}` : ""}
+                    </span>
+                  ) : (
+                    <span>{item.unlockDetail}</span>
+                  )}
+                </span>
+              </span>
               <select
                 aria-label={item.label}
                 disabled={!editable || form.level === "ASSISTED"}
@@ -363,7 +375,13 @@ export const AdsAutonomy: FC<{ account: AdAccount }> = ({ account }) => {
               </select>
             </div>
           ))}
-          {form.level === "ASSISTED" && <p className="text-muted-foreground text-xs">No Assistido, tudo pede aprovação.</p>}
+          {form.level === "ASSISTED" ? (
+            <p className="text-muted-foreground text-xs">No Assistido, tudo pede aprovação.</p>
+          ) : (
+            <p className="text-muted-foreground text-xs">
+              "Fazer sozinha" só vale para a ação já liberada pelo placar do modo sombra; até lá ela pede aprovação.
+            </p>
+          )}
         </div>
 
         {mandate.termsAccepted && mandate.acceptedAt && (
@@ -383,6 +401,20 @@ export const AdsAutonomy: FC<{ account: AdAccount }> = ({ account }) => {
       <section className="space-y-3">
         <h2 className="font-semibold">Diário do piloto</h2>
         {diaryQuery.isLoading && <LoadingState />}
+        {(() => {
+          const summary = diaryQuery.data?.events.find((event) => event.kind === "DAILY_SUMMARY");
+          if (!summary) return null;
+          return (
+            <div className="bg-muted/40 rounded-lg border p-3 text-sm">
+              <p className="font-medium">Resumo do dia · {format(new Date(summary.createdAt), "dd/MM HH:mm")}</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                {summary.message.split("\n").map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          );
+        })()}
         {diaryQuery.data && diaryQuery.data.changes.length === 0 && diaryQuery.data.events.length === 0 && (
           <p className="text-muted-foreground text-sm">Nada aconteceu ainda nos últimos 60 dias.</p>
         )}

@@ -40,7 +40,16 @@ type AdMandateReview = {
 type AdMandate = AdMandateValues & {
   exists: boolean;
   level: AdAutonomyLevel;
-  actions: { action: AdAutonomyAction; label: string; mode: AdAutonomyActionMode }[];
+  actions: {
+    action: AdAutonomyAction;
+    label: string;
+    mode: AdAutonomyActionMode;
+    // Fase 5: degrau e liberação pelo placar
+    step: number;
+    unlocked: boolean;
+    unlockedAt: string | null;
+    unlockDetail: string | null;
+  }[];
   shadowRequired: boolean;
   paused: boolean;
   pausedReason: string | null;
@@ -81,7 +90,12 @@ type AdAutonomyEventKind =
   | "SHADOW_STARTED"
   | "SHADOW_READY"
   | "SHADOW_ENDED"
-  | "SHADOW_RUN";
+  | "SHADOW_RUN"
+  | "STEP_UNLOCKED"
+  | "STEP_RELOCKED"
+  | "AUTO_REVERTED"
+  | "ANOMALY"
+  | "DAILY_SUMMARY";
 
 type AdAutonomyEvent = {
   id: string;

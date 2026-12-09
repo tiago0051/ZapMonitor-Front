@@ -36,6 +36,11 @@ export const autonomyEventLabel: Record<AdAutonomyEventKind, string> = {
   SHADOW_READY: "Modo sombra pronto",
   SHADOW_ENDED: "Modo sombra encerrado",
   SHADOW_RUN: "Modo sombra",
+  STEP_UNLOCKED: "Degrau liberado",
+  STEP_RELOCKED: "Degrau travado",
+  AUTO_REVERTED: "Desfeito sozinho",
+  ANOMALY: "Anomalia",
+  DAILY_SUMMARY: "Resumo do dia",
 };
 
 export const cycleStageInfo: Record<AdCycleStage, { label: string; description: string; className: string }> = {
