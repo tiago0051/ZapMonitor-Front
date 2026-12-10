@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { formatNumber } from "../ownerFormat";
 import { DialogSavePlanTemplate } from "./dialogSavePlanTemplate";
 import { PlanPriceSummary } from "./planAdjustments";
+import { SignupSettingsCard } from "./signupSettingsCard";
 
 /** "3 Usuários ativos · 1 Números de WhatsApp · Módulo CRM". */
 const summarizeItems = (template: PlanTemplate) =>
@@ -46,6 +47,7 @@ const PlanTemplateCard = ({ template, table }: { template: PlanTemplate; table: 
         <CardTitle className="flex flex-wrap items-center gap-2">
           {template.name}
           {!template.isActive && <Badge variant="secondary">Inativo</Badge>}
+          {template.isTrial && <Badge>Teste grátis do cadastro</Badge>}
           <Badge variant="outline">{renewalLabel[template.renewalMonths] ?? `${template.renewalMonths} meses`}</Badge>
         </CardTitle>
         <CardDescription>
@@ -117,6 +119,7 @@ export const PlanTemplatesTab = () => {
 
   return (
     <div className="flex flex-col gap-4">
+      <SignupSettingsCard />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-muted-foreground text-sm">
           Planos prontos para contratar. O preço segue a tabela em vigor, com os descontos e acréscimos do modelo por cima.

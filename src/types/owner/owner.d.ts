@@ -33,6 +33,8 @@ type OwnerClient = {
   adIntelligenceOptOut: boolean;
   // Exclusão pedida pelo dono; preenchido enquanto os dados são apagados
   deletingAt: string | null;
+  // Criada pelo próprio cadastro, com teste grátis
+  fromSignup: boolean;
 };
 
 type OwnerAdSegment = { value: string; label: string };

@@ -57,6 +57,8 @@ type SavePlanTemplateRequestBody = {
   renewalMonths: number;
   firstPaymentToImplanter: boolean;
   isActive: boolean;
+  // Modelo do teste grátis do cadastro; omitido mantém
+  isTrial?: boolean;
   items: { resource: BillingResource; quantity: number }[];
   adjustments: PlanAdjustment[];
 };

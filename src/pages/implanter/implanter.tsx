@@ -1,6 +1,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ClientsTab } from "./components/clientsTab";
 import { UsersTab } from "./components/usersTab";
+import { SignupQueue } from "./components/signupQueue";
 import { useSearchParams } from "react-router";
 
 const implanterTabs = ["clients", "users"];
@@ -33,6 +34,7 @@ export const Implanter = () => {
           <TabsTrigger value="users">Usuários</TabsTrigger>
         </TabsList>
         <TabsContent value="clients" className="overflow-auto pt-2">
+          <SignupQueue />
           <ClientsTab />
         </TabsContent>
         <TabsContent value="users" className="flex flex-col gap-4 overflow-hidden pt-2">
