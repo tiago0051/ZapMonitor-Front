@@ -9,7 +9,9 @@ import { cn } from "@/lib/utils";
 import { ArrowRight, CheckCircle2, ChevronDown, Circle, Eye } from "lucide-react";
 import { useState, type FC } from "react";
 import { Link } from "react-router";
+import { FirstLeadTimeline } from "./firstLeadTimeline";
 import { ITEM_CONTENT, STATION_CONTENT, stationPosition } from "./onboardingContent";
+import { OnboardingMissionsSection } from "./onboardingMissions";
 
 const STATUS_LABEL: Record<OnboardingStationStatus, string> = {
   DONE: "Feito",
@@ -144,7 +146,7 @@ export const OnboardingPage: FC = () => {
               Do cadastro ao primeiro cliente vindo do anúncio. {done} de {total} etapas feitas.
             </p>
           </div>
-          {canSetup && onboarding.hidden && !onboarding.completedAt && (
+          {canSetup && onboarding.hidden && (!onboarding.completedAt || onboarding.missions?.completed === false) && (
             <Button variant="outline" size="sm" onClick={() => visibility.mutate(false)} disabled={visibility.isPending}>
               <Eye className="h-4 w-4" />
               Mostrar no início
@@ -153,7 +155,13 @@ export const OnboardingPage: FC = () => {
         </header>
         <Progress value={(done / Math.max(total, 1)) * 100} className="h-1.5" aria-label={`${done} de ${total} etapas feitas`} />
 
-        {current && (
+        {/* Depois do primeiro cliente, a rotina vira as missões dos 30 dias (o5) */}
+        {onboarding.missions && <OnboardingMissionsSection missions={onboarding.missions} />}
+
+        {/* Da publicação ao primeiro cliente: passo a passo e, depois de 48 h, o que está segurando */}
+        {onboarding.firstLead && !onboarding.missions && <FirstLeadTimeline timeline={onboarding.firstLead} />}
+
+        {current && !onboarding.missions && (
           <section aria-labelledby="current-station" className="bg-card border-primary/40 rounded-xl border p-4 shadow-xs md:p-5">
             <div className="flex items-start gap-3">
               <span className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-full">

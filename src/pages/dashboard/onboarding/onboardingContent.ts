@@ -123,6 +123,126 @@ export const ITEM_CONTENT: Record<string, ItemContent> = {
   adConversation: { label: "Primeira conversa vinda do anúncio", action: "Ver conversas", permission: "whatsapp.chat" },
   adDeal: { label: "A conversa virou negócio no funil", action: "Abrir o funil", permission: "crm.view" },
   firstService: { label: "Assumir uma conversa da fila", action: "Ir para a fila", permission: "whatsapp.chat" },
+  // o5: depois do primeiro lead a rotina vira as missões dos 30 dias (cada uma feita pelo uso real)
+  workLeads: { label: "Atender os primeiros clientes e mover os negócios no funil", action: "Abrir o funil", permission: "crm.view" },
+  closeDeal: { label: "Marcar o primeiro negócio como ganho ou perdido, com o motivo", action: "Abrir o funil", permission: "crm.view" },
+  approveBank: { label: "Aprovar o primeiro lote de anúncios que a IA preparou", action: "Ver anúncios", permission: "ads.approve" },
+  recordVideo: { label: "Gravar um vídeo a partir de um roteiro da IA", action: "Ver roteiros", permission: "ads.manage" },
+  monthPlan: { label: "Ler o relatório da semana e aceitar ou ajustar o plano do mês", action: "Ver plano", permission: "planner.view" },
+  inviteTeam: { label: "Convidar a equipe e dividir o atendimento", action: "Convidar", permission: "members.manage" },
+  reviewMandate: {
+    label: "Revisar as regras dos anúncios e decidir se a IA ganha mais liberdade",
+    action: "Revisar",
+    permission: "ads.approve",
+  },
+};
+
+type MissionContent = { when: string; why: string };
+
+// Por que cada missão importa e quando ela entra (tabela "Primeiros 30 dias"); o rótulo e o botão vêm de ITEM_CONTENT
+export const MISSION_CONTENT: Record<OnboardingMissionKey, MissionContent> = {
+  workLeads: { when: "Dia 1 a 3", why: "É o atalho do dia a dia e mostra o que a IA já qualificou." },
+  closeDeal: {
+    when: "Dia 3 a 7",
+    why: "A venda marcada ensina a IA e os anúncios a buscar quem compra, não só quem conversa.",
+  },
+  approveBank: { when: "Primeira segunda-feira", why: "Sem anúncios novos aprovados, a campanha não testa nada novo." },
+  recordVideo: { when: "Semana 1", why: "Vídeo de verdade é o anúncio que mais vende; a IA corta as versões curtas." },
+  monthPlan: { when: "Semana 2", why: "Liga as postagens da semana e a agenda do mês." },
+  inviteTeam: { when: "Semana 2 a 4", why: "Tira você da fila e deixa a IA ganhar mais liberdade nos anúncios." },
+  reviewMandate: { when: "Dia 30", why: "Primeira revisão do mês: quanto custou cada venda e se a IA acertou." },
+};
+
+export const FIRST_LEAD_STEP_LABEL: Record<FirstLeadStepKey, string> = {
+  PUBLISHED: "Campanha publicada",
+  REVIEW: "Meta aprovou o anúncio",
+  SPEND: "Anúncio começou a rodar",
+  CONVERSATION: "Primeira conversa vinda do anúncio",
+  DEAL: "A conversa virou negócio no funil",
+};
+
+type CauseContent = { title: string; description: string; action: string; permission: Permission };
+
+// Diagnóstico de 48 h sem cliente: o que aconteceu e o conserto em um toque
+export const FIRST_LEAD_CAUSE_CONTENT: Record<FirstLeadCause, CauseContent> = {
+  AD_DISAPPROVED: {
+    title: "A Meta reprovou anúncio",
+    description: "Troque o texto ou a imagem do anúncio reprovado.",
+    action: "Ver anúncios",
+    permission: "ads.approve",
+  },
+  AD_IN_REVIEW: {
+    title: "A Meta ainda está revisando",
+    description: "Passou de 48 horas e o anúncio continua em análise. Confira a campanha.",
+    action: "Ver campanha",
+    permission: "ads.view",
+  },
+  ACCOUNT_PAYMENT: {
+    title: "Pagamento pendente na conta de anúncios",
+    description: "Sem pagamento em dia, a Meta não mostra o anúncio. Acerte a forma de pagamento.",
+    action: "Abrir pagamento na Meta",
+    permission: "ads.manage",
+  },
+  ACCOUNT_RESTRICTED: {
+    title: "Conta de anúncios com restrição",
+    description: "A Meta limitou a conta. Veja o que ela pede para liberar.",
+    action: "Ver na Meta",
+    permission: "ads.manage",
+  },
+  CAMPAIGN_PAUSED: {
+    title: "A campanha está pausada",
+    description: "Ligue de novo para o anúncio voltar a aparecer.",
+    action: "Ligar campanha",
+    permission: "ads.approve",
+  },
+  NO_BUDGET: {
+    title: "Campanha sem verba por dia",
+    description: "Defina quanto gastar por dia para o anúncio rodar.",
+    action: "Ver campanha",
+    permission: "ads.approve",
+  },
+  NO_SPEND: {
+    title: "O anúncio ainda não gastou nada",
+    description: "A campanha está ligada, mas a Meta não entregou. Confira o público e a verba.",
+    action: "Ver campanha",
+    permission: "ads.view",
+  },
+  NO_CONVERSATIONS: {
+    title: "O anúncio roda, mas ninguém chamou",
+    description: "Veja os resultados; trocar a imagem ou a oferta costuma resolver.",
+    action: "Ver resultados",
+    permission: "ads.view",
+  },
+  WHATSAPP_PAYMENT: {
+    title: "WhatsApp com problema de pagamento",
+    description: "A Meta está recusando mensagens do número até o pagamento ser acertado.",
+    action: "Resolver na Meta",
+    permission: "channels.manage",
+  },
+  NUMBER_OFF: {
+    title: "O número da campanha está desligado",
+    description: "Quem clica no anúncio cai num número que não atende.",
+    action: "Ver números",
+    permission: "channels.manage",
+  },
+  NUMBER_WITHOUT_FLOW: {
+    title: "Número sem atendimento automático",
+    description: "Ninguém responde quem chega pelo anúncio. Ligue o atendimento no número.",
+    action: "Ligar atendimento",
+    permission: "flows.manage",
+  },
+  FLOW_STOPPED: {
+    title: "O atendimento automático está parado",
+    description: "O fluxo do número está desligado. Ligue de novo.",
+    action: "Abrir fluxos",
+    permission: "flows.manage",
+  },
+  NO_DEAL: {
+    title: "Conversas chegaram, mas nenhuma virou negócio",
+    description: "Confira se o atendimento cria o negócio no funil quando a pessoa chega pelo anúncio.",
+    action: "Abrir fluxos",
+    permission: "flows.manage",
+  },
 };
 
 // Mesma lista do back: quem configura alguma parte vê o cartão no início e pode ocultá-lo

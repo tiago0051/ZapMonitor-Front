@@ -3,7 +3,7 @@ import { Progress } from "@/components/ui/progress";
 import { useBaseUrl } from "@/hooks/use-baseUrl";
 import { useOnboarding, useOnboardingVisibility } from "@/hooks/use-onboarding";
 import { cn } from "@/lib/utils";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, Target, X } from "lucide-react";
 import type { FC } from "react";
 import { Link } from "react-router";
 import { ITEM_CONTENT, STATION_CONTENT, stationPosition } from "./onboardingContent";
@@ -18,7 +18,50 @@ export const OnboardingCard: FC<{ className?: string }> = ({ className }) => {
   const visibility = useOnboardingVisibility();
   const onboarding = query.data;
 
-  if (!canSetup || !onboarding || onboarding.hidden || onboarding.completedAt) return null;
+  if (!canSetup || !onboarding || onboarding.hidden) return null;
+
+  // o5: depois do primeiro cliente, o cartão mostra a missão da vez até as missões acabarem
+  const missions = onboarding.missions;
+  if (missions && !missions.completed && missions.featured) {
+    const mission = ITEM_CONTENT[missions.featured];
+    const missionsDone = missions.items.filter((item) => item.done).length;
+    return (
+      <section
+        aria-label="Missões dos primeiros 30 dias"
+        className={cn("bg-card flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 shadow-xs", className)}
+      >
+        <Target className="text-primary h-5 w-5 shrink-0" aria-hidden />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm">
+            <span className="font-medium">
+              Missão {missionsDone + 1} de {missions.items.length}:
+            </span>{" "}
+            {mission?.label}
+          </p>
+          <Progress value={(missionsDone / Math.max(missions.items.length, 1)) * 100} className="mt-1.5 h-1 max-w-40" aria-hidden />
+        </div>
+        <div className="flex items-center gap-1">
+          <Button asChild size="sm">
+            <Link to={`${baseUrl}/comecar`}>
+              Ver missões
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="text-muted-foreground size-8"
+            onClick={() => visibility.mutate(true)}
+            disabled={visibility.isPending}
+            aria-label="Ocultar as missões do início"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      </section>
+    );
+  }
+  if (onboarding.completedAt) return null;
 
   const current = onboarding.stations.find((view) => view.station === onboarding.currentStation);
   const content = STATION_CONTENT[onboarding.currentStation];
