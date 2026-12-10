@@ -53,6 +53,9 @@ const refreshSession = (sentAt: number) => {
   return refreshing;
 };
 
+/** Renova a sessão agora (ex.: a pessoa acabou de criar a empresa e o token novo precisa trazê-la), com a mesma trava das abas. */
+export const renewSessionNow = () => refreshSession(Date.now());
+
 api.interceptors.request.use((config) => {
   (config as typeof config & { _sentAt?: number })._sentAt = Date.now();
   return config;

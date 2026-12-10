@@ -10,6 +10,7 @@ import { Link, Navigate, useSearchParams } from "react-router";
 import { RETURN_TO_PARAM, returnToClientId, sanitizeReturnTo } from "@/utils/returnTo";
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { CreateCompanyCard } from "./createCompanyCard";
 
 export const ClientList = () => {
   const { user } = useUserContext();
@@ -37,6 +38,8 @@ export const ClientList = () => {
   }, [lostAccess, setSearchParams]);
 
   const columns = getColumns();
+  // Cadastro sem implantador (o7): sem empresa ainda, a pessoa cria a dela com o teste grátis
+  const hasNoClients = clientsList?.length === 0;
 
   if (canReturn) return <Navigate to={returnTo} replace />;
   if (onlyClient && !returnTo) return <Navigate to={`/dashboard/client/${onlyClient.id}`} />;
@@ -44,7 +47,7 @@ export const ClientList = () => {
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle>Lista de clientes</CardTitle>
+        <CardTitle>{hasNoClients ? "Boas-vindas ao ZScale" : "Lista de clientes"}</CardTitle>
         {(user?.isImplanter || user?.isOwner) && (
           <CardAction className="flex flex-wrap justify-end gap-2">
             {user.isImplanter && (
@@ -69,7 +72,8 @@ export const ClientList = () => {
             isRetrying={findAllClientQuery.isFetching}
           />
         )}
-        {clientsList && <DataTable columns={columns} data={clientsList} />}
+        {hasNoClients && <CreateCompanyCard />}
+        {clientsList && !hasNoClients && <DataTable columns={columns} data={clientsList} />}
       </CardContent>
     </Card>
   );
