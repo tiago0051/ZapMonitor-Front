@@ -93,6 +93,8 @@ type PlanTemplate = {
   firstPaymentToImplanter: boolean;
   // Inativo não aparece na hora de contratar
   isActive: boolean;
+  // Modelo do teste grátis de quem cria a empresa pelo cadastro (só um por vez)
+  isTrial: boolean;
   items: { resource: BillingResource; quantity: number }[];
   adjustments: PlanAdjustment[];
   // Preço pela tabela em vigor; nulo sem tabela

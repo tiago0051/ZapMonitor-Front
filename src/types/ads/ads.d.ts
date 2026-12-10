@@ -33,6 +33,33 @@ type MetaAdsConnection = {
   accounts: AdAccount[];
 };
 
+// Conectar de uma vez: o que o sistema escolheu depois do login com a Meta
+type MetaSetupStatus = "DONE" | "CONFIRM" | "NONE";
+
+type MetaSetupChoice = {
+  // DONE escolhido; CONFIRM sugestão esperando o cliente; NONE nenhuma opção
+  status: MetaSetupStatus;
+  // Escolhido agora pelo sistema (havia uma opção só)
+  autoChosen: boolean;
+  chosenId: string | null;
+  chosenName: string | null;
+  options: { id: string; name: string; detail: string | null }[];
+};
+
+type MetaSetup = {
+  // Nulo sem o módulo de anúncios ou sem permissão
+  adAccount: MetaSetupChoice | null;
+  page: MetaSetupChoice;
+  instagramUsername: string | null;
+  // Conjunto de dados dos leads de formulário
+  dataset: MetaSetupChoice | null;
+  identity: "REFRESHING" | "NO_AI" | "SKIPPED";
+  saleEventEnabled: boolean;
+  saleEventAutoEnabled: boolean;
+};
+
+type MetaSetupPicks = { metaAccountId?: string; metaPageId?: string; datasetId?: string };
+
 type AvailableAdAccount = {
   metaAccountId: string;
   name: string;
@@ -224,6 +251,10 @@ type ConversionSettingsValues = {
 };
 
 type ConversionSettings = ConversionSettingsValues & {
+  // Ligado pelo sistema quando a Meta e o número oficial ficaram conectados
+  autoEnabledAt?: string | null;
+  // O cliente desligou: o sistema não liga de novo sozinho
+  disabledByUserAt?: string | null;
   // Eventos dos últimos 7 dias por nome e situação
   health: { eventName: ConversionEventName; status: ConversionEventStatus; count: number }[];
 };
@@ -711,7 +742,7 @@ type AdCreativeInsights = {
 
 type AdBrandSource = {
   id: string;
-  kind: "TEXT" | "FILE";
+  kind: "TEXT" | "FILE" | "SITE";
   name: string;
   mimeType: string | null;
   preview: string;
@@ -915,6 +946,8 @@ type AdAttendanceSettings = {
   maxWaitMinutes: number;
   reducePercent: number;
   hours: BroadcastSendWindow;
+  // COMPANY: a janela vem do horário da empresa (só os limites são da tela de anúncios); TEAM: ainda sem horário da empresa
+  hoursSource?: "COMPANY" | "TEAM";
 };
 
 type AdAttendanceQueue = { serviceGroupId: string; name: string; waiting: number; oldestWaitMinutes: number | null };

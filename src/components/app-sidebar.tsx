@@ -19,6 +19,7 @@ import {
   FiActivity,
   FiBook,
   FiHome,
+  FiSun,
   FiBriefcase,
   FiCalendar,
   FiCompass,
@@ -83,6 +84,8 @@ type NavItem = {
 // dependem do plano. No topo só as áreas do dia a dia (atendimento e postagens primeiro); o resto fica recolhido em "Mais".
 const mainItems: NavItem[] = [
   { title: "Início", icon: FiHome, url: "" },
+  // Tela Hoje (o6): o que depende da pessoa, de todas as áreas; o servidor só manda o que ela pode ver
+  { title: "Hoje", icon: FiSun, url: "hoje" },
   {
     title: "Atendimento",
     icon: FaWhatsapp,

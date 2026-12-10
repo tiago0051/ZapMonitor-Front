@@ -41,4 +41,11 @@ type ImplanterClientHealth = {
   totalSteps: number;
   lastServiceAt: string | null;
   alerts: { type: "NUMBER_DISCONNECTED" | "NUMBER_WITHOUT_FLOW" | "AI_PAUSED"; message: string }[];
+  // Estação do Começar e há quantos dias está nela; nulo se não deu para calcular
+  onboarding: {
+    currentStation: OnboardingStationKey;
+    stationEnteredAt: string;
+    daysInStation: number;
+    completedAt: string | null;
+  } | null;
 };

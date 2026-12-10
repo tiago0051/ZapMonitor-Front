@@ -14,7 +14,7 @@ type ChecklistInput = {
   assets: AdCreativeAsset[];
   // Prazo do pedido, em dias
   durationDays: number | null;
-  // Ainda carregando: só o servidor confere conversões e horário da equipe
+  // Ainda carregando: só o servidor confere conversões e horário de atendimento
   delivery: AdDeliveryOptions | undefined;
   // Revisão de políticas da versão salva; carregando ou com o plano alterado fica de fora (o servidor barra ao publicar)
   complianceIssues: AdComplianceIssue[] | undefined;
@@ -94,8 +94,8 @@ export const buildPublishChecklist = ({
     deliveryDetails.push("Para otimizar por vendas, ligue o envio de eventos para a Meta nas configurações");
   if (plan.teamHoursOnly) {
     if (!durationDays || durationDays < SCHEDULE_MIN_DAYS)
-      deliveryDetails.push(`Para mostrar só no horário da equipe, informe um prazo de pelo menos ${SCHEDULE_MIN_DAYS} dias`);
-    if (delivery && !delivery.teamHours) deliveryDetails.push("Para mostrar só no horário da equipe, defina o horário e os dias da equipe");
+      deliveryDetails.push(`Para mostrar só no horário de atendimento, informe um prazo de pelo menos ${SCHEDULE_MIN_DAYS} dias`);
+    if (delivery && !delivery.teamHours) deliveryDetails.push("Para mostrar só no horário de atendimento, cadastre o horário da empresa em Configurações");
   }
   if (plan.optimizationEvent === "PURCHASE" || plan.teamHoursOnly)
     items.push({ label: "Otimização e horário dos anúncios", ok: deliveryDetails.length === 0, details: deliveryDetails });

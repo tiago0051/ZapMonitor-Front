@@ -33,6 +33,8 @@ const ClientName = ({ client }: { client: OwnerClient }) => (
   <span className="inline-flex flex-wrap items-center gap-2">
     {client.name}
     {client.deletingAt && <Badge variant="destructive">Excluindo</Badge>}
+    {/* Criada pelo próprio cadastro: sem responsável, aparece na fila "Novas pelo cadastro" dos implantadores */}
+    {client.fromSignup && <Badge variant="outline">Cadastro</Badge>}
   </span>
 );
 

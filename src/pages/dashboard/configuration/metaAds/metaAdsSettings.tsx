@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { MetaAdsLeadPages } from "./metaAdsLeadPages";
 import { MetaAdsConversions } from "./metaAdsConversions";
 import { MetaAdsTokenDialog } from "./metaAdsTokenDialog";
+import { MetaSetupSheet } from "./metaSetupSheet";
 
 const scopeLabel: Record<string, string> = {
   ads_management: "mudar anúncios",
@@ -34,6 +35,8 @@ export const MetaAdsSettings = () => {
   const queryClient = useQueryClient();
   const [isConfirmingDisconnect, setIsConfirmingDisconnect] = useState(false);
   const [isTokenDialogOpen, setIsTokenDialogOpen] = useState(false);
+  // Conectar de uma vez: depois do login, o sistema escolhe o que der e mostra para conferir
+  const [isSetupOpen, setIsSetupOpen] = useState(false);
 
   const connectionQuery = useSuspenseQuery({
     meta: { errorHandledInline: true },
@@ -55,7 +58,8 @@ export const MetaAdsSettings = () => {
     onError: requestErrorHandling,
     onSuccess: () => {
       invalidate();
-      toast.success("Meta conectada. Escolha as contas de anúncio.");
+      toast.success("Meta conectada");
+      setIsSetupOpen(true);
     },
   });
   const disconnect = useMutation({
@@ -136,13 +140,19 @@ export const MetaAdsSettings = () => {
               Conectar com a Meta
             </Button>
           ) : (
-            <Button variant="outline" onClick={launch} disabled={!isSdkReady || isPending}>
-              Reconectar
-            </Button>
+            <>
+              <Button onClick={() => setIsSetupOpen(true)} disabled={isPending}>
+                {adsEnabled ? "Conferir conta e página" : "Conferir página"}
+              </Button>
+              <Button variant="outline" onClick={launch} disabled={!isSdkReady || isPending}>
+                Reconectar
+              </Button>
+            </>
           )}
         </div>
       </CardHeader>
       <MetaAdsTokenDialog clientId={client.id} open={isTokenDialogOpen} onOpenChange={setIsTokenDialogOpen} />
+      <MetaSetupSheet clientId={client.id} open={isSetupOpen} onOpenChange={setIsSetupOpen} />
 
       <CardContent className="space-y-6">
         {!isConfigured && (

@@ -70,7 +70,9 @@ export function RegisterForm({ className, onRegisterSuccess, ...props }: Registe
       <form className={cn("flex flex-col gap-6", className)} onSubmit={form.handleSubmit(handleSubmit)} {...props}>
         <div className="flex flex-col items-center gap-2 text-center">
           <h1 className="text-2xl font-bold">Crie sua conta</h1>
-          <p className="text-muted-foreground text-sm text-balance">Preencha os dados abaixo para começar</p>
+          <p className="text-muted-foreground text-sm text-balance">
+            Preencha os dados abaixo. Depois de confirmar o e-mail, você cria sua empresa e usa grátis por 14 dias.
+          </p>
         </div>
         <div className="grid gap-4">
           <FormField

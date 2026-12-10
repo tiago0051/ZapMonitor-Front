@@ -29,7 +29,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Suspense, useEffect, useRef, type ReactNode } from "react";
-import { FirstStepsChecklist } from "./components/firstStepsChecklist";
+import { OnboardingCard } from "../onboarding/onboardingCard";
 import { AccountSettings } from "./account/accountSettings";
 import { useParams, useSearchParams } from "react-router";
 import { AiAgents } from "./aiAgent/aiAgents";
@@ -351,8 +351,8 @@ export const EditClientLayout = () => {
         </nav>
 
         <main className="min-w-0 flex-1 space-y-5">
-          {/* Só na entrada das configurações, sem aba escolhida */}
-          {!requestedSectionId && clientId && <FirstStepsChecklist clientId={clientId} onSelectTab={selectSection} />}
+          {/* Só na entrada das configurações, sem aba escolhida: o que falta mora na tela Começar */}
+          {!requestedSectionId && <OnboardingCard />}
           {/* A key recria o boundary ao trocar de seção, limpando o erro da anterior */}
           <QueryErrorBoundary key={activeSection.id} message={`Não foi possível carregar a seção ${activeSection.label}.`}>
             <Suspense fallback={<SectionSkeleton />}>{activeSection.content}</Suspense>

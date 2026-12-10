@@ -8,6 +8,8 @@ type PlanStatus = {
   expired: boolean;
   // Meses que o Renovar soma por padrão
   renewalMonths: number;
+  // Teste grátis criado pelo cadastro: no fim leva ao "Falar com a gente" em vez de renovar
+  isTrial: boolean;
 };
 
 type ClientPlanRenewal = {

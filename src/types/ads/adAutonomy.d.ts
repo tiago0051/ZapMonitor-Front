@@ -257,6 +257,8 @@ type AdShadowScoreRow = {
   right: number;
   wrong: number;
   hitRate: number | null;
+  // Julgadas que vieram do próprio ciclo na conta nova (sem gestor)
+  fromCycle: number;
   compared: number;
   agreed: number;
   agreementRate: number | null;
@@ -280,12 +282,17 @@ type AdShadowDecision = {
   managerDetail: string | null;
   outcome: AdShadowOutcome | null;
   outcomeDetail: string | null;
+  // CYCLE: decisão do próprio ciclo na conta nova, julgada só pelo resultado
+  source: "MANAGER" | "CYCLE";
+  cycleKind: string | null;
 };
 
 type AdShadow = {
   active: boolean;
   required: boolean;
   canStart: boolean;
+  // Conta nova: a sombra julga as decisões do próprio ciclo
+  cleanAccount: boolean;
   startedAt: string | null;
   endedAt: string | null;
   endedByUserName: string | null;
@@ -313,4 +320,83 @@ type AdCampaignTest = {
   endsAt: string;
   result: string | null;
   winnerLabel: string | null;
+};
+
+// ---------- Primeira campanha guiada (Começar, o4) ----------
+
+type AdFirstCampaignCreative = {
+  key: string;
+  name: string;
+  angle: string | null;
+  headline: string;
+  primaryText: string;
+  description: string | null;
+  previewUrl: string | null;
+  mediaType: string | null;
+  hasArt: boolean;
+};
+
+type AdFirstCampaign = {
+  accountId: string;
+  currency: string;
+  // CYCLE: conta sem histórico, a campanha já nasce como os testes do ciclo
+  structure: "CYCLE" | "SIMPLE";
+  ownHistory: boolean;
+  prefill: {
+    product: string | null;
+    region: string | null;
+    offer: string | null;
+    audience: string | null;
+    averageTicket: number | null;
+    salesMethod: string | null;
+    testDailyBudget: number;
+  };
+  run: {
+    id: string;
+    status: "RUNNING" | "AWAITING_APPROVAL" | "DONE" | "FAILED";
+    step: string | null;
+    summary: string | null;
+    error: string | null;
+    startedAt: string;
+    finishedAt: string | null;
+  } | null;
+  draft: {
+    id: string;
+    status: "DRAFT" | "PUBLISHING" | "PUBLISHED" | "FAILED" | "ACTIVE";
+    error: string | null;
+    dailyBudget: number | null;
+    region: string | null;
+    publishedAt: string | null;
+    activatedAt: string | null;
+  } | null;
+  creatives: AdFirstCampaignCreative[];
+  mandateDefined: boolean;
+  mandate: AdMandateValues | null;
+  suggestion: AdMandateSuggestion | null;
+  shadowActive: boolean;
+  cycle: { cleanAccount: boolean; enabled: boolean; testDailyBudget: number } | null;
+  quota: { limit: number; used: number; left: number };
+};
+
+type StartAdFirstCampaignBody = {
+  whatsappConfigurationId?: string | null;
+  metaPageId?: string | null;
+  testDailyBudget?: number | null;
+  region?: string | null;
+};
+
+type PublishAdFirstCampaignBody = {
+  draftId: string;
+  approvedKeys: string[];
+  testDailyBudget: number;
+  mandate?: { accept: boolean; maxCostPerSale?: number | null; dailyBudgetCap?: number | null } | null;
+};
+
+type AdFirstCampaignPublishResult = {
+  campaign: AdFirstCampaign;
+  activated: boolean;
+  activationError: string | null;
+  cycleError: string | null;
+  mandateSaved: boolean;
+  firstBatch: boolean;
 };

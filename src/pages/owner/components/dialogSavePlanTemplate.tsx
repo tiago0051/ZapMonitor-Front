@@ -20,6 +20,8 @@ type Draft = {
   renewalMonths: number;
   firstPaymentToImplanter: boolean;
   isActive: boolean;
+  // Teste grátis de quem cria a empresa pelo cadastro
+  isTrial: boolean;
   quantities: Quantities;
   adjustments: PlanAdjustment[];
 };
@@ -31,6 +33,7 @@ const buildDraft = (template: PlanTemplate | undefined, table: PriceTable | unde
   renewalMonths: template?.renewalMonths ?? 1,
   firstPaymentToImplanter: template?.firstPaymentToImplanter ?? false,
   isActive: template?.isActive ?? true,
+  isTrial: template?.isTrial ?? false,
   quantities: Object.fromEntries(
     billingResources.map((resource) => [
       resource,
@@ -61,6 +64,7 @@ export const DialogSavePlanTemplate: FC<{ template?: PlanTemplate; table: PriceT
     onError: requestErrorHandling,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["owner", "planTemplates"] });
+      queryClient.invalidateQueries({ queryKey: ["owner", "signupSettings"] });
       toast.success(template ? "Modelo salvo. Os tenants já contratados com ele não mudam." : "Modelo criado");
       setIsOpen(false);
     },
@@ -81,6 +85,7 @@ export const DialogSavePlanTemplate: FC<{ template?: PlanTemplate; table: PriceT
       renewalMonths: draft.renewalMonths,
       firstPaymentToImplanter: draft.firstPaymentToImplanter,
       isActive: draft.isActive,
+      isTrial: draft.isTrial,
       items: billingResources.map((resource) => ({ resource, quantity: draft.quantities[resource] })),
       adjustments: toAdjustmentBody(draft.adjustments, "duration"),
     });
@@ -159,6 +164,22 @@ export const DialogSavePlanTemplate: FC<{ template?: PlanTemplate; table: PriceT
               <span>
                 <span className="block text-sm font-medium">Ativo</span>
                 <span className="text-muted-foreground block text-xs">Inativo não aparece na hora de contratar um tenant.</span>
+              </span>
+            </label>
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-md border p-3 sm:col-span-2">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4"
+                checked={draft.isTrial}
+                onChange={(event) => change({ isTrial: event.target.checked })}
+              />
+              <span>
+                <span className="block text-sm font-medium">Usar no teste grátis do cadastro</span>
+                <span className="text-muted-foreground block text-xs">
+                  Quem cria a empresa sozinho recebe estas quantidades por 14 dias, sem cobrança (não precisa respeitar o pacote mínimo). Só
+                  um modelo por vez; marcar este desmarca o anterior. Deixe a IA com cota pequena: a verba dos anúncios é sempre do cliente,
+                  na conta dele da Meta.
+                </span>
               </span>
             </label>
           </div>
