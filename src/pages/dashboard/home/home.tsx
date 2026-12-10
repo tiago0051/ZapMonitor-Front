@@ -13,6 +13,7 @@ import { Link } from "react-router";
 import { OnboardingCard } from "../onboarding/onboardingCard";
 import { stationPosition } from "../onboarding/onboardingContent";
 import { MainAreas } from "./components/mainAreas";
+import { TodaySummaryCard } from "./components/todaySummaryCard";
 
 // Fila e conversas mudam o tempo todo; o resto é barato de recontar
 const REFRESH_INTERVAL_MS = 60 * 1000;
@@ -24,7 +25,10 @@ const greeting = (date: Date) => {
   return "Boa noite";
 };
 
-/** Início enxuto: as quatro áreas principais e, enquanto a empresa não terminou o Começar, o passo atual numa linha. */
+/**
+ * Início enxuto: as quatro áreas principais, a entrada da tela Hoje e, enquanto a empresa não terminou o Começar, o
+ * passo atual numa linha.
+ */
 export const HomePage: FC = () => {
   const { client } = useClientContext();
   const { user } = useUserContext();
@@ -68,6 +72,8 @@ export const HomePage: FC = () => {
         </header>
 
         <OnboardingCard />
+
+        <TodaySummaryCard />
 
         {overviewQuery.isError ? (
           <ErrorState
