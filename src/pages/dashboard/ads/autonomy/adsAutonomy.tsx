@@ -12,6 +12,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { CirclePause, CirclePlay, Loader2, OctagonX, Sparkles } from "lucide-react";
 import { useState, type FC } from "react";
+import { Link } from "react-router";
 import { toast } from "sonner";
 import { ChangeCard } from "../adsChanges";
 import { formatMoney } from "../adsUtils";
@@ -134,6 +135,7 @@ export const AdsAutonomy: FC<{ account: AdAccount }> = ({ account }) => {
     onSuccess: ({ accounts }) => {
       setConfirmPauseAll(false);
       queryClient.invalidateQueries({ queryKey: ["adAutonomy"] });
+      queryClient.invalidateQueries({ queryKey: ["tenantAutonomy", client.id] });
       toast.success(`Piloto parado em ${accounts} conta(s)`);
     },
   });
@@ -155,7 +157,7 @@ export const AdsAutonomy: FC<{ account: AdAccount }> = ({ account }) => {
 
   const editable = can("ads.approve");
   const currency = account.currency;
-  const needsTerms = form.level !== "ASSISTED" && !mandate.termsAccepted;
+  const needsTerms = !mandate.tenantManaged && form.level !== "ASSISTED" && !mandate.termsAccepted;
   const submit = () => (needsTerms ? (setTermsChecked(false), setTermsOpen(true)) : save.mutate(false));
   const setField = (field: keyof AdMandateValues, value: string) => setForm({ ...form, [field]: value });
   const explanations = new Map((suggestion?.explanations ?? []).map((item) => [item.field, item.why]));
@@ -193,7 +195,9 @@ export const AdsAutonomy: FC<{ account: AdAccount }> = ({ account }) => {
         {editable &&
           (confirmPauseAll ? (
             <span className="flex items-center gap-2">
-              <span className="text-xs">Parar o piloto em todas as contas?</span>
+              <span className="text-xs">
+                Parar o piloto em todas as contas{mandate.tenantManaged && " e desligar o mandato da empresa"}?
+              </span>
               <Button size="sm" variant="destructive" disabled={pauseAll.isPending} onClick={() => pauseAll.mutate()}>
                 Parar tudo
               </Button>
@@ -304,6 +308,15 @@ export const AdsAutonomy: FC<{ account: AdAccount }> = ({ account }) => {
       {/* Formulário do mandato */}
       <section className="space-y-4 rounded-lg border p-3">
         <h2 className="font-semibold">Mandato</h2>
+        {mandate.tenantManaged && (
+          <p className="bg-muted/40 rounded-md border p-2 text-sm">
+            O mandato autônomo da empresa está ligado: nível e ações valem para todas as contas. Aqui você define as metas e os tetos desta
+            conta.{" "}
+            <Link className="text-primary underline" to={`/dashboard/client/${client.id}/configuration?tab=autonomy`}>
+              Ver mandato da empresa
+            </Link>
+          </p>
+        )}
         <div role="radiogroup" aria-label="Nível de autonomia" className="grid gap-2 sm:grid-cols-3">
           {(Object.keys(autonomyLevelInfo) as AdAutonomyLevel[]).map((level) => (
             <button
@@ -311,7 +324,7 @@ export const AdsAutonomy: FC<{ account: AdAccount }> = ({ account }) => {
               type="button"
               role="radio"
               aria-checked={form.level === level}
-              disabled={!editable}
+              disabled={!editable || mandate.tenantManaged}
               onClick={() => setForm({ ...form, level })}
               className={cn(
                 "rounded-md border p-2 text-left text-sm transition-colors",
@@ -363,7 +376,7 @@ export const AdsAutonomy: FC<{ account: AdAccount }> = ({ account }) => {
               </span>
               <select
                 aria-label={item.label}
-                disabled={!editable || form.level === "ASSISTED"}
+                disabled={!editable || mandate.tenantManaged || form.level === "ASSISTED"}
                 value={form.level === "ASSISTED" ? "APPROVAL" : (form.actions[item.action] ?? item.mode)}
                 onChange={(event) =>
                   setForm({ ...form, actions: { ...form.actions, [item.action]: event.target.value as AdAutonomyActionMode } })

@@ -37,8 +37,25 @@ type AdMandateReview = {
   createdAt: string;
 };
 
+type TenantAccountAutonomyStatus = "NEEDS_LIMITS" | "PAUSED" | "SHADOW" | "PARTIAL" | "FULL" | "UNSUPPORTED";
+
+// Mandato autônomo da empresa: artes da IA e todas as contas de anúncio
+type TenantAutonomy = {
+  enabled: boolean;
+  termsAccepted: boolean;
+  acceptedAt: string | null;
+  acceptedByName: string | null;
+  termsText: string;
+  ads: boolean;
+  organic: boolean;
+  canEnable: boolean;
+  accounts: { id: string; name: string; platform: AdPlatform; status: TenantAccountAutonomyStatus }[];
+};
+
 type AdMandate = AdMandateValues & {
   exists: boolean;
+  // Nível, ações e termo vêm do mandato da empresa
+  tenantManaged: boolean;
   level: AdAutonomyLevel;
   actions: {
     action: AdAutonomyAction;

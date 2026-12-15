@@ -287,7 +287,9 @@ export const AdsCreativeBank: FC<{ account: AdAccount }> = ({ account }) => {
                   </>
                 )}
                 {item.origin === "AI_VIDEO" && (
-                  <p className="text-xs font-medium text-violet-700 dark:text-violet-300">Vídeo de IA: sempre passa pela sua aprovação.</p>
+                  <p className="text-xs font-medium text-violet-700 dark:text-violet-300">
+                    {item.requiresApproval ? "Vídeo de IA: passa pela sua aprovação." : "Vídeo de IA: outra IA assiste antes de liberar."}
+                  </p>
                 )}
                 {item.review && item.review.issues.length > 0 && (
                   <ul className="space-y-0.5 text-xs">

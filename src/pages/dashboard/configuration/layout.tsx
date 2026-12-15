@@ -22,6 +22,7 @@ import {
   TextCursorInput,
   Users,
   Workflow,
+  Sparkles,
   MonitorPlay,
   Clapperboard,
   Gauge,
@@ -52,6 +53,7 @@ import { ServiceGroups } from "./serviceGroup/serviceGroup";
 import { WhatsappCategory } from "./whatsapp/whatsappCategory/whatsappCategory";
 import { WhatsappConfiguration } from "./whatsapp/whatsappConfiguration/whatsappConfiguration";
 import { WhatsappTemplate } from "./whatsapp/whatsappTemplate/whatsappTemplate";
+import { TenantAutonomySettings } from "./tenantAutonomy/tenantAutonomySettings";
 import { PlanUsageSettings } from "./plan/planUsageSettings";
 import { QuickReplies } from "./quickReply/quickReplies";
 
@@ -105,6 +107,19 @@ const configurationGroups: { label: string; sections: ConfigurationSection[] }[]
         icon: Clock,
         content: <CompanyHoursSettings />,
         permission: "flows.manage",
+      },
+    ],
+  },
+  {
+    label: "Inteligência artificial",
+    sections: [
+      {
+        id: "autonomy",
+        label: "Mandato autônomo",
+        icon: Sparkles,
+        content: <TenantAutonomySettings />,
+        anyPermission: ["ads.approve", "posts.publish"],
+        requiresAdsOrOrganic: true,
       },
     ],
   },

@@ -33,7 +33,7 @@ export const AdsExperiments: FC<{ account: AdAccount }> = ({ account }) => {
           <h2 className="text-lg font-semibold">Testes</h2>
           <p className="text-muted-foreground text-sm">
             Um teste compara de 2 a 4 conjuntos ou anúncios pelo custo por venda. Todo dia o sistema calcula a chance de cada um ser o
-            melhor e propõe mudanças de verba em Mudanças, sempre esperando a sua aprovação.
+            melhor e propõe mudanças de verba em Mudanças, esperando a sua aprovação (menos com o mandato autônomo da empresa).
           </p>
         </div>
         {can("ads.manage") && (

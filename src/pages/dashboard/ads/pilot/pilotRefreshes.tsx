@@ -94,7 +94,7 @@ export const PilotRefreshes: FC<Props> = ({ account, brand, onChange }) => {
             disabled={setDaily.isPending}
             onCheckedChange={(checked) => setDaily.mutate(checked === true)}
           />
-          Revisar os criativos todo dia (consome a cota de IA; as trocas sempre esperam aprovação)
+          Revisar os criativos todo dia (consome a cota de IA; as trocas esperam aprovação, menos com o mandato autônomo da empresa)
         </label>
       )}
 
