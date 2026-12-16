@@ -8,14 +8,25 @@ import { useEffect } from "react";
 type DealUpdatePayload = { dealId?: string; pipelineId?: string };
 
 const boardKey = ["crm", "deals", "board"] as const;
+// Ganhos e perdidos, que vêm em páginas com os totais
+const closedKey = ["crm", "deals", "closed"] as const;
 
 // Mesma ordem do servidor: quem está há mais tempo na etapa primeiro
 const byStageEntry = (first: Deal, second: Deal) =>
   first.stageEnteredAt.localeCompare(second.stageEnteredAt) || first.createdAt.localeCompare(second.createdAt);
 
-/** Confere no navegador os filtros simples do quadro; os demais (categoria, origem, datas) pedem a lista ao servidor. */
+/** Confere no navegador os filtros simples do quadro; os demais (categoria, origem, datas, motivo) pedem a lista ao servidor. */
 const matchesBoard = (deal: Deal, queries: FindDealBoardRequestQuery): boolean | null => {
-  if (queries.categoryId || queries.originType || queries.originMetaCampaignId || queries.startDate || queries.endDate) return null;
+  if (
+    queries.categoryId ||
+    queries.originType ||
+    queries.originMetaCampaignId ||
+    queries.startDate ||
+    queries.endDate ||
+    queries.lostReason
+  )
+    return null;
+  if (queries.stageType === "OPEN" && deal.status !== "OPEN") return false;
   if (deal.pipelineId !== queries.pipelineId) return false;
   if (queries.ownerUserId && deal.owner?.id !== queries.ownerUserId) return false;
   if (queries.serviceGroupIds && !queries.serviceGroupIds.split(",").includes(deal.serviceGroup?.id ?? "")) return false;
@@ -25,19 +36,31 @@ const matchesBoard = (deal: Deal, queries: FindDealBoardRequestQuery): boolean |
 
 /** Troca, inclui ou tira só o negócio que mudou em cada quadro aberto; sem como decidir, recarrega aquele quadro. */
 const applyToBoards = (queryClient: QueryClient, dealId: string, deal: Deal | null) => {
+  // Os totais dos fechados só mudam se o negócio está, estava ou acabou de sair de uma etapa final
+  let affectsClosed =
+    deal?.status !== "OPEN" ||
+    queryClient
+      .getQueriesData<DealStagePage[]>({ queryKey: closedKey })
+      .some(([, pages]) => pages?.some((page) => page.deals.some((item) => item.id === dealId)));
+
   for (const [queryKey, deals] of queryClient.getQueriesData<Deal[]>({ queryKey: boardKey })) {
     if (!deals) continue;
     const queries = queryKey[4] as FindDealBoardRequestQuery | undefined;
     const matches = deal && queries ? matchesBoard(deal, queries) : false;
 
     if (matches === null) {
+      affectsClosed = true;
       void queryClient.invalidateQueries({ queryKey, exact: true });
       continue;
     }
 
     const others = deals.filter((item) => item.id !== dealId);
+    // Entrou agora no quadro: pode ter sido reaberto
+    if (matches && others.length === deals.length) affectsClosed = true;
     queryClient.setQueryData<Deal[]>(queryKey, matches && deal ? [...others, deal].sort(byStageEntry) : others);
   }
+
+  if (affectsClosed) void queryClient.invalidateQueries({ queryKey: closedKey });
 };
 
 /**
@@ -87,7 +110,10 @@ export const useCrmRealtime = () => {
         // Excluído ou fora do que o usuário pode ver: some do quadro; outra falha recarrega os quadros
         const status = isAxiosError(error) ? error.response?.status : undefined;
         if (status === 403 || status === 404) applyToBoards(queryClient, dealId, null);
-        else void queryClient.invalidateQueries({ queryKey: boardKey });
+        else {
+          void queryClient.invalidateQueries({ queryKey: boardKey });
+          void queryClient.invalidateQueries({ queryKey: closedKey });
+        }
       }
     };
 

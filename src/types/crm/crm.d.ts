@@ -146,6 +146,14 @@ type Deal = {
   updatedAt: string;
 };
 
+// Últimos negócios de uma etapa final; total e totalValue contam também os que não vieram
+type DealStagePage = {
+  stageId: string;
+  total: number;
+  totalValue: number;
+  deals: Deal[];
+};
+
 type DealEvent = {
   id: string;
   type: DealEventType;

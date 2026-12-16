@@ -111,6 +111,11 @@ export const crmService = {
     return response.data;
   },
 
+  findClosedDeals: async ({ params, queries }: FindClosedDealsRequestData): Promise<DealStagePage[]> => {
+    const response = await api.get<DealStagePage[]>(`/client/${params.clientId}/crm/deal/closed`, { params: queries });
+    return response.data;
+  },
+
   findOriginCampaigns: async ({ params }: { params: { clientId: string; pipelineId: string } }): Promise<DealOriginCampaign[]> => {
     const response = await api.get<DealOriginCampaign[]>(`/client/${params.clientId}/crm/pipeline/${params.pipelineId}/origin-campaign`);
     return response.data;
