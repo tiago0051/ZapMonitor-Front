@@ -23,6 +23,8 @@ const selectClassName = cn(crmSelectClassName, "h-8 w-auto max-w-full text-xs");
 const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 const START_HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 const END_HOURS = Array.from({ length: 24 }, (_, hour) => hour + 1);
+// Mesmo limite validado no back
+const MAX_BUDGET_INCREASE_PERCENT = 1000;
 const PERIODS = [1, 3, 7, 14, 30];
 // Campo de teto vazio (ou zero) é "sem teto"
 const capValue = (value: number) => (Number.isFinite(value) && value > 0 ? value : null);
@@ -49,6 +51,10 @@ const GuardrailsForm: FC<{ guardrails: AdGuardrails }> = ({ guardrails }) => {
   const [values, setValues] = useState(guardrails);
   const canEdit = can("ads.approve");
   const hoursInvalid = values.allowedStartHour >= values.allowedEndHour;
+  const budgetInvalid =
+    !Number.isInteger(values.maxBudgetIncreasePercent) ||
+    values.maxBudgetIncreasePercent < 0 ||
+    values.maxBudgetIncreasePercent > MAX_BUDGET_INCREASE_PERCENT;
 
   const save = useMutation({
     mutationFn: metaAdsService.saveGuardrails,
@@ -79,11 +85,13 @@ const GuardrailsForm: FC<{ guardrails: AdGuardrails }> = ({ guardrails }) => {
             id="guardrail-budget"
             type="number"
             min={0}
-            max={200}
+            max={MAX_BUDGET_INCREASE_PERCENT}
+            step={1}
             disabled={!canEdit}
             value={values.maxBudgetIncreasePercent}
             onChange={(event) => setValues({ ...values, maxBudgetIncreasePercent: event.target.valueAsNumber || 0 })}
           />
+          {budgetInvalid && <DisabledReason>Use um número inteiro de 0 a {MAX_BUDGET_INCREASE_PERCENT}.</DisabledReason>}
         </div>
         <div className="grid gap-1">
           <span className="text-xs font-medium">Horário permitido (fuso da conta)</span>
@@ -174,7 +182,7 @@ const GuardrailsForm: FC<{ guardrails: AdGuardrails }> = ({ guardrails }) => {
       {canEdit && (
         <Button
           size="sm"
-          disabled={save.isPending || hoursInvalid}
+          disabled={save.isPending || hoursInvalid || budgetInvalid}
           onClick={() => save.mutate({ params: { clientId: client.id }, body: values })}
         >
           Salvar travas
