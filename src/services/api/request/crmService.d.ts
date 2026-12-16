@@ -51,6 +51,8 @@ type SetPipelineActiveRequestData = {
 
 type FindDealBoardRequestQuery = {
   pipelineId: string;
+  // Só as etapas deste tipo; sem ele, o funil todo
+  stageType?: PipelineStageType;
   serviceGroupIds?: string;
   ownerUserId?: string;
   categoryId?: string;
@@ -68,6 +70,12 @@ type FindDealBoardRequestQuery = {
 type FindDealBoardRequestData = {
   params: CrmClientRequestParams;
   queries: FindDealBoardRequestQuery;
+};
+
+type FindClosedDealsRequestData = {
+  params: CrmClientRequestParams;
+  // take: quantos negócios de cada etapa final, do mais recente ao mais antigo
+  queries: Omit<FindDealBoardRequestQuery, "stageType"> & { take: number };
 };
 
 type FindContactDealsRequestData = {

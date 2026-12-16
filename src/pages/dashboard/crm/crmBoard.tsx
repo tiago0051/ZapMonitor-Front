@@ -49,6 +49,10 @@ type CrmBoardFilters = {
 const closedWindows = [30, 90, 365, 0] as const;
 const closedWindowLabel = (days: number) => (days === 365 ? "no último ano" : `nos últimos ${days} dias`);
 
+// Ganhos e perdidos mostrados por etapa a cada "Carregar mais", e o máximo que o servidor entrega
+const CLOSED_PAGE_SIZE = 30;
+const MAX_CLOSED_TAKE = 990;
+
 const emptyFilters: CrmBoardFilters = {
   ownerUserId: "",
   onlyMine: false,
@@ -91,6 +95,8 @@ export const CrmBoard = () => {
   const [dropStageId, setDropStageId] = useState<string | null>(null);
   const [view, setView] = useLocalStorage<"board" | "list">(`crm:view:${client.id}`, "board");
   const [closedWindowIndex, setClosedWindowIndex] = useState(0);
+  // Vale só para os filtros em que foi pedido: trocar de funil ou de filtro volta à primeira página
+  const [closedPaging, setClosedPaging] = useState({ filterKey: "", take: CLOSED_PAGE_SIZE });
   useCrmRealtime();
 
   const pipeline = activePipelines.find((item) => item.id === storedPipelineId) ?? activePipelines[0];
@@ -106,9 +112,7 @@ export const CrmBoard = () => {
 
   // Com período de criação escolhido, os fechados seguem esse período
   const closedDays = startDate || endDate ? 0 : closedWindows[closedWindowIndex];
-  const queries: FindDealBoardRequestQuery = {
-    // Início do dia, para a chave da consulta não mudar a cada render
-    closedSince: closedDays ? startOfDay(subDays(new Date(), closedDays)).toISOString() : undefined,
+  const queries: Omit<FindDealBoardRequestQuery, "stageType" | "closedSince"> = {
     pipelineId: pipeline?.id ?? "",
     serviceGroupIds: selectedServiceGroupIds.length ? selectedServiceGroupIds.join(",") : undefined,
     ownerUserId: onlyMine ? user?.id : ownerUserId || undefined,
@@ -132,15 +136,34 @@ export const CrmBoard = () => {
     enabled: !!pipeline && !hasNoServiceGroup,
   });
 
+  // Em aberto vem tudo; ganhos e perdidos, que só crescem, vêm à parte e em páginas para não travar o quadro
+  const openQueries: FindDealBoardRequestQuery = { ...queries, stageType: "OPEN" };
   const boardQuery = useQuery({
     meta: { errorHandledInline: true },
-    queryKey: ["crm", "deals", "board", client.id, queries],
-    queryFn: () => crmService.findBoard({ params: { clientId: client.id }, queries }),
+    queryKey: ["crm", "deals", "board", client.id, openQueries],
+    queryFn: () => crmService.findBoard({ params: { clientId: client.id }, queries: openQueries }),
     enabled: !!pipeline && !hasNoServiceGroup,
   });
 
-  const deals = boardQuery.data ?? [];
-  const findDeal = (dealId: string) => deals.find((deal) => deal.id === dealId);
+  const closedQueries = {
+    ...queries,
+    // Início do dia, para a chave da consulta não mudar a cada render
+    closedSince: closedDays ? startOfDay(subDays(new Date(), closedDays)).toISOString() : undefined,
+  };
+  const closedFilterKey = JSON.stringify([client.id, closedQueries]);
+  const closedTake = closedPaging.filterKey === closedFilterKey ? closedPaging.take : CLOSED_PAGE_SIZE;
+  const closedQuery = useQuery({
+    meta: { errorHandledInline: true },
+    queryKey: ["crm", "deals", "closed", client.id, closedFilterKey, closedTake],
+    queryFn: () => crmService.findClosedDeals({ params: { clientId: client.id }, queries: { ...closedQueries, take: closedTake } }),
+    enabled: !!pipeline && !hasNoServiceGroup,
+    // Ao carregar mais, os já carregados continuam na tela; com outro filtro, não
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[4] === closedFilterKey ? previous : undefined),
+  });
+
+  const openDeals = boardQuery.data ?? [];
+  const closedPages = closedQuery.data ?? [];
+  const findDeal = (dealId: string) => openDeals.find((deal) => deal.id === dealId);
 
   const toggleServiceGroup = (serviceGroupId: string, checked: boolean) =>
     setStoredServiceGroupIds(
@@ -198,7 +221,15 @@ export const CrmBoard = () => {
   // Filtros guardados em "Mais filtros", contados no botão
   const extraFilterCount = [categoryId, origin, lostReason, startDate || endDate].filter(Boolean).length;
   const clearExtraFilters = () =>
-    setStoredFilters((current) => ({ ...emptyFilters, ...current, categoryId: "", origin: "", lostReason: "", startDate: "", endDate: "" }));
+    setStoredFilters((current) => ({
+      ...emptyFilters,
+      ...current,
+      categoryId: "",
+      origin: "",
+      lostReason: "",
+      startDate: "",
+      endDate: "",
+    }));
   // Tudo que não é funil nem visualização, contado no botão "Filtros" do celular
   const activeFilterCount = (selectedServiceGroupIds.length > 0 ? 1 : 0) + (onlyMine || ownerUserId ? 1 : 0) + extraFilterCount;
   const clearAllFilters = () => {
@@ -216,6 +247,41 @@ export const CrmBoard = () => {
         </Button>
       </p>
     );
+
+  const loadMoreClosed = () => setClosedPaging({ filterKey: closedFilterKey, take: closedTake + CLOSED_PAGE_SIZE });
+
+  /** Rodapé dos fechados: erro, quantos faltam carregar ou, com todos na tela, o aviso do período. */
+  const closedFooter = (pages: DealStagePage[], className?: string) => {
+    if (closedQuery.isError)
+      return (
+        <p className={cn("text-muted-foreground text-xs", className)}>
+          Não foi possível carregar ganhos e perdidos.{" "}
+          <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={() => closedQuery.refetch()}>
+            Tentar de novo
+          </Button>
+        </p>
+      );
+
+    const shown = pages.reduce((sum, page) => sum + page.deals.length, 0);
+    const total = pages.reduce((sum, page) => sum + page.total, 0);
+    if (shown >= total) return closedNotice(className);
+
+    return (
+      <div className={cn("text-muted-foreground space-y-1 text-xs", className)}>
+        <p>
+          {view === "list" ? "Ganhos e perdidos: os" : "Os"} {shown} mais recentes de {total}
+          {closedDays > 0 && `, fechados ${closedWindowLabel(closedDays)}`}.
+        </p>
+        {closedTake < MAX_CLOSED_TAKE ? (
+          <Button variant="outline" size="sm" onClick={loadMoreClosed} disabled={closedQuery.isFetching}>
+            {closedQuery.isPlaceholderData ? "Carregando…" : "Carregar mais"}
+          </Button>
+        ) : (
+          <p>Use os filtros para encontrar os demais.</p>
+        )}
+      </div>
+    );
+  };
 
   const serviceGroupOptions = (
     <>
@@ -492,16 +558,24 @@ export const CrmBoard = () => {
           isRetrying={boardQuery.isFetching}
         />
       ) : view === "list" && pipeline ? (
-        boardQuery.isLoading ? (
+        boardQuery.isLoading || closedQuery.isLoading ? (
           <LoadingState />
         ) : (
-          <DealList deals={deals} pipeline={pipeline} onOpen={(deal) => setOpenDealId(deal.id)} footer={closedNotice("mt-3 text-center")} />
+          <DealList
+            deals={[...openDeals, ...closedPages.flatMap((page) => page.deals)]}
+            pipeline={pipeline}
+            onOpen={(deal) => setOpenDealId(deal.id)}
+            footer={closedFooter(closedPages, "mt-3 text-center")}
+          />
         )
       ) : (
         <div className="flex flex-1 gap-3 overflow-x-auto p-4">
           {pipeline?.stages.map((stage) => {
-            const stageDeals = deals.filter((deal) => deal.stageId === stage.id);
-            const total = sumDealValues(stageDeals);
+            const isClosedStage = stage.type !== "OPEN";
+            const closedPage = isClosedStage ? closedPages.find((page) => page.stageId === stage.id) : undefined;
+            const stageDeals = isClosedStage ? (closedPage?.deals ?? []) : openDeals.filter((deal) => deal.stageId === stage.id);
+            const total = closedPage?.totalValue ?? sumDealValues(stageDeals);
+            const isStageLoading = isClosedStage ? closedQuery.isLoading : boardQuery.isLoading;
             const staleCount = stageDeals.filter((deal) => staleDays(deal, stage) !== null).length;
 
             return (
@@ -525,7 +599,9 @@ export const CrmBoard = () => {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <p className="truncate text-sm font-semibold">{stage.name}</p>
-                    <span className="text-muted-foreground bg-background rounded-full px-2 text-xs">{stageDeals.length}</span>
+                    <span className="text-muted-foreground bg-background rounded-full px-2 text-xs">
+                      {closedPage?.total ?? stageDeals.length}
+                    </span>
                   </div>
                   <p className="text-muted-foreground text-xs">
                     {formatCurrency(total)}
@@ -534,7 +610,7 @@ export const CrmBoard = () => {
                 </div>
 
                 <div className="flex-1 space-y-2 overflow-y-auto p-2">
-                  {boardQuery.isLoading && <LoadingState className="py-4" />}
+                  {isStageLoading && <LoadingState className="py-4" />}
                   {stageDeals.map((deal) => (
                     <DealCard
                       key={deal.id}
@@ -546,7 +622,7 @@ export const CrmBoard = () => {
                       onMove={(target) => actions.requestMove(deal, target)}
                     />
                   ))}
-                  {stage.type !== "OPEN" && !boardQuery.isLoading && closedNotice("px-1 py-2 text-center")}
+                  {isClosedStage && !isStageLoading && closedFooter(closedPage ? [closedPage] : [], "px-1 py-2 text-center")}
                 </div>
               </div>
             );
