@@ -1,3 +1,4 @@
+import { AndroidAppCard } from "@/components/android-app";
 import { ErrorState } from "@/components/state-message";
 import { Button } from "@/components/ui/button";
 import { useClientContext } from "@/context/ClientContext/clientContext";
@@ -89,6 +90,8 @@ export const HomePage: FC = () => {
             isLoading={overviewQuery.isLoading}
           />
         )}
+
+        <AndroidAppCard />
       </div>
     </div>
   );
