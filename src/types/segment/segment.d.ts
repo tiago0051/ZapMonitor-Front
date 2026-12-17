@@ -5,7 +5,8 @@ type SegmentChannel = "WHATSAPP" | "EMAIL";
 /** Uma regra do segmento; o servidor confere e resolve. */
 type SegmentCondition =
   | { type: "TAG"; categoryIds: string[] }
-  | { type: "DEAL"; pipelineId: string | null; stageIds: string[]; statuses: SegmentDealStatus[] }
+  // lostReasons: id do motivo cadastrado, AGENT (IA), FLOW (fluxo) ou OTHER (escrito à mão); ausente vale qualquer um
+  | { type: "DEAL"; pipelineId: string | null; stageIds: string[]; statuses: SegmentDealStatus[]; lostReasons?: string[] }
   | { type: "ORIGIN"; origins: SegmentOrigin[] }
   | { type: "FIELD"; scope: "CONTACT" | "DEAL"; fieldId: string; operator: "EQUALS" | "FILLED"; value: string | null }
   | { type: "CREATED"; withinDays: number | null; from: string | null; to: string | null }
