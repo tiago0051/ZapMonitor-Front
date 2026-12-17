@@ -42,7 +42,8 @@ import {
   FiMoreHorizontal,
   FiPlus,
 } from "react-icons/fi";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaGooglePlay, FaWhatsapp } from "react-icons/fa";
+import { canOfferAndroidApp, GOOGLE_PLAY_URL } from "@/utils/androidApp";
 import { ChevronDown, ChevronsUpDown, PanelLeftIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -407,6 +408,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     Minha conta
                   </Link>
                 </DropdownMenuItem>
+                {canOfferAndroidApp() && (
+                  <DropdownMenuItem asChild>
+                    <a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer">
+                      <FaGooglePlay />
+                      Baixar no Google Play
+                    </a>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild onClick={() => logout()}>
                   <Link to={`/auth/logout`}>
