@@ -27,6 +27,7 @@ type SegmentData = {
   pipelines: Pipeline[];
   contactFields: CrmField[];
   dealFields: CrmField[];
+  lostReasons: LostReason[];
 };
 
 const toggle = <T,>(list: T[], item: T, checked: boolean) => (checked ? [...list, item] : list.filter((value) => value !== item));
@@ -107,9 +108,29 @@ const ConditionEditor: FC<{ condition: SegmentCondition; onChange: (value: Segme
             <CheckList
               options={(["OPEN", "WON", "LOST"] as SegmentDealStatus[]).map((value) => ({ value, label: dealStatusLabel[value] }))}
               selected={condition.statuses}
-              onChange={(statuses) => onChange({ ...condition, statuses })}
+              onChange={(statuses) =>
+                onChange({ ...condition, statuses, lostReasons: statuses.includes("LOST") ? condition.lostReasons : undefined })
+              }
             />
           </div>
+          {condition.statuses.includes("LOST") && (
+            <div className="grid gap-1.5">
+              <p className="text-xs font-medium">Motivo da perda (nenhum marcado vale todos)</p>
+              <CheckList
+                options={[
+                  ...data.lostReasons.map((reason) => ({
+                    value: reason.id,
+                    label: reason.active ? reason.name : `${reason.name} (inativo)`,
+                  })),
+                  { value: "AGENT", label: "Encerrado pela IA" },
+                  { value: "FLOW", label: "Encerrado pelo fluxo" },
+                  { value: "OTHER", label: "Outro motivo (escrito à mão)" },
+                ]}
+                selected={condition.lostReasons ?? []}
+                onChange={(lostReasons) => onChange({ ...condition, lostReasons: lostReasons.length ? lostReasons : undefined })}
+              />
+            </div>
+          )}
         </div>
       );
     }
@@ -311,7 +332,7 @@ const ConditionList: FC<{
 
 type SegmentBuilderProps = { value: SegmentRules; onChange: (value: SegmentRules) => void; idPrefix?: string };
 
-/** Regras de incluir e excluir pessoas: etiquetas, negócio, origem, campos, data de cadastro e consentimento. */
+/** Regras de incluir e excluir pessoas: etiquetas, negócio (com motivo da perda), origem, campos, data de cadastro e consentimento. */
 export const SegmentBuilder: FC<SegmentBuilderProps> = ({ value, onChange, idPrefix = "segment" }) => {
   const { client, canUseCrm } = useClientContext();
 
@@ -330,6 +351,11 @@ export const SegmentBuilder: FC<SegmentBuilderProps> = ({ value, onChange, idPre
     queryFn: () => crmService.findAllCrmFields({ params: { clientId: client.id } }),
     enabled: canUseCrm,
   });
+  const lostReasonsQuery = useQuery({
+    queryKey: ["crm", "lostReasons", client.id],
+    queryFn: () => crmService.findAllLostReasons({ params: { clientId: client.id } }),
+    enabled: canUseCrm,
+  });
   const contactFieldsQuery = useQuery({
     queryKey: ["contacts", "fields", client.id],
     queryFn: () => contactService.findFields(client.id),
@@ -340,6 +366,7 @@ export const SegmentBuilder: FC<SegmentBuilderProps> = ({ value, onChange, idPre
     pipelines: (pipelinesQuery.data ?? []).filter((pipeline) => pipeline.active),
     contactFields: (contactFieldsQuery.data ?? []).filter((field) => field.active),
     dealFields: (dealFieldsQuery.data ?? []).filter((field) => field.active && field.scope !== "CONTACT"),
+    lostReasons: lostReasonsQuery.data ?? [],
   };
   const types = (Object.keys(segmentConditionLabel) as SegmentConditionType[]).filter(
     (type) => canUseCrm || !crmConditionTypes.includes(type),
