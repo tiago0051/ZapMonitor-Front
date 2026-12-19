@@ -128,7 +128,12 @@ const FlowFollowUpDialog: FC<FlowFollowUpDialogProps> = ({ clientId, initial, wh
   const noReply = form.noReply ?? { action: "none", afterMinutes: 60 };
 
   // Modelos são da conta do WhatsApp (WABA): lista os do número do fluxo, ou de outro número oficial escolhido aqui
-  const configurations = useWhatsappConfigurations(clientId).filter((configuration) => !isWhatsappWeb(configuration));
+  const allConfigurations = useWhatsappConfigurations(clientId);
+  const configurations = allConfigurations.filter((configuration) => !isWhatsappWeb(configuration));
+  // Números por QR code que usam este fluxo: neles o passo de modelo é pulado
+  const whatsappWebNumbers = allConfigurations.filter(
+    (configuration) => isWhatsappWeb(configuration) && whatsappConfigurationIds.includes(configuration.id),
+  );
   const preferred = configurations.find((configuration) => whatsappConfigurationIds.includes(configuration.id)) ?? configurations[0];
   const [templateConfigurationId, setTemplateConfigurationId] = useState<string | null>(null);
   const configurationId = templateConfigurationId ?? preferred?.id ?? null;
@@ -187,9 +192,9 @@ const FlowFollowUpDialog: FC<FlowFollowUpDialogProps> = ({ clientId, initial, wh
         <DialogHeader>
           <DialogTitle>Follow-up</DialogTitle>
           <DialogDescription>
-            Quando o contato para de responder enquanto a IA ou uma pergunta do fluxo espera por ele, o ZScale manda estas mensagens.
-            Cada espera conta a partir da última mensagem enviada. Se o contato responder, a sequência para e recomeça na próxima mensagem
-            que ficar sem resposta.
+            Quando o contato para de responder enquanto a IA ou uma pergunta do fluxo espera por ele, o ZScale manda estas mensagens. Cada
+            espera conta a partir da última mensagem enviada. Se o contato responder, a sequência para e recomeça na próxima mensagem que
+            ficar sem resposta.
           </DialogDescription>
         </DialogHeader>
 
@@ -244,6 +249,14 @@ const FlowFollowUpDialog: FC<FlowFollowUpDialogProps> = ({ clientId, initial, wh
               )}
             </div>
 
+            {usesTemplates && whatsappWebNumbers.length > 0 && (
+              <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                {whatsappWebNumbers.length === 1
+                  ? `O número ${formatConfigurationPhoneNumber(whatsappWebNumbers[0])} está conectado por QR code e não envia modelos: nele, os passos de modelo são pulados e só os de texto saem.`
+                  : "Alguns números deste fluxo estão conectados por QR code e não enviam modelos: neles, os passos de modelo são pulados e só os de texto saem."}
+              </p>
+            )}
+
             {usesTemplates && configurations.length > 1 && (
               <div className="grid gap-1">
                 <Label htmlFor="follow-up-template-configuration">Listar modelos da conta do número</Label>
@@ -297,7 +310,9 @@ const FlowFollowUpDialog: FC<FlowFollowUpDialogProps> = ({ clientId, initial, wh
           <Button
             onClick={apply}
             disabled={!isValid}
-            title={isValid ? undefined : "Preencha a espera e a mensagem ou o modelo (com o arquivo do cabeçalho, quando houver) de cada envio"}
+            title={
+              isValid ? undefined : "Preencha a espera e a mensagem ou o modelo (com o arquivo do cabeçalho, quando houver) de cada envio"
+            }
           >
             Aplicar
           </Button>
