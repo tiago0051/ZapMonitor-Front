@@ -83,8 +83,8 @@ export const ArtAgendaPanel = () => {
           </h2>
           <p className="text-muted-foreground text-sm">
             Toda sexta, a IA escolhe os temas da semana seguinte pelos pilares da marca, datas comemorativas e a estratégia do maestro, e
-            cria as artes em rascunho. Cada arte espera aprovação para ser agendada no dia previsto; com o mandato autônomo da empresa, é
-            agendada sozinha.
+            cria as artes em rascunho. O guardião da marca revisa cada arte; ela espera aprovação para ser agendada no dia previsto. No modo
+            autônomo da agência, a arte que cumpre as regras é agendada sozinha.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

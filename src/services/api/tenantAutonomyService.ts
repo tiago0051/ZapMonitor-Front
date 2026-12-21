@@ -1,9 +1,15 @@
 import api from "./api";
 
-/** Mandato autônomo da empresa: artes da IA e anúncios sem aprovação. */
+/** Modo da agência: semi-autônomo (desligado) ou autônomo (ligado), com as regras da aprovação autônoma. */
 export const tenantAutonomyService = {
   find: async (clientId: string): Promise<TenantAutonomy> => {
     const response = await api.get<TenantAutonomy>(`/client/${clientId}/autonomy`);
+    return response.data;
+  },
+
+  /** Últimas decisões das regras de autonomia (histórico do maestro). */
+  findDecisions: async (clientId: string): Promise<AutonomyDecision[]> => {
+    const response = await api.get<AutonomyDecision[]>(`/client/${clientId}/autonomy/decisions`);
     return response.data;
   },
 

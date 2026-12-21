@@ -40,7 +40,31 @@ type AdMandateReview = {
 type TenantAccountAutonomyStatus = "NEEDS_LIMITS" | "PAUSED" | "SHADOW" | "PARTIAL" | "FULL" | "UNSUPPORTED";
 
 // Mandato autônomo da empresa: artes da IA e todas as contas de anúncio
+type AgencyMode = "SEMI_AUTONOMOUS" | "AUTONOMOUS";
+
+type AutonomyRules = {
+  general: string[];
+  alwaysHuman: { kind: string; label: string; items: string[] }[];
+  neverDoes: string[];
+  calibrationMinCases: number;
+};
+
+/** Decisão das regras de autonomia: seguiu sozinha ou ficou para aprovar, com o motivo. */
+type AutonomyDecision = {
+  id: string;
+  kind: string;
+  mode: AgencyMode;
+  alone: boolean;
+  title: string;
+  reasons: string[];
+  refType: string;
+  refId: string;
+  createdAt: string;
+};
+
 type TenantAutonomy = {
+  mode: AgencyMode;
+  rules: AutonomyRules;
   enabled: boolean;
   termsAccepted: boolean;
   acceptedAt: string | null;

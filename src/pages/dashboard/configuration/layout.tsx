@@ -115,7 +115,7 @@ const configurationGroups: { label: string; sections: ConfigurationSection[] }[]
     sections: [
       {
         id: "autonomy",
-        label: "Mandato autônomo",
+        label: "Modo da agência",
         icon: Sparkles,
         content: <TenantAutonomySettings />,
         anyPermission: ["ads.approve", "posts.publish"],

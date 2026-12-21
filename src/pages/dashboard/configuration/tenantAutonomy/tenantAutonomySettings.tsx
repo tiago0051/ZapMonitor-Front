@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
 import { tenantAutonomyService } from "@/services/api/tenantAutonomyService";
 import { requestErrorHandling } from "@/utils/request";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -21,7 +21,21 @@ const accountStatusLabel: Record<TenantAccountAutonomyStatus, string> = {
   UNSUPPORTED: "O piloto autônomo ainda não funciona nesta plataforma; as mudanças pedem aprovação.",
 };
 
-/** Mandato autônomo da empresa: um botão para as artes da IA e todas as contas de anúncio. */
+const MODES: { mode: AgencyMode; title: string; description: string }[] = [
+  {
+    mode: "SEMI_AUTONOMOUS",
+    title: "Semi-autônomo",
+    description: "A IA prepara e valida. Tudo que publica, gasta verba ou fala com o cliente espera você em “Para aprovar”, no Início.",
+  },
+  {
+    mode: "AUTONOMOUS",
+    title: "Autônomo",
+    description:
+      "A IA prepara, valida e executa o que passa em todas as regras abaixo. Só o que falha numa regra fica para você, com o motivo.",
+  },
+];
+
+/** Modo da agência: semi-autônomo ou autônomo (o mandato da empresa), com as regras da aprovação autônoma. */
 export const TenantAutonomySettings = () => {
   const { clientId } = useParams();
   const queryClient = useQueryClient();
@@ -41,16 +55,16 @@ export const TenantAutonomySettings = () => {
       queryClient.setQueryData(queryKey, data);
       // O mandato de cada conta e o banco de criativos mudam junto
       queryClient.invalidateQueries({ queryKey: ["adAutonomy"] });
-      toast.success(data.enabled ? "Mandato autônomo ligado" : "Mandato autônomo desligado");
+      toast.success(data.enabled ? "Agência no modo autônomo" : "Agência no modo semi-autônomo");
     },
   });
 
-  if (autonomyQuery.isLoading) return <LoadingState label="Carregando o mandato autônomo..." />;
+  if (autonomyQuery.isLoading) return <LoadingState label="Carregando o modo da agência..." />;
   const autonomy = autonomyQuery.data;
   if (!autonomy)
     return (
       <ErrorState
-        message="Não foi possível carregar o mandato autônomo."
+        message="Não foi possível carregar o modo da agência."
         onRetry={() => autonomyQuery.refetch()}
         isRetrying={autonomyQuery.isFetching}
       />
@@ -69,26 +83,45 @@ export const TenantAutonomySettings = () => {
     <div className="max-w-3xl space-y-4">
       <Card>
         <CardHeader>
-          <div className="flex items-start gap-4">
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <CardTitle id="tenant-autonomy-title">Mandato autônomo</CardTitle>
-              <CardDescription>
-                Vale para a empresa toda. Com ele ligado, a IA age sem pedir aprovação a cada passo. Você pode desligar quando quiser.
-              </CardDescription>
-            </div>
-            <Switch
-              aria-labelledby="tenant-autonomy-title"
-              checked={autonomy.enabled}
-              disabled={save.isPending || (!autonomy.enabled && !autonomy.canEnable)}
-              onCheckedChange={toggle}
-            />
-          </div>
+          <CardTitle id="tenant-autonomy-title">Modo da agência</CardTitle>
+          <CardDescription>
+            Vale para a empresa toda e define se uma entrega já validada pela IA ainda passa por você. “Parar tudo” volta para o
+            semi-autônomo na hora.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
+          <div role="radiogroup" aria-labelledby="tenant-autonomy-title" className="grid gap-2 sm:grid-cols-2">
+            {MODES.map((item) => {
+              const selected = autonomy.mode === item.mode;
+              const disabled = save.isPending || (item.mode === "AUTONOMOUS" && !autonomy.enabled && !autonomy.canEnable);
+              return (
+                <button
+                  key={item.mode}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={disabled}
+                  onClick={() => !selected && toggle(item.mode === "AUTONOMOUS")}
+                  className={cn(
+                    "rounded-lg border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+                    selected ? "border-primary bg-primary/5 ring-primary/30 ring-2" : "hover:bg-muted",
+                  )}
+                >
+                  <p className="font-medium">{item.title}</p>
+                  <p className="text-muted-foreground mt-1 text-xs">{item.description}</p>
+                </button>
+              );
+            })}
+          </div>
+          <p className="font-medium">No autônomo</p>
           <ul className="list-disc space-y-1 pl-5">
             {autonomy.organic && (
               <>
-                <li>As artes da pauta da semana são agendadas sozinhas no dia previsto.</li>
+                <li>
+                  As artes da pauta passam pelo guardião da marca e são agendadas sozinhas no dia previsto quando cumprem as regras.
+                  Enquanto o guardião não concorda com as suas decisões em pelo menos {autonomy.rules.calibrationMinCases} artes, elas
+                  continuam vindo para você.
+                </li>
                 <li>Postagem feita por quem não pode publicar continua indo para aprovação.</li>
               </>
             )}
@@ -122,6 +155,8 @@ export const TenantAutonomySettings = () => {
         </CardContent>
       </Card>
 
+      <AutonomyRulesCard rules={autonomy.rules} />
+
       {autonomy.enabled && autonomy.ads && (
         <Card>
           <CardHeader>
@@ -148,7 +183,7 @@ export const TenantAutonomySettings = () => {
       <Dialog open={termsOpen} onOpenChange={setTermsOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Ligar o mandato autônomo</DialogTitle>
+            <DialogTitle>Passar para o modo autônomo</DialogTitle>
             <DialogDescription>{autonomy.termsText}</DialogDescription>
           </DialogHeader>
           <label className="flex items-center gap-2 text-sm">
@@ -168,3 +203,47 @@ export const TenantAutonomySettings = () => {
     </div>
   );
 };
+
+/** Regras da aprovação autônoma: as gerais, o que sempre passa por você e o que a IA nunca faz. */
+const AutonomyRulesCard = ({ rules }: { rules: AutonomyRules }) => (
+  <Card>
+    <CardHeader>
+      <CardTitle>Regras da aprovação autônoma</CardTitle>
+      <CardDescription>
+        No autônomo, uma entrega só segue sem você quando cumpre todas. Basta uma falhar para ela ir para “Para aprovar”.
+      </CardDescription>
+    </CardHeader>
+    <CardContent className="space-y-4 text-sm">
+      <ul className="list-disc space-y-1 pl-5">
+        {rules.general.map((rule) => (
+          <li key={rule}>{rule}</li>
+        ))}
+      </ul>
+      <details className="rounded-lg border p-3">
+        <summary className="cursor-pointer font-medium">Sempre passa por você</summary>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {rules.alwaysHuman
+            .filter((group) => group.items.length > 0)
+            .map((group) => (
+              <div key={group.kind}>
+                <p className="text-muted-foreground text-xs font-medium">{group.label}</p>
+                <ul className="list-disc pl-5">
+                  {group.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+        </div>
+      </details>
+      <div>
+        <p className="font-medium">A IA nunca faz, em nenhum modo</p>
+        <ul className="text-muted-foreground list-disc space-y-1 pl-5">
+          {rules.neverDoes.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </div>
+    </CardContent>
+  </Card>
+);
