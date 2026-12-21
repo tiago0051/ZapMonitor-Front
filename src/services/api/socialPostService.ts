@@ -35,6 +35,14 @@ export const brandIdentityService = {
   saveNiches: async (clientId: string, niches: BrandNiche[]): Promise<BrandIdentity> =>
     (await api.put(`${brandBase(clientId)}/niches`, { niches })).data,
 
+  /** Região dos anúncios: onde a empresa atende e o que fica fora. */
+  saveAdArea: async (clientId: string, locations: AdPlanLocation[], excludedLocations: AdPlanLocation[]): Promise<BrandIdentity> =>
+    (await api.put(`${brandBase(clientId)}/ad-area`, { locations, excludedLocations })).data,
+
+  /** Estados e municípios pela busca da Meta (usa uma conta de anúncio ligada). */
+  searchLocations: async (clientId: string, q: string): Promise<AdPlanLocation[]> =>
+    (await api.get(`${brandBase(clientId)}/locations`, { params: { q } })).data,
+
   /** A IA sugere os nichos pelo que já vende; nada é salvo. Pode levar alguns segundos. */
   suggestNiches: async (clientId: string): Promise<BrandNiche[]> =>
     (await api.post(`${brandBase(clientId)}/niches/suggest`, undefined, { timeout: 180000 })).data.niches,

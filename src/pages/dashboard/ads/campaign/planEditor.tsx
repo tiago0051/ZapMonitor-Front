@@ -529,6 +529,8 @@ export const PlanEditor: FC<PlanEditorProps> = ({ account, plan, audiences, asse
                 selected={adSet.locations ?? []}
                 disabled={disabled}
                 onChange={(locations) => setAdSet(adSet.key, { locations })}
+                emptyLabel="Região da empresa"
+                hint="Nenhum local pode passar da região da empresa (identidade da marca). Sem local escolhido, vale a região inteira."
               />
             </div>
             <label className="flex items-center gap-2">

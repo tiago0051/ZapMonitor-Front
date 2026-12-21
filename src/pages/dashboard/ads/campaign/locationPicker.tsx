@@ -9,17 +9,32 @@ import { ADDRESS_RADIUS_KM, CITY_RADIUS_KM, LOCATION_TYPE_LABEL, describeLocatio
 
 type LocationPickerProps = {
   clientId: string;
-  accountId: string;
+  // Conta usada na busca da Meta; sem ela, a busca vem de onSearch (ex.: região da empresa)
+  accountId?: string;
+  onSearch?: (query: string) => Promise<AdPlanLocation[]>;
   selected: AdPlanLocation[];
   disabled: boolean;
   onChange: (locations: AdPlanLocation[]) => void;
+  // Texto do botão sem nenhum local escolhido
+  emptyLabel?: string;
+  // Aviso embaixo dos locais escolhidos
+  hint?: string;
 };
 
 /**
  * Locais do conjunto: estados e municípios pela busca da Meta (município com raio opcional) e endereço com raio.
  * Com locais escolhidos, o país deles não vai inteiro para a Meta.
  */
-export const LocationPicker: FC<LocationPickerProps> = ({ clientId, accountId, selected, disabled, onChange }) => {
+export const LocationPicker: FC<LocationPickerProps> = ({
+  clientId,
+  accountId,
+  onSearch,
+  selected,
+  disabled,
+  onChange,
+  emptyLabel = "País inteiro",
+  hint = "Com locais escolhidos, o país deles não entra inteiro.",
+}) => {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [address, setAddress] = useState("");
@@ -32,8 +47,8 @@ export const LocationPicker: FC<LocationPickerProps> = ({ clientId, accountId, s
   }, [search]);
 
   const results = useQuery({
-    queryKey: ["meta-ads-locations", clientId, accountId, query],
-    queryFn: () => metaAdsService.searchLocations({ params: { clientId, accountId }, query }),
+    queryKey: ["meta-ads-locations", clientId, accountId ?? "brand", query],
+    queryFn: () => (onSearch ? onSearch(query) : metaAdsService.searchLocations({ params: { clientId, accountId: accountId! }, query })),
     enabled: query.length >= 2,
     staleTime: 10 * 60 * 1000,
   });
@@ -53,7 +68,7 @@ export const LocationPicker: FC<LocationPickerProps> = ({ clientId, accountId, s
 
   const summary =
     selected.length === 0
-      ? "País inteiro"
+      ? emptyLabel
       : selected.length <= 2
         ? selected.map(describeLocation).join("; ")
         : `${describeLocation(selected[0])} e mais ${selected.length - 1}`;
@@ -67,7 +82,7 @@ export const LocationPicker: FC<LocationPickerProps> = ({ clientId, accountId, s
           variant="outline"
           size="sm"
           disabled={disabled}
-          aria-label={`Locais: ${selected.length ? selected.map(describeLocation).join("; ") : "país inteiro"}`}
+          aria-label={`Locais: ${selected.length ? selected.map(describeLocation).join("; ") : emptyLabel.toLowerCase()}`}
           className={`h-8 max-w-64 justify-between gap-1 text-xs font-normal ${hasError ? "border-amber-500 text-amber-700 dark:text-amber-400" : ""}`}
         >
           <MapPin className="h-3.5 w-3.5 shrink-0 opacity-60" />
@@ -110,7 +125,7 @@ export const LocationPicker: FC<LocationPickerProps> = ({ clientId, accountId, s
                 </div>
               );
             })}
-            <p className="text-muted-foreground text-[11px]">Com locais escolhidos, o país deles não entra inteiro.</p>
+            {hint && <p className="text-muted-foreground text-[11px]">{hint}</p>}
           </div>
         )}
 

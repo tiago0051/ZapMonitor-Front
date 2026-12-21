@@ -157,6 +157,9 @@ type BrandIdentity = {
   contentPillars?: ContentPillar[];
   // Nichos para quem a empresa anuncia: 1 principal e até 2 secundários ou em teste
   niches?: BrandNiche[];
+  // Região dos anúncios: onde a empresa atende (padrão e limite de todo conjunto da Meta) e o que fica fora
+  adLocations?: AdPlanLocation[];
+  adExcludedLocations?: AdPlanLocation[];
   logoUploaded: boolean;
   hasLogo: boolean;
   logoUrl: string | null;
