@@ -35,7 +35,6 @@ const InterviewPage = lazy(() =>
 const FirstCampaignPage = lazy(() =>
   import("@/pages/dashboard/onboarding/campaign/firstCampaignPage").then((module) => ({ default: module.FirstCampaignPage })),
 );
-const TodayPage = lazy(() => import("@/pages/dashboard/today/todayPage").then((module) => ({ default: module.TodayPage })));
 const OffersPage = lazy(() => import("@/pages/dashboard/offers/offersPage").then((module) => ({ default: module.OffersPage })));
 
 export const DashboardRouter: FC = () => {
@@ -67,8 +66,8 @@ export const DashboardRouter: FC = () => {
           <Route path="assistant" element={<AssistantPage />} />
           {/* Roteiro Começar: todo membro vê o andamento; cada botão respeita a permissão da área */}
           <Route path="comecar" element={<OnboardingPage />} />
-          {/* Tela Hoje (o6): todo membro vê; cada item vem do servidor só para quem pode ver a área */}
-          <Route path="hoje" element={<TodayPage />} />
+          {/* A tela Hoje virou o corpo do Início; o endereço antigo (push do resumo das 19h, favoritos) leva para lá */}
+          <Route path="hoje" element={<Navigate to={`/dashboard/client/${clientId}`} replace />} />
           {/* Entrevista e revisão do "Montar tudo"; ler é de todos, responder só quem configura */}
           <Route path="comecar/entrevista" element={<InterviewPage />} />
           {/* Primeira campanha guiada (o4): pedir, aprovar e publicar em um clique; cada botão confere a permissão */}

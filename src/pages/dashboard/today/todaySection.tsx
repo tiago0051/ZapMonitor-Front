@@ -1,4 +1,4 @@
-import { EmptyState, ErrorState, LoadingState } from "@/components/state-message";
+import { ErrorState, LoadingState } from "@/components/state-message";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -83,10 +83,11 @@ const RETURN_MESSAGE: Record<TodayReturnToFlowResult["result"], string> = {
 const daysLabel = (days: number) => (days === 1 ? "1 dia" : `${days} dias`);
 
 /**
- * Tela Hoje (o6): tudo que depende da pessoa agora, de todas as áreas que ela vê, numa lista só. O "fechou?" marca
- * ganho ou perdido aqui mesmo (rota de mover do CRM) e o contato perdido pode voltar ao atendimento automático.
+ * O que depende da pessoa agora, de todas as áreas que ela vê, no corpo do Início (era a tela Hoje): aprovações, conversas,
+ * "fechou?" (ganho ou perdido aqui mesmo), tarefas e perdidos que podem voltar ao atendimento automático. A missão do
+ * Começar fica no cartão próprio do Início, por isso não se repete aqui.
  */
-export const TodayPage: FC = () => {
+export const TodaySection: FC = () => {
   const { client } = useClientContext();
   const baseUrl = useBaseUrl();
   const queryClient = useQueryClient();
@@ -107,49 +108,43 @@ export const TodayPage: FC = () => {
 
   // Sem a lista de aprovações (erro), os atalhos antigos continuam levando às telas das áreas
   const approvals = approvalsQuery.data?.items ?? [];
-  const items = (todayQuery.data?.items ?? []).filter((item) => !approvalsQuery.isSuccess || !APPROVAL_ITEM_TYPES.includes(item.type));
+  const items = (todayQuery.data?.items ?? []).filter(
+    (item) => item.type !== "ONBOARDING" && (!approvalsQuery.isSuccess || !APPROVAL_ITEM_TYPES.includes(item.type)),
+  );
 
   return (
-    <div className="mx-auto size-full max-w-3xl overflow-auto px-4 py-6">
-      <div className="space-y-4">
-        <header>
-          <h1 className="text-2xl font-semibold">Hoje</h1>
-          <p className="text-muted-foreground text-sm">
-            O que está esperando por você, de todas as áreas, e o que aprovar. Às 19h chega o resumo do dia.
-          </p>
-        </header>
-
-        {todayQuery.isLoading ? (
-          <LoadingState />
-        ) : todayQuery.isError ? (
-          <ErrorState message="Não foi possível carregar o dia." onRetry={() => todayQuery.refetch()} isRetrying={todayQuery.isFetching} />
-        ) : items.length === 0 && approvals.length === 0 ? (
-          <EmptyState
-            icon={CheckCircle2}
-            title="Nada esperando por você"
-            description="Quando chegar conversa, aprovação ou negócio para marcar, aparece aqui."
-            action={
-              <Button variant="outline" asChild>
-                <Link to={baseUrl}>Ir para o início</Link>
-              </Button>
-            }
-          />
-        ) : (
-          <>
-            <ApprovalsSection items={approvals} baseUrl={baseUrl} onChanged={refresh} />
-            {items.length > 0 && (
-              <ul className="space-y-3">
-                {items.map((item) => (
-                  <li key={item.type}>
-                    <TodayItemCard item={item} baseUrl={baseUrl} onChanged={refresh} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </>
-        )}
+    <section aria-labelledby="today-waiting" className="space-y-3">
+      <div>
+        <h2 id="today-waiting" className="text-lg font-semibold">
+          Esperando por você
+        </h2>
+        <p className="text-muted-foreground text-sm">De todas as áreas, e o que aprovar. Às 19h chega o resumo do dia.</p>
       </div>
-    </div>
+
+      {todayQuery.isLoading ? (
+        <LoadingState />
+      ) : todayQuery.isError ? (
+        <ErrorState message="Não foi possível carregar o dia." onRetry={() => todayQuery.refetch()} isRetrying={todayQuery.isFetching} />
+      ) : items.length === 0 && approvals.length === 0 ? (
+        <div className="bg-card text-muted-foreground flex items-center gap-3 rounded-xl border p-4 text-sm shadow-xs">
+          <CheckCircle2 className="text-primary h-5 w-5 shrink-0" aria-hidden />
+          Nada esperando por você agora. Quando chegar conversa, aprovação ou negócio para marcar, aparece aqui.
+        </div>
+      ) : (
+        <>
+          <ApprovalsSection items={approvals} baseUrl={baseUrl} onChanged={refresh} />
+          {items.length > 0 && (
+            <ul className="space-y-3">
+              {items.map((item) => (
+                <li key={item.type}>
+                  <TodayItemCard item={item} baseUrl={baseUrl} onChanged={refresh} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </section>
   );
 };
 

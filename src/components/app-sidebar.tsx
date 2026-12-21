@@ -19,7 +19,6 @@ import {
   FiActivity,
   FiBook,
   FiHome,
-  FiSun,
   FiBriefcase,
   FiCalendar,
   FiCompass,
@@ -85,8 +84,6 @@ type NavItem = {
 // dependem do plano. No topo só as áreas do dia a dia (atendimento e postagens primeiro); o resto fica recolhido em "Mais".
 const mainItems: NavItem[] = [
   { title: "Início", icon: FiHome, url: "" },
-  // Tela Hoje (o6): o que depende da pessoa, de todas as áreas; o servidor só manda o que ela pode ver
-  { title: "Hoje", icon: FiSun, url: "hoje" },
   {
     title: "Atendimento",
     icon: FaWhatsapp,
@@ -334,10 +331,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   <ChevronDown className={cn("ml-auto transition-transform", showMore && "rotate-180")} aria-hidden />
                 </SidebarMenuButton>
                 {!showMore && moreBadge > 0 && (
-                  <span
-                    aria-hidden
-                    className="bg-primary pointer-events-none absolute top-1 right-1 size-2 rounded-full"
-                  />
+                  <span aria-hidden className="bg-primary pointer-events-none absolute top-1 right-1 size-2 rounded-full" />
                 )}
               </SidebarMenuItem>
             </SidebarMenu>
