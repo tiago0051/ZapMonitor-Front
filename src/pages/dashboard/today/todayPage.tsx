@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from "@/components/ui/label";
 import { useClientContext } from "@/context/ClientContext/clientContext";
 import { useBaseUrl } from "@/hooks/use-baseUrl";
-import { todayQueryKey, useToday } from "@/hooks/use-today";
+import { approvalsQueryKey, todayQueryKey, useToday } from "@/hooks/use-today";
 import { crmService } from "@/services/api/crmService";
 import { todayService } from "@/services/api/todayService";
 import { requestErrorHandling } from "@/utils/request";
@@ -31,9 +31,14 @@ import { type FC, useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import { crmTextareaClassName, formatCurrency } from "../crm/crmUtils";
+import { ApprovalsSection } from "./approvalsSection";
 
 // Opção da lista para escrever um motivo que não está cadastrado
 const OTHER_REASON = "other";
+
+// Aprovações agora são decididas na seção "Para aprovar"; os atalhos antigos para as telas das áreas saem da lista
+const APPROVAL_ITEM_TYPES: TodayItemType[] = ["AD_CHANGES", "CREATIVE_BANK", "POSTS", "MAESTRO_AGENDA", "MANDATE_REVIEW"];
+const APPROVALS_REFRESH_MS = 60 * 1000;
 
 const ICONS: Record<TodayItemType, LucideIcon> = {
   ONBOARDING: Target,
@@ -87,27 +92,38 @@ export const TodayPage: FC = () => {
   const queryClient = useQueryClient();
 
   const todayQuery = useToday();
+  const approvalsQuery = useQuery({
+    meta: { errorHandledInline: true },
+    queryKey: approvalsQueryKey(client.id),
+    queryFn: () => todayService.findApprovals(client.id),
+    refetchInterval: APPROVALS_REFRESH_MS,
+  });
 
+  // A chave das aprovações começa com a do Hoje: recarrega as duas
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: todayQueryKey(client.id) });
     void queryClient.invalidateQueries({ queryKey: ["crm", "deals"] });
   };
 
-  const items = todayQuery.data?.items ?? [];
+  // Sem a lista de aprovações (erro), os atalhos antigos continuam levando às telas das áreas
+  const approvals = approvalsQuery.data?.items ?? [];
+  const items = (todayQuery.data?.items ?? []).filter((item) => !approvalsQuery.isSuccess || !APPROVAL_ITEM_TYPES.includes(item.type));
 
   return (
     <div className="mx-auto size-full max-w-3xl overflow-auto px-4 py-6">
       <div className="space-y-4">
         <header>
           <h1 className="text-2xl font-semibold">Hoje</h1>
-          <p className="text-muted-foreground text-sm">O que está esperando por você, de todas as áreas. Às 19h chega o resumo do dia.</p>
+          <p className="text-muted-foreground text-sm">
+            O que está esperando por você, de todas as áreas, e o que aprovar. Às 19h chega o resumo do dia.
+          </p>
         </header>
 
         {todayQuery.isLoading ? (
           <LoadingState />
         ) : todayQuery.isError ? (
           <ErrorState message="Não foi possível carregar o dia." onRetry={() => todayQuery.refetch()} isRetrying={todayQuery.isFetching} />
-        ) : items.length === 0 ? (
+        ) : items.length === 0 && approvals.length === 0 ? (
           <EmptyState
             icon={CheckCircle2}
             title="Nada esperando por você"
@@ -119,13 +135,18 @@ export const TodayPage: FC = () => {
             }
           />
         ) : (
-          <ul className="space-y-3">
-            {items.map((item) => (
-              <li key={item.type}>
-                <TodayItemCard item={item} baseUrl={baseUrl} onChanged={refresh} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ApprovalsSection items={approvals} baseUrl={baseUrl} onChanged={refresh} />
+            {items.length > 0 && (
+              <ul className="space-y-3">
+                {items.map((item) => (
+                  <li key={item.type}>
+                    <TodayItemCard item={item} baseUrl={baseUrl} onChanged={refresh} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
       </div>
     </div>

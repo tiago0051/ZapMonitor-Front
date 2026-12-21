@@ -53,3 +53,41 @@ type TodayReturnToFlowResult = {
   flowName: string | null;
   whatsappContactId: string;
 };
+
+// Aprovações centralizadas na tela Hoje: a lista vem do servidor; aprovar e recusar usam as rotas de cada área
+type TodayApprovalKind =
+  "AD_CHANGE" | "CREATIVE_BANK" | "PILOT_CREATIVES" | "CREATIVE_REFRESH" | "MANDATE_REVIEW" | "POST" | "ASSISTANT_PLAN";
+
+type TodayApprovalArea = "ADS" | "POSTS" | "ASSISTANT";
+
+type TodayApproval = {
+  kind: TodayApprovalKind;
+  id: string;
+  area: TodayApprovalArea;
+  title: string;
+  detail: string | null;
+  // Por que foi proposto, ou o recado de quem pediu
+  reason: string | null;
+  accountId: string | null;
+  accountName: string | null;
+  imageUrls: string[];
+  createdAt: string;
+  expiresAt: string | null;
+  // Arte da pauta: quando sai depois de aprovada
+  scheduledFor: string | null;
+  approveLabel: string;
+  rejectLabel: string;
+  rejectNote: "NONE" | "OPTIONAL" | "REQUIRED";
+  canApprove: boolean;
+  canReject: boolean;
+  blockedReason: string | null;
+  // Piloto: criativos prontos que entram na campanha ao aprovar
+  creativeKeys: string[] | null;
+  web: string;
+  app: string | null;
+};
+
+type TodayApprovalsView = {
+  items: TodayApproval[];
+  generatedAt: string;
+};
