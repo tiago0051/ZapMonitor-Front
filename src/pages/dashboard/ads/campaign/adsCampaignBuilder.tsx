@@ -9,7 +9,9 @@ import { useClientContext } from "@/context/ClientContext/clientContext";
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes";
 import { cn } from "@/lib/utils";
 import { metaAdsService } from "@/services/api/metaAdsService";
-import { requestErrorHandling } from "@/utils/request";
+import { requestErrorHandling, requestErrorMessage } from "@/utils/request";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { CampaignValidationPanel } from "./campaignValidationPanel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import {
@@ -219,13 +221,34 @@ const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack, onDuplicate
     onError: requestErrorHandling,
     onSuccess: refresh,
   });
-  const publish = useMutation({
+  // Validador de campanha: o parecer fica no rascunho; reprovação ou dúvida da IA só publica com a confirmação da pessoa
+  const [validationBlock, setValidationBlock] = useState<string | null>(null);
+  const validate = useMutation({
     mutationFn: async () => {
       await metaAdsService.updateDraft({ params, body: { name: name.trim(), brief, ...routing, ...(plan && { plan }) } });
-      return metaAdsService.publishDraft({ params });
+      return metaAdsService.validateDraft({ params });
     },
     onError: requestErrorHandling,
+    onSuccess: refresh,
+  });
+  const publish = useMutation({
+    mutationFn: async (confirmValidation: boolean = false) => {
+      await metaAdsService.updateDraft({ params, body: { name: name.trim(), brief, ...routing, ...(plan && { plan }) } });
+      return metaAdsService.publishDraft({ params, body: { confirmValidation } });
+    },
+    onError: async (error) => {
+      const message = requestErrorMessage(error);
+      if (message.startsWith("O validador de campanha")) {
+        setValidationBlock(message);
+        refresh(await metaAdsService.findDraft({ params }));
+        return;
+      }
+      requestErrorHandling(error);
+      // O parecer guardado mostra o que barrou (regras do código)
+      metaAdsService.findDraft({ params }).then(refresh, () => undefined);
+    },
     onSuccess: (updated) => {
+      setValidationBlock(null);
       refresh(updated);
       if (updated.status === "PUBLISHED") toast.success("Campanha criada pausada na Meta. Revise e ative.");
       else toast.error(updated.error ?? "A criação parou no meio");
@@ -323,6 +346,27 @@ const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack, onDuplicate
     <div className="space-y-6">
       {guardDialog}
       {confirmDialog}
+      <Dialog open={!!validationBlock} onOpenChange={(open) => !open && setValidationBlock(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>O validador de campanha não aprovou</DialogTitle>
+            <DialogDescription>{validationBlock}</DialogDescription>
+          </DialogHeader>
+          <p className="text-muted-foreground text-sm">
+            O melhor é ajustar o plano e validar de novo. Se você discorda do validador, pode criar mesmo assim: a sua decisão fica
+            registrada e ajuda a calibrá-lo.
+          </p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setValidationBlock(null)}>
+              Ajustar o plano
+            </Button>
+            <Button disabled={publish.isPending} onClick={() => publish.mutate(true)}>
+              {publish.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+              Criar mesmo assim
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <ActivationConfirmDialog
         draftId={draft.id}
         accountId={account.id}
@@ -498,6 +542,15 @@ const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack, onDuplicate
         {plan && draft.plan && !draft.published?.campaignId && (
           <CompliancePanel query={complianceQuery} plan={plan} isStale={planChanged} />
         )}
+        {plan && draft.plan && !draft.published?.campaignId && (
+          <CampaignValidationPanel
+            validation={draft.validation}
+            isStale={planChanged}
+            isValidating={validate.isPending}
+            canValidate={canPublish}
+            onValidate={() => validate.mutate()}
+          />
+        )}
         {canPublish && (
           <div className="space-y-2">
             <p className="text-sm font-medium">
@@ -522,7 +575,7 @@ const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack, onDuplicate
         </p>
         <div className="flex flex-wrap gap-2">
           {canPublish && (
-            <Button disabled={isBusy || missingCount > 0} onClick={() => publish.mutate()}>
+            <Button disabled={isBusy || validate.isPending || missingCount > 0} onClick={() => publish.mutate(false)}>
               {publish.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
               {draft.status === "FAILED" ? "Continuar a criação" : "Criar pausada na Meta"}
             </Button>

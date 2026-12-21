@@ -591,6 +591,8 @@ type AdCampaignDraft = AdDraftRouting & {
     studyError: string | null;
   } | null;
   error: string | null;
+  // Parecer do validador de campanha (regras do código + IA); current=false quando o plano mudou depois dele
+  validation?: AdDraftValidation | null;
   // O que falta para publicar; só vem no detalhe
   publishErrors: string[];
   publishedAt: string | null;
@@ -1253,3 +1255,18 @@ type AdTemplate = {
 type AdCreativeReplaceMode = "NEW_AD" | "SWAP";
 
 type AdCreativeEditBody = AdCreativeTexts & { assetId: string; name?: string; advantageEnhancements?: boolean };
+
+type AdDraftValidationStatus = "PASSED" | "FAILED" | "UNSURE" | "CODE_FAILED";
+
+type AdDraftValidation = {
+  status: AdDraftValidationStatus;
+  reasons: string[];
+  summary: string | null;
+  judges: { validatorId: string; label: string; status: string }[];
+  // Sem IA ativa, só as regras do código julgaram
+  aiChecked: boolean;
+  planHash: string;
+  checkedAt: string;
+  overriddenByUserId?: string | null;
+  current: boolean;
+};

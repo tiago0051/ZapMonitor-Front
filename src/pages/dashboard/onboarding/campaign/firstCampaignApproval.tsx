@@ -8,7 +8,7 @@ import { onboardingQueryKey } from "@/hooks/use-onboarding";
 import { useClientContext } from "@/context/ClientContext/clientContext";
 import { cn } from "@/lib/utils";
 import { adAutonomyService } from "@/services/api/adAutonomyService";
-import { requestErrorHandling } from "@/utils/request";
+import { requestErrorHandling, requestErrorMessage } from "@/utils/request";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImageOff, Loader2, Rocket, Sparkles } from "lucide-react";
 import { useState, type FC } from "react";
@@ -67,7 +67,7 @@ export const FirstCampaignApproval: FC<Props> = ({ campaign, onPublished }) => {
   });
 
   const publish = useMutation({
-    mutationFn: () =>
+    mutationFn: (confirmValidation: boolean = false) =>
       adAutonomyService.publishFirstCampaign({
         params,
         body: {
@@ -77,9 +77,21 @@ export const FirstCampaignApproval: FC<Props> = ({ campaign, onPublished }) => {
           mandate: campaign.mandateDefined
             ? null
             : { accept: acceptMandate, maxCostPerSale: maxCostValue || null, dailyBudgetCap: parseMoney(dailyCap) || null },
+          confirmValidation,
         },
       }),
-    onError: requestErrorHandling,
+    onError: async (error) => {
+      // Validador de campanha reprovou ou ficou em dúvida: a pessoa pode discordar e publicar mesmo assim
+      const message = requestErrorMessage(error);
+      if (!message.startsWith("O validador de campanha")) return requestErrorHandling(error);
+      const ok = await confirm({
+        title: "O validador de campanha não aprovou",
+        description: message,
+        confirmLabel: "Publicar mesmo assim",
+        cancelLabel: "Ajustar",
+      });
+      if (ok) publish.mutate(true);
+    },
     onSuccess: (result) => {
       queryClient.setQueryData(["adAutonomy", "firstCampaign", client.id, campaign.accountId], result.campaign);
       queryClient.invalidateQueries({ queryKey: onboardingQueryKey(client.id) });
@@ -262,7 +274,7 @@ export const FirstCampaignApproval: FC<Props> = ({ campaign, onPublished }) => {
               description: `A campanha começa a gastar até ${formatMoney(total)} ${currency} por dia com ${approved.length} anúncio(s). Dá para pausar a qualquer momento em Anúncios.`,
               confirmLabel: "Publicar e ligar",
             });
-            if (ok) publish.mutate();
+            if (ok) publish.mutate(false);
           }}
         >
           {publish.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}

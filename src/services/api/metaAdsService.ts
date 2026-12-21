@@ -306,8 +306,7 @@ export const metaAdsService = {
   saveAttendanceSettings: async (
     clientId: string,
     body: Omit<AdAttendanceSettings, "hours" | "hoursSource"> & { hours?: BroadcastSendWindow },
-  ): Promise<AdAttendanceSettings> =>
-    (await api.put<AdAttendanceSettings>(`/client/${clientId}/meta-ads/attendance-settings`, body)).data,
+  ): Promise<AdAttendanceSettings> => (await api.put<AdAttendanceSettings>(`/client/${clientId}/meta-ads/attendance-settings`, body)).data,
 
   findAttendanceQueues: async (clientId: string): Promise<AdAttendanceQueue[]> =>
     (await api.get<AdAttendanceQueue[]>(`/client/${clientId}/meta-ads/attendance-queues`)).data,
@@ -424,8 +423,21 @@ export const metaAdsService = {
     return response.data;
   },
 
-  publishDraft: async ({ params }: { params: { clientId: string; draftId: string } }): Promise<AdCampaignDraft> => {
-    const response = await api.post(`/client/${params.clientId}/meta-ads/draft/${params.draftId}/publish`, undefined, { timeout: 180000 });
+  // Validador de campanha: regras do código e IA; o parecer fica no rascunho
+  validateDraft: async ({ params }: { params: { clientId: string; draftId: string } }): Promise<AdCampaignDraft> => {
+    const response = await api.post(`/client/${params.clientId}/meta-ads/draft/${params.draftId}/validate`, undefined, { timeout: 120000 });
+    return response.data;
+  },
+
+  // confirmValidation: a pessoa leu o parecer contra do validador e publica mesmo assim
+  publishDraft: async ({
+    params,
+    body,
+  }: {
+    params: { clientId: string; draftId: string };
+    body?: { confirmValidation?: boolean };
+  }): Promise<AdCampaignDraft> => {
+    const response = await api.post(`/client/${params.clientId}/meta-ads/draft/${params.draftId}/publish`, body ?? {}, { timeout: 180000 });
     return response.data;
   },
 

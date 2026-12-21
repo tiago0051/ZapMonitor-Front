@@ -230,6 +230,8 @@ type AdHypothesisStatus = "PROPOSED" | "TESTING" | "CONFIRMED" | "REJECTED" | "D
 
 type AdCycleSetup = {
   enabled: boolean;
+  // Testes e Escala ou consolidada (adotada depois de vencer a comparação)
+  structureMode?: "TEST_SCALE" | "CONSOLIDATED";
   templateAdSetMetaId: string;
   testCampaignMetaId: string;
   scaleCampaignMetaId: string;
@@ -433,6 +435,8 @@ type PublishAdFirstCampaignBody = {
   approvedKeys: string[];
   testDailyBudget: number;
   mandate?: { accept: boolean; maxCostPerSale?: number | null; dailyBudgetCap?: number | null } | null;
+  // Publica mesmo com o validador de campanha contra (a pessoa discorda dele)
+  confirmValidation?: boolean;
 };
 
 type AdFirstCampaignPublishResult = {
@@ -442,4 +446,60 @@ type AdFirstCampaignPublishResult = {
   cycleError: string | null;
   mandateSaved: boolean;
   firstBatch: boolean;
+};
+
+// ---------- Regras revistas na sombra e comparação de estrutura (agência de IA) ----------
+
+type AdRuleKey = "UNDO" | "TEST_SLOTS" | "EARLY_CUT" | "FATIGUE" | "SCALE_GATE";
+
+type AdRuleStatus = {
+  rule: AdRuleKey;
+  label: string;
+  judged: number;
+  newRight: number;
+  active: boolean;
+  missing: number;
+};
+
+type AdRuleShadow = {
+  id: string;
+  rule: AdRuleKey;
+  targetName: string;
+  legacyDecision: string;
+  newDecision: string;
+  applied: "LEGACY" | "NEW";
+  outcome: "NEW_RIGHT" | "LEGACY_RIGHT" | "UNKNOWN" | null;
+  outcomeReason: string | null;
+  judgeAfter: string;
+  createdAt: string;
+};
+
+type AdStructureTrialStatus = "PROPOSED" | "RUNNING" | "WON" | "LOST" | "INCONCLUSIVE" | "CANCELLED" | "ADOPTED";
+
+type AdStructureTrialSide = { spend: number; conversations: number; qualified: number; sales: number };
+
+type AdStructureTrial = {
+  id: string;
+  status: AdStructureTrialStatus;
+  draftId: string | null;
+  metaCampaignId: string | null;
+  dailyBudget: number;
+  startedAt: string | null;
+  judgedAt: string | null;
+  verdict: {
+    consolidated: AdStructureTrialSide;
+    current: AdStructureTrialSide;
+    days: number;
+    result: "WAIT" | "WON" | "LOST" | "INCONCLUSIVE";
+    reason: string;
+  } | null;
+  createdAt: string;
+};
+
+type AdAgencyRules = {
+  rules: AdRuleStatus[];
+  recent: AdRuleShadow[];
+  trial: AdStructureTrial | null;
+  structureMode: "TEST_SCALE" | "CONSOLIDATED";
+  blockReason: string | null;
 };

@@ -160,6 +160,30 @@ export const adAutonomyService = {
     return response.data;
   },
 
+  // ---------- Regras revistas na sombra e estrutura consolidada ----------
+
+  findAgencyRules: async ({ params }: AccountParams): Promise<AdAgencyRules> => {
+    const response = await api.get<AdAgencyRules>(`${base(params.clientId, params.accountId)}/cycle/agency-rules`);
+    return response.data;
+  },
+
+  proposeStructureTrial: async ({ params }: AccountParams): Promise<{ trial: AdStructureTrial; draftId: string }> => {
+    const response = await api.post<{ trial: AdStructureTrial; draftId: string }>(
+      `${base(params.clientId, params.accountId)}/cycle/structure-trial`,
+    );
+    return response.data;
+  },
+
+  cancelStructureTrial: async ({ params }: AccountParams): Promise<AdStructureTrial> => {
+    const response = await api.post<AdStructureTrial>(`${base(params.clientId, params.accountId)}/cycle/structure-trial/cancel`);
+    return response.data;
+  },
+
+  adoptStructureTrial: async ({ params }: AccountParams): Promise<AdStructureTrial> => {
+    const response = await api.post<AdStructureTrial>(`${base(params.clientId, params.accountId)}/cycle/structure-trial/adopt`);
+    return response.data;
+  },
+
   // ---------- Testes de campanha ----------
 
   findCampaignTests: async ({ params }: AccountParams): Promise<AdCampaignTest[]> => {

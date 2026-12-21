@@ -14,6 +14,7 @@ import { AlertTriangle, FlaskConical, Loader2, Play, Rocket, Sparkles } from "lu
 import { useState, type FC } from "react";
 import { toast } from "sonner";
 import { formatMoney } from "../adsUtils";
+import { AdsAgencyRules } from "./adsAgencyRules";
 import { AdsCampaignTests } from "./adsCampaignTests";
 import {
   cycleOutcomeLabel,
@@ -334,6 +335,8 @@ export const AdsCycle: FC<{ account: AdAccount }> = ({ account }) => {
           </ol>
         )}
       </div>
+
+      <AdsAgencyRules account={account} />
 
       <AdsCampaignTests account={account} />
 
