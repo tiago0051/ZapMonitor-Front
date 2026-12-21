@@ -66,8 +66,10 @@ type CreativeProjectDefaults = {
 type MediaQuotaCount = { used: number; max: number };
 
 type MediaDailyUsage = {
-  studio: { images: MediaQuotaCount; videos: MediaQuotaCount };
+  // Limites de uso desligados (fase de testes): o "max" não trava
+  studio: { images: MediaQuotaCount; videos: MediaQuotaCount; unlimited?: boolean };
   posts: {
+    unlimited?: boolean;
     images: MediaQuotaCount;
     videos: MediaQuotaCount;
     // Imagens que a IA gera ao criar uma postagem sem pedir quantidade

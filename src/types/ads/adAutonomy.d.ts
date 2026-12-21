@@ -182,7 +182,8 @@ type AdBankBatch = {
 type AdBank = {
   items: AdBankItem[];
   counts: { approved: number; waiting: number };
-  quota: { limit: number; used: number; left: number };
+  // unlimited: sem limites de uso (fase de testes)
+  quota: { limit: number; used: number; left: number; unlimited?: boolean };
   batches: AdBankBatch[];
   lowThreshold: number;
 };
@@ -392,7 +393,8 @@ type AdFirstCampaign = {
   suggestion: AdMandateSuggestion | null;
   shadowActive: boolean;
   cycle: { cleanAccount: boolean; enabled: boolean; testDailyBudget: number } | null;
-  quota: { limit: number; used: number; left: number };
+  // unlimited: sem limites de uso (fase de testes)
+  quota: { limit: number; used: number; left: number; unlimited?: boolean };
 };
 
 type StartAdFirstCampaignBody = {

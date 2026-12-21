@@ -8,6 +8,8 @@ type AiUsageStatus = {
   percent: number;
   // Acabou: os agentes param e os contatos vão para a fila
   paused: boolean;
+  // Limites de uso desligados (fase de testes): o percentual é só referência e a IA não para
+  unlimited?: boolean;
 };
 
 type AiMonthUsage = AiUsageStatus & {

@@ -11,6 +11,16 @@ export const MediaQuotaMeter: FC<{ scope: MediaQuotaScope; show?: "both" | "imag
   const { usage } = useMediaQuota(scope);
   if (!usage) return null;
 
+  // Sem limite durante os testes: mostra só o que foi gerado
+  if (usage.unlimited)
+    return (
+      <p className={cn("text-muted-foreground text-xs", className)} title="Sem limite diário durante a fase de testes">
+        Hoje: {show !== "video" && `${usage.images.used} ${usage.images.used === 1 ? "imagem" : "imagens"}`}
+        {show === "both" && " · "}
+        {show !== "image" && `${usage.videos.used} ${usage.videos.used === 1 ? "vídeo" : "vídeos"}`} · sem limite nos testes
+      </p>
+    );
+
   const part = (count: MediaQuotaCount, singular: string, plural: string) => {
     const left = count.max - count.used;
     return (

@@ -217,7 +217,9 @@ export const AdsCreativeBank: FC<{ account: AdAccount }> = ({ account }) => {
           <span className="font-semibold tabular-nums">{bank.counts.waiting}</span> esperando você
         </span>
         <span className="text-muted-foreground">
-          Cota do mês: {bank.quota.used} de {bank.quota.limit} imagem(ns) da IA
+          {bank.quota.unlimited
+            ? `Imagens da IA no mês: ${bank.quota.used} (sem limite nos testes)`
+            : `Cota do mês: ${bank.quota.used} de ${bank.quota.limit} imagem(ns) da IA`}
         </span>
       </div>
 

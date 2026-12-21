@@ -124,7 +124,10 @@ export const ArtAgendaPanel = () => {
         </div>
         {data && (
           <span className="text-muted-foreground text-sm tabular-nums">
-            Semana de {format(new Date(`${data.weekStart}T12:00:00`), "dd/MM")} · {data.usage.used} de {data.usage.quota} arte(s) da cota
+            Semana de {format(new Date(`${data.weekStart}T12:00:00`), "dd/MM")} ·{" "}
+            {data.usage.unlimited
+              ? `${data.usage.used} de ${data.usage.quota} arte(s), uma por dia escolhido (sem limite nos testes)`
+              : `${data.usage.used} de ${data.usage.quota} arte(s) da cota`}
           </span>
         )}
       </div>
@@ -136,8 +139,12 @@ export const ArtAgendaPanel = () => {
       ) : data.usage.quota === 0 ? (
         <EmptyState
           icon={Palette}
-          title="O plano não inclui artes por semana"
-          description="Fale com o seu implantador para incluir a pauta de artes no plano."
+          title={data.usage.unlimited ? "Nenhum dia escolhido para as artes" : "O plano não inclui artes por semana"}
+          description={
+            data.usage.unlimited
+              ? "Escolha os dias da semana nas configurações da pauta: a IA cria uma arte para cada dia."
+              : "Fale com o seu implantador para incluir a pauta de artes no plano."
+          }
         />
       ) : (
         <>

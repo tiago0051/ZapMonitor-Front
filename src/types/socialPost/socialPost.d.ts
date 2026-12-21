@@ -219,7 +219,8 @@ type ArtAgendaItem = {
 type ArtAgendaWeek = {
   // AAAA-MM-DD da segunda-feira
   weekStart: string;
-  usage: { quota: number; used: number; remaining: number };
+  // unlimited: sem limites de uso (fase de testes), a cota é uma arte por dia escolhido na pauta
+  usage: { quota: number; used: number; remaining: number; unlimited?: boolean };
   agenda: {
     id: string;
     status: ArtAgendaStatus;

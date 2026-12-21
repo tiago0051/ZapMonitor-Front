@@ -299,7 +299,9 @@ const FirstCampaignRequest: FC<{ campaign: AdFirstCampaign; onRequested: () => v
         )}
       </div>
       <p className="text-muted-foreground text-xs">
-        A IA escreve de 3 a 5 anúncios e cria as imagens dentro da cota do mês ({campaign.quota.left} de {campaign.quota.limit} restantes).
+        {campaign.quota.unlimited
+          ? "A IA escreve de 3 a 5 anúncios e cria as imagens (sem limite durante os testes)."
+          : `A IA escreve de 3 a 5 anúncios e cria as imagens dentro da cota do mês (${campaign.quota.left} de ${campaign.quota.limit} restantes).`}
       </p>
     </section>
   );

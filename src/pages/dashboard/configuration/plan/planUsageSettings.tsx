@@ -63,16 +63,20 @@ const AiUsageCard: FC<{ ai: AiMonthUsage }> = ({ ai }) => {
         <CardTitle className="flex items-center gap-2 text-base">
           <Bot className="h-4 w-4" /> Inteligência artificial do mês
         </CardTitle>
-        <CardDescription>Tudo o que a IA faz gasta deste limite. Ele volta a zero em {renewal}.</CardDescription>
+        <CardDescription>
+          {ai.unlimited
+            ? "Sem limite durante a fase de testes: a IA não para. O percentual compara o consumo com o que o plano prevê."
+            : `Tudo o que a IA faz gasta deste limite. Ele volta a zero em ${renewal}.`}
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="space-y-2">
           <div className="flex items-end justify-between gap-2">
             <p className="text-3xl font-semibold tabular-nums">{formatPercent(ai.percent)}</p>
-            <p className="text-muted-foreground text-right text-sm">usado do limite do mês</p>
+            <p className="text-muted-foreground text-right text-sm">{ai.unlimited ? "do previsto no plano" : "usado do limite do mês"}</p>
           </div>
           <UsageBar percent={ai.percent} className="h-3" />
-          {!ai.paused && (
+          {!ai.paused && !ai.unlimited && (
             <p className={cn("text-sm", ai.forecastPercent >= 100 ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground")}>
               No ritmo atual, o mês deve fechar em cerca de {formatPercent(ai.forecastPercent)}
               {ai.forecastPercent >= 100 ? ": o limite deve acabar antes do fim do mês." : "."}
@@ -89,6 +93,7 @@ const AiUsageCard: FC<{ ai: AiMonthUsage }> = ({ ai }) => {
             </p>
           </div>
         ) : (
+          !ai.unlimited &&
           ai.percent >= AI_WARNING_PERCENT && (
             <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
