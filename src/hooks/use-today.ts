@@ -6,6 +6,8 @@ import { useQuery } from "@tanstack/react-query";
 const REFRESH_INTERVAL_MS = 60 * 1000;
 
 export const todayQueryKey = (clientId: string) => ["today", clientId];
+// Começa com a chave do Hoje: invalidar o Hoje recarrega as aprovações também
+export const approvalsQueryKey = (clientId: string) => ["today", clientId, "approvals"];
 
 /** Tela Hoje (o6): o que depende da pessoa logada, calculado no servidor com as permissões dela. */
 export const useToday = () => {
