@@ -42,7 +42,9 @@ export const FrontReportSheet: FC<Props> = ({ front, onClose }) => {
           ) : historyQuery.isError ? (
             <ErrorState message="Não foi possível carregar os relatórios" onRetry={() => historyQuery.refetch()} />
           ) : !report ? (
-            <p className="text-muted-foreground text-sm">Esta frente ainda não tem relatório. Use “Gerar relatórios agora” na Agência.</p>
+            <p className="text-muted-foreground text-sm">
+              Esta frente ainda não tem relatório. Use “Gerar relatórios agora” na tela do Maestro.
+            </p>
           ) : (
             <>
               {reports.length > 1 && (
@@ -78,7 +80,7 @@ const FrontReportBody: FC<{ report: FrontReport }> = ({ report }) => {
   if (report.status === "FAILED")
     return (
       <p role="alert" className="text-destructive text-sm">
-        O relatório falhou: {report.error ?? "erro desconhecido"}. Gere de novo pela Agência.
+        O relatório falhou: {report.error ?? "erro desconhecido"}. Gere de novo pela tela do Maestro.
       </p>
     );
 

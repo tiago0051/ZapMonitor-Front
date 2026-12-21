@@ -84,6 +84,8 @@ type NavItem = {
 // dependem do plano. No topo só as áreas do dia a dia (atendimento e postagens primeiro); o resto fica recolhido em "Mais".
 const mainItems: NavItem[] = [
   { title: "Início", icon: FiHome, url: "" },
+  // Maestro da agência de IA: resultado das três frentes e conversa para guiar (as aprovações ficam no Início)
+  { title: "Maestro", icon: FiCompass, url: "agency", permission: "agency.view", requiresAgency: true },
   {
     title: "Atendimento",
     icon: FaWhatsapp,
@@ -136,7 +138,6 @@ const moreSections: { label: string; items: NavItem[] }[] = [
     label: "Marketing",
     items: [
       { title: "Assistente", icon: FiZap, url: "assistant" },
-      { title: "Agência", icon: FiCompass, url: "agency", permission: "agency.view", requiresAgency: true },
       { title: "Estratégias", icon: FiTarget, url: "strategies", permission: "strategies.view" },
       { title: "Ofertas", icon: FiPackage, url: "offers", permission: "offers.view" },
       {

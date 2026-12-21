@@ -9,19 +9,19 @@ export const frontInfo: Record<
 > = {
   PAID: {
     label: "Tráfego pago",
-    manager: "Gestora de tráfego pago",
+    manager: "Gestor de anúncios",
     icon: Megaphone,
     description: "Anúncios na Meta, YouTube e TikTok: verba, custo por venda e testes.",
   },
   ORGANIC: {
     label: "Orgânico",
-    manager: "Gestora de orgânico",
+    manager: "Gestor de social mídia",
     icon: FiInstagram,
     description: "Postagens e artes no Facebook e no Instagram: alcance, engajamento e agenda.",
   },
   WHATSAPP: {
     label: "WhatsApp e relacionamento",
-    manager: "Gestora de WhatsApp e relacionamento",
+    manager: "Gestor de relacionamento",
     icon: FaWhatsapp,
     description: "Atendimento com agentes de IA e equipe, disparos e e-mails: conversas, vendas e fila.",
   },

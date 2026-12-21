@@ -165,7 +165,7 @@ export const OrganicLinksDialog: FC<{ open: boolean; onOpenChange: (open: boolea
         <DialogTitle>Links para o WhatsApp</DialogTitle>
         <DialogDescription>
           Para a bio do Instagram, o adesivo de link dos stories e as postagens do Facebook. Quem chega por eles fica marcado como vindo do
-          orgânico e entra no relatório da Agência.
+          orgânico e entra no relatório do Maestro.
         </DialogDescription>
       </DialogHeader>
       {open && <OrganicLinks />}

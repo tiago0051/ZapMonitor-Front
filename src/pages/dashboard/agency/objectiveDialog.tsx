@@ -124,7 +124,7 @@ export const ObjectiveDialog: FC<Props> = ({ onClose, objective, fronts, hasActi
         <DialogHeader>
           <DialogTitle>{objective ? "Editar objetivo" : "Novo objetivo da empresa"}</DialogTitle>
           <DialogDescription>
-            O maestro e as gestoras de cada frente trabalham para este objetivo. Um principal por vez e até dois secundários.
+            O maestro e os gestores de cada frente trabalham para este objetivo. Um principal por vez e até dois secundários.
           </DialogDescription>
         </DialogHeader>
 

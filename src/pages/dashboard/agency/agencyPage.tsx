@@ -31,10 +31,11 @@ import { FrontReportSheet } from "./frontReportSheet";
 import { ObjectiveDialog } from "./objectiveDialog";
 import { LastWeekOutcome, MaestroWeekCard, WatchAlerts } from "./maestroSection";
 import { MarketingReportButton } from "@/pages/report/marketingReportDialog";
+import { MaestroApprovalsLink, MaestroChat } from "./maestroChat";
 
 /**
- * Agência: o objetivo da empresa com o ritmo da meta e as três frentes (tráfego pago, orgânico, WhatsApp e relacionamento),
- * cada uma com o relatório semanal da sua IA gestora. É a base que o maestro lê para montar a estratégia central.
+ * Maestro: o objetivo da empresa com o ritmo da meta, a semana do maestro e os três gestores (anúncios, social mídia e
+ * relacionamento), cada um com o relatório semanal, mais a conversa com o maestro ao lado. As aprovações ficam no Início.
  */
 export const AgencyPage = () => {
   const { client, can } = useClientContext();
@@ -103,146 +104,156 @@ export const AgencyPage = () => {
     ) : null;
 
   return (
-    <div className="h-full overflow-auto">
-      <div className="mx-auto w-full max-w-5xl space-y-8 p-4 md:p-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="max-w-2xl space-y-1">
-            <h1 className="text-2xl font-semibold">Agência</h1>
-            <p className="text-muted-foreground text-sm">
-              Defina o que a empresa quer agora e acompanhe as três frentes. Toda segunda de manhã, a IA gestora de cada frente fecha o
-              relatório da semana com números, alertas e diagnóstico: é o que o maestro usa para montar a estratégia central.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <MarketingReportButton />
-            {canManage && (
-              <>
-                <Button variant="outline" onClick={() => requestReports.mutate()} disabled={requestReports.isPending || isGenerating}>
-                  {requestReports.isPending || isGenerating ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <RefreshCw className="h-4 w-4" />
-                  )}
-                  Gerar relatórios agora
-                </Button>
-                <Button onClick={() => setEditing("new")}>
-                  <Plus className="h-4 w-4" />
-                  Novo objetivo
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-
-        {overviewQuery.isLoading ? (
-          <LoadingState />
-        ) : overviewQuery.isError || !overview ? (
-          <ErrorState message="Não foi possível carregar a agência" onRetry={() => overviewQuery.refetch()} />
-        ) : (
-          <>
-            {!overview.aiIncluded && (
-              <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm text-amber-800 dark:text-amber-300">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />O plano não inclui IA: os relatórios trazem só os números e os alertas,
-                sem o diagnóstico das gestoras.
+    <div className="grid h-full lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="h-full overflow-auto">
+        <div className="mx-auto w-full max-w-5xl space-y-8 p-4 pb-20 md:p-6 lg:pb-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="max-w-2xl space-y-1">
+              <h1 className="text-2xl font-semibold">Maestro</h1>
+              <p className="text-muted-foreground text-sm">
+                Defina o que a empresa quer agora e acompanhe os três gestores. Toda segunda de manhã, cada gestor fecha o relatório da
+                semana com números, alertas e diagnóstico, e o maestro monta a estratégia central. Converse com ele para entender o
+                resultado e guiar a semana.
               </p>
-            )}
-
-            <WatchAlerts alerts={maestro?.alerts ?? []} />
-
-            <section className="space-y-3" aria-labelledby="agency-objective">
-              <h2 id="agency-objective" className="text-lg font-semibold">
-                Objetivo da empresa
-              </h2>
-              {primary ? (
-                <ObjectiveCard objective={primary} featured mix={mix.get(primary.id)} actions={objectiveActions(primary)} />
-              ) : (
-                <EmptyState
-                  icon={Compass}
-                  title="Nenhum objetivo principal ativo"
-                  description="Conte o que a empresa quer agora: vender uma oferta, fortalecer a marca, reativar clientes ou lançar algo. As gestoras passam a avaliar a semana contra esse objetivo."
-                  action={
-                    canManage && (
-                      <Button onClick={() => setEditing("new")}>
-                        <Plus className="h-4 w-4" />
-                        Definir objetivo
-                      </Button>
-                    )
-                  }
-                />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <MarketingReportButton />
+              {canManage && (
+                <>
+                  <Button variant="outline" onClick={() => requestReports.mutate()} disabled={requestReports.isPending || isGenerating}>
+                    {requestReports.isPending || isGenerating ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <RefreshCw className="h-4 w-4" />
+                    )}
+                    Gerar relatórios agora
+                  </Button>
+                  <Button onClick={() => setEditing("new")}>
+                    <Plus className="h-4 w-4" />
+                    Novo objetivo
+                  </Button>
+                </>
               )}
-              {secondaries.length > 0 && (
-                <div className="grid gap-3 md:grid-cols-2">
-                  {secondaries.map((objective) => (
-                    <ObjectiveCard
-                      key={objective.id}
-                      objective={objective}
-                      mix={mix.get(objective.id)}
-                      actions={objectiveActions(objective)}
+            </div>
+          </div>
+
+          {overviewQuery.isLoading ? (
+            <LoadingState />
+          ) : overviewQuery.isError || !overview ? (
+            <ErrorState message="Não foi possível carregar a agência" onRetry={() => overviewQuery.refetch()} />
+          ) : (
+            <>
+              {!overview.aiIncluded && (
+                <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm text-amber-800 dark:text-amber-300">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />O plano não inclui IA: os relatórios trazem só os números e os
+                  alertas, sem o diagnóstico dos gestores.
+                </p>
+              )}
+
+              <MaestroApprovalsLink />
+              <WatchAlerts alerts={maestro?.alerts ?? []} />
+
+              <section className="space-y-3" aria-labelledby="agency-objective">
+                <h2 id="agency-objective" className="text-lg font-semibold">
+                  Objetivo da empresa
+                </h2>
+                {primary ? (
+                  <ObjectiveCard objective={primary} featured mix={mix.get(primary.id)} actions={objectiveActions(primary)} />
+                ) : (
+                  <EmptyState
+                    icon={Compass}
+                    title="Nenhum objetivo principal ativo"
+                    description="Conte o que a empresa quer agora: vender uma oferta, fortalecer a marca, reativar clientes ou lançar algo. Os gestores passam a avaliar a semana contra esse objetivo."
+                    action={
+                      canManage && (
+                        <Button onClick={() => setEditing("new")}>
+                          <Plus className="h-4 w-4" />
+                          Definir objetivo
+                        </Button>
+                      )
+                    }
+                  />
+                )}
+                {secondaries.length > 0 && (
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {secondaries.map((objective) => (
+                      <ObjectiveCard
+                        key={objective.id}
+                        objective={objective}
+                        mix={mix.get(objective.id)}
+                        actions={objectiveActions(objective)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              <MaestroWeekCard
+                cycle={maestro?.cycle ?? null}
+                canManage={canManage && overview.aiIncluded}
+                isRequesting={requestMaestro.isPending}
+                onRun={() => requestMaestro.mutate()}
+              />
+              <LastWeekOutcome week={maestro?.history.find((week) => week.outcome)} />
+
+              <section className="space-y-3" aria-labelledby="agency-fronts">
+                <h2 id="agency-fronts" className="text-lg font-semibold">
+                  Gestores
+                </h2>
+                <div className="grid gap-3 md:grid-cols-3">
+                  {frontOrder.map((front) => (
+                    <FrontCard
+                      key={front}
+                      front={front}
+                      enabled={overview.fronts.includes(front)}
+                      report={overview.reports.find((report) => report.front === front)}
+                      plan={maestro?.cycle?.status === "READY" ? maestro.cycle.fronts.find((item) => item.front === front) : undefined}
+                      onOpen={() => setOpenFront(front)}
                     />
                   ))}
                 </div>
-              )}
-            </section>
-
-            <MaestroWeekCard
-              cycle={maestro?.cycle ?? null}
-              canManage={canManage && overview.aiIncluded}
-              isRequesting={requestMaestro.isPending}
-              onRun={() => requestMaestro.mutate()}
-            />
-            <LastWeekOutcome week={maestro?.history.find((week) => week.outcome)} />
-
-            <section className="space-y-3" aria-labelledby="agency-fronts">
-              <h2 id="agency-fronts" className="text-lg font-semibold">
-                Frentes
-              </h2>
-              <div className="grid gap-3 md:grid-cols-3">
-                {frontOrder.map((front) => (
-                  <FrontCard
-                    key={front}
-                    front={front}
-                    enabled={overview.fronts.includes(front)}
-                    report={overview.reports.find((report) => report.front === front)}
-                    plan={maestro?.cycle?.status === "READY" ? maestro.cycle.fronts.find((item) => item.front === front) : undefined}
-                    onOpen={() => setOpenFront(front)}
-                  />
-                ))}
-              </div>
-            </section>
-
-            {others.length > 0 && (
-              <section className="space-y-2" aria-labelledby="agency-other-objectives">
-                <h2 id="agency-other-objectives" className="text-muted-foreground text-sm font-medium">
-                  Objetivos pausados e encerrados
-                </h2>
-                <ul className="divide-y rounded-lg border">
-                  {others.map((objective) => (
-                    <li key={objective.id} className="flex items-center justify-between gap-3 p-3">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">{objective.title}</p>
-                        <p className="text-muted-foreground text-xs">
-                          {objectiveStatusLabel[objective.status]} · {objectiveKindLabel[objective.kind]}
-                        </p>
-                      </div>
-                      {objectiveActions(objective)}
-                    </li>
-                  ))}
-                </ul>
               </section>
-            )}
-          </>
-        )}
-      </div>
 
-      {editing && overview && (
-        <ObjectiveDialog
-          objective={editing === "new" ? undefined : editing}
-          fronts={overview.fronts}
-          hasActivePrimary={!!primary && (editing === "new" || editing.id !== primary.id)}
-          onClose={() => setEditing(null)}
-        />
-      )}
-      {openFront && <FrontReportSheet front={openFront} onClose={() => setOpenFront(null)} />}
+              {others.length > 0 && (
+                <section className="space-y-2" aria-labelledby="agency-other-objectives">
+                  <h2 id="agency-other-objectives" className="text-muted-foreground text-sm font-medium">
+                    Objetivos pausados e encerrados
+                  </h2>
+                  <ul className="divide-y rounded-lg border">
+                    {others.map((objective) => (
+                      <li key={objective.id} className="flex items-center justify-between gap-3 p-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium">{objective.title}</p>
+                          <p className="text-muted-foreground text-xs">
+                            {objectiveStatusLabel[objective.status]} · {objectiveKindLabel[objective.kind]}
+                          </p>
+                        </div>
+                        {objectiveActions(objective)}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </>
+          )}
+        </div>
+
+        {editing && overview && (
+          <ObjectiveDialog
+            objective={editing === "new" ? undefined : editing}
+            fronts={overview.fronts}
+            hasActivePrimary={!!primary && (editing === "new" || editing.id !== primary.id)}
+            onClose={() => setEditing(null)}
+          />
+        )}
+        {openFront && <FrontReportSheet front={openFront} onClose={() => setOpenFront(null)} />}
+      </div>
+      <aside className="hidden min-h-0 border-l p-3 lg:block" aria-label="Conversa com o maestro">
+        <MaestroChat variant="aside" />
+      </aside>
+      <div className="lg:hidden">
+        <MaestroChat variant="sheet" />
+      </div>
     </div>
   );
 };
