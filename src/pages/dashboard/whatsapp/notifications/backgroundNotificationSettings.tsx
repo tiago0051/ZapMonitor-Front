@@ -1,11 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useClientContext } from "@/context/ClientContext/clientContext";
+import { useBaseUrl } from "@/hooks/use-baseUrl";
 import { pushService, type BackgroundNotificationPreference } from "@/services/api/pushService";
 import { requestErrorHandling } from "@/utils/request";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Smartphone } from "lucide-react";
 import type { FC } from "react";
+import { Link } from "react-router";
 import { toast } from "sonner";
 import { useBackgroundPush } from "./useBackgroundPush";
 
@@ -15,11 +17,12 @@ const options: { key: keyof BackgroundNotificationPreference; label: string; des
   { key: "assigned", label: "Atribuído a mim", description: "Quando alguém transferir um atendimento para você." },
 ];
 
-/** Notificações que chegam com o app fechado: ligar neste aparelho e escolher o que receber neste cliente. */
+/** Notificações que chegam com o app fechado: escolher o que receber neste cliente (ativar fica no início). */
 export const BackgroundNotificationSettings: FC = () => {
   const { client } = useClientContext();
   const queryClient = useQueryClient();
   const push = useBackgroundPush(client.id);
+  const baseUrl = useBaseUrl();
   const queryKey = ["push", "preference", client.id];
 
   const preferenceQuery = useQuery({ queryKey, queryFn: () => pushService.findPreference(client.id), enabled: push.status === "on" });
@@ -56,29 +59,21 @@ export const BackgroundNotificationSettings: FC = () => {
 
       {push.isChecking && <p className="text-muted-foreground text-xs">Verificando este aparelho…</p>}
 
-      {!push.isChecking && push.status === "needsInstall" && (
-        <p className="rounded-md bg-sky-50 p-2 text-xs text-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
-          No iPhone, instale o app primeiro: no Safari, toque em Compartilhar → Adicionar à Tela de Início. Depois abra o ZScale pelo
-          ícone e ative aqui. Precisa do iOS 16.4 ou mais novo.
-        </p>
-      )}
       {!push.isChecking && push.status === "unsupported" && (
         <p className="text-muted-foreground text-xs">Este navegador não recebe notificações com o app fechado.</p>
       )}
       {!push.isChecking && push.status === "unavailable" && (
         <p className="text-muted-foreground text-xs">As notificações com o app fechado ainda não estão disponíveis.</p>
       )}
-      {!push.isChecking && push.status === "denied" && (
-        <p className="rounded-md bg-amber-50 p-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-          As notificações deste site estão bloqueadas. Libere nas configurações do navegador (ou do app) e volte aqui.
+      {/* Ativar (e instalar o app no iPhone) fica no início, junto do convite do app */}
+      {!push.isChecking && (push.status === "off" || push.status === "denied" || push.status === "needsInstall") && (
+        <p className="rounded-md bg-sky-50 p-2 text-xs text-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
+          {push.status === "denied" ? "As notificações deste site estão bloqueadas neste aparelho." : "Ainda não ativadas neste aparelho."}{" "}
+          <Link to={baseUrl} className="font-medium underline underline-offset-2">
+            Veja como ativar no início
+          </Link>
+          .
         </p>
-      )}
-
-      {!push.isChecking && push.status === "off" && (
-        <Button size="sm" className="h-auto min-h-8 w-full py-1.5 whitespace-normal" disabled={push.isBusy} onClick={push.enable}>
-          {push.isBusy && <Loader2 className="h-4 w-4 animate-spin" />}
-          Ativar para {client.name} neste aparelho
-        </Button>
       )}
 
       {!push.isChecking && push.status === "on" && (

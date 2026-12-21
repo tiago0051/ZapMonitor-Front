@@ -1,4 +1,3 @@
-import { AndroidAppCard } from "@/components/android-app";
 import { ErrorState } from "@/components/state-message";
 import { Button } from "@/components/ui/button";
 import { useClientContext } from "@/context/ClientContext/clientContext";
@@ -13,6 +12,7 @@ import type { FC } from "react";
 import { Link } from "react-router";
 import { OnboardingCard } from "../onboarding/onboardingCard";
 import { stationPosition } from "../onboarding/onboardingContent";
+import { DeviceSetupCard } from "./components/deviceSetupCard";
 import { MainAreas } from "./components/mainAreas";
 import { TodaySummaryCard } from "./components/todaySummaryCard";
 
@@ -27,8 +27,8 @@ const greeting = (date: Date) => {
 };
 
 /**
- * Início enxuto: as quatro áreas principais, a entrada da tela Hoje e, enquanto a empresa não terminou o Começar, o
- * passo atual numa linha.
+ * Início enxuto: app e notificações do aparelho quando falta algo, as quatro áreas principais, a entrada da tela Hoje e,
+ * enquanto a empresa não terminou o Começar, o passo atual numa linha.
  */
 export const HomePage: FC = () => {
   const { client } = useClientContext();
@@ -72,6 +72,8 @@ export const HomePage: FC = () => {
           )}
         </header>
 
+        <DeviceSetupCard />
+
         <OnboardingCard />
 
         <TodaySummaryCard />
@@ -90,8 +92,6 @@ export const HomePage: FC = () => {
             isLoading={overviewQuery.isLoading}
           />
         )}
-
-        <AndroidAppCard />
       </div>
     </div>
   );
