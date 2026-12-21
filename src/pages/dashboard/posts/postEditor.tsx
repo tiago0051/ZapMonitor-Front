@@ -28,6 +28,7 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  ClipboardCopy,
 } from "lucide-react";
 import { useRef, useState, type FC } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
@@ -47,6 +48,8 @@ import {
   socialStatusInfo,
   socialTextareaClassName,
   toLocalInputValue,
+  STORY_MAX_FRAMES,
+  teleprompterText,
 } from "./postsUtils";
 import { MediaQuotaMeter } from "../studio/mediaQuota";
 import { quotaReachedText, useMediaQuota } from "../studio/mediaQuotaUtils";
@@ -179,6 +182,32 @@ const MediaCard: FC<{ post: SocialPost; media: SocialPostMedia; editable: boolea
         </div>
       )}
     </article>
+  );
+};
+
+/** Copia só as falas para colar no teleprompter (Edits do Instagram) e gravar com o celular. */
+export const TeleprompterCopy: FC<{ script: SocialScript }> = ({ script }) => {
+  const text = teleprompterText(script);
+  if (!text) return null;
+  return (
+    <div className="grid gap-1">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="justify-self-start"
+        onClick={() =>
+          navigator.clipboard.writeText(text).then(
+            () => toast.success("Falas copiadas. No Edits, abra o teleprompter e cole."),
+            () => toast.error("Não deu para copiar; selecione o texto e copie à mão"),
+          )
+        }
+      >
+        <ClipboardCopy className="mr-2 h-4 w-4" aria-hidden />
+        Copiar para o teleprompter
+      </Button>
+      <span className="text-muted-foreground text-xs">Só as falas, na ordem, para ler no teleprompter do Edits do Instagram.</span>
+    </div>
   );
 };
 
@@ -446,11 +475,12 @@ const PostEditorForm: FC<{ post: SocialPost; setup?: SocialPostSetup; fixedHasht
   const allTags = [...new Set([...fixedHashtags, ...parseTags().map((tag) => (tag.startsWith("#") ? tag : `#${tag}`))])];
   const finalLength = caption.trim().length + (allTags.length ? allTags.join(" ").length + 2 : 0);
   const info = socialStatusInfo[post.status];
+  const storyImages = images.filter((media) => media.status !== "FAILED").length;
   const canAddImage =
     editable &&
     !isReel &&
-    (isStory ? !post.media.some((media) => media.status !== "FAILED") : images.length < (post.format === "CAROUSEL" ? 10 : 1));
-  // Story aceita trocar a mídia pelo estúdio ou por um arquivo: o novo substitui o atual
+    (isStory ? !storyHasVideo && storyImages < STORY_MAX_FRAMES : images.length < (post.format === "CAROUSEL" ? 10 : 1));
+  // Story aceita mídia pelo estúdio ou por um arquivo: o vídeo substitui tudo; a imagem entra como mais um quadro
   const canReplaceMedia = canAddImage || isReel || isStory;
 
   return (
@@ -479,13 +509,23 @@ const PostEditorForm: FC<{ post: SocialPost; setup?: SocialPostSetup; fixedHasht
           </h2>
           {isStory && (
             <p className="text-muted-foreground text-xs">
-              Vertical 9:16, uma imagem ou um vídeo de até 60 segundos. Enviar ou criar outra mídia substitui a atual.
+              Vertical 9:16: uma sequência de até {STORY_MAX_FRAMES} imagens, publicadas nesta ordem, ou um vídeo de até 60 segundos. Enviar
+              um vídeo substitui tudo; uma imagem nova entra como mais um quadro.
             </p>
           )}
           {post.status === "GENERATING" && !post.media.length && !isReel && !hasScript && (
             <LoadingState label={isStory ? "A IA está montando o story..." : "A IA está escrevendo a postagem e criando as imagens..."} />
           )}
-          <div className={cn("grid gap-3", isReel || isStory ? "max-w-xs" : "grid-cols-2 xl:grid-cols-3")}>
+          <div
+            className={cn(
+              "grid gap-3",
+              isReel || (isStory && shownMedia.length < 2)
+                ? "max-w-xs"
+                : isStory
+                  ? "grid-cols-2 xl:grid-cols-4"
+                  : "grid-cols-2 xl:grid-cols-3",
+            )}
+          >
             {shownMedia.map((media, index) => (
               <MediaCard key={media.id} post={post} media={media} index={index} editable={editable} onChange={apply} />
             ))}
@@ -584,6 +624,7 @@ const PostEditorForm: FC<{ post: SocialPost; setup?: SocialPostSetup; fixedHasht
               ) : (
                 <ScriptEditor script={script} onChange={setScript} disabled={!editable} />
               )}
+              <TeleprompterCopy script={script} />
               {editable && (
                 <Button
                   className="justify-self-start"

@@ -11,6 +11,14 @@ type SocialTargetStatus = "PENDING" | "PUBLISHING" | "PUBLISHED" | "FAILED";
 
 type SocialScriptScene = { tempo?: string; fala?: string; legenda?: string; imagem?: string };
 
+type RecordingScript = {
+  title: string | null;
+  why: string | null;
+  seconds: number;
+  script: SocialScript;
+  teleprompter: string;
+};
+
 type SocialScript = {
   titulo?: string;
   gancho?: string;
@@ -85,6 +93,8 @@ type SocialPost = {
   caption: string | null;
   hashtags: string[];
   script: SocialScript | null;
+  // Falas do roteiro prontas para o teleprompter
+  teleprompter?: string | null;
   status: SocialPostStatus;
   error: string | null;
   scheduledAt: string | null;

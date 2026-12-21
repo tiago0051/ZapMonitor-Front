@@ -93,6 +93,10 @@ export const socialPostService = {
     body: { caption?: string; hashtags?: string[]; platforms?: SocialPlatform[]; script?: SocialScript },
   ): Promise<SocialPost> => (await api.put(`${postBase(clientId)}/${id}`, body)).data,
 
+  // Roteiro para alguém gravar com o celular, com as falas prontas para o teleprompter
+  writeRecordingScript: async (clientId: string, body: { idea: string; seconds: number }): Promise<RecordingScript> =>
+    (await api.post(`${postBase(clientId)}/recording-script`, body, { timeout: 120000 })).data,
+
   rewrite: async (clientId: string, id: string, instruction?: string): Promise<SocialPost> =>
     (await api.post(`${postBase(clientId)}/${id}/rewrite`, { instruction }, { timeout: 120000 })).data,
 

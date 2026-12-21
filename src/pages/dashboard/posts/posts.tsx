@@ -12,7 +12,8 @@ import { socialPostService } from "@/services/api/socialPostService";
 import { requestErrorHandling } from "@/utils/request";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { CircleDashed, Film, GalleryHorizontal, Image as ImageIcon, Link2, Plus, Sparkles } from "lucide-react";
+import { CircleDashed, Clapperboard, Film, GalleryHorizontal, Image as ImageIcon, Link2, Plus, Sparkles } from "lucide-react";
+import { RecordingScriptDialog } from "./recordingScriptDialog";
 import { useEffect, useState, type FC, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { PostsResults } from "./postsResults";
@@ -72,6 +73,8 @@ const NewPostDialog: FC<{ open: boolean; onOpenChange: (open: boolean) => void; 
   const [idea, setIdea] = useState("");
   const [postFormat, setPostFormat] = useState<SocialPostFormat>("IMAGE");
   const [imageCount, setImageCount] = useState(3);
+  // Story de imagem em sequência: 1 a 4 quadros
+  const [storyFrames, setStoryFrames] = useState(1);
   const [storyMedia, setStoryMedia] = useState<SocialStoryMedia>("IMAGE");
   const [platforms, setPlatforms] = useState<SocialPlatform[]>(["INSTAGRAM", "FACEBOOK"]);
   // Imagens ou vídeo feitos no estúdio a partir das fotos do produto: a IA só escreve a legenda agora
@@ -83,7 +86,12 @@ const NewPostDialog: FC<{ open: boolean; onOpenChange: (open: boolean) => void; 
         idea: idea.trim(),
         format: postFormat,
         platforms,
-        imageCount: postFormat === "CAROUSEL" && !useStudio ? imageCount : undefined,
+        imageCount:
+          postFormat === "CAROUSEL" && !useStudio
+            ? imageCount
+            : postFormat === "STORY" && storyMedia === "IMAGE" && !useStudio
+              ? storyFrames
+              : undefined,
         skipMedia: useStudio || undefined,
         storyMedia: postFormat === "STORY" ? storyMedia : undefined,
       }),
@@ -209,6 +217,31 @@ const NewPostDialog: FC<{ open: boolean; onOpenChange: (open: boolean) => void; 
             </span>
           </label>
 
+          {postFormat === "STORY" && storyMedia === "IMAGE" && !useStudio && (
+            <fieldset className="grid gap-1.5">
+              <legend className="mb-1 text-sm font-medium">Quadros do story</legend>
+              <div className="flex gap-2">
+                {[1, 2, 3, 4].map((count) => (
+                  <Button
+                    key={count}
+                    type="button"
+                    size="sm"
+                    variant={storyFrames === count ? "default" : "outline"}
+                    aria-pressed={storyFrames === count}
+                    onClick={() => setStoryFrames(count)}
+                  >
+                    {count}
+                  </Button>
+                ))}
+              </div>
+              <span className="text-muted-foreground text-xs">
+                {storyFrames > 1
+                  ? `Sequência de ${storyFrames} stories publicados em ordem: o primeiro prende e o último pede uma resposta, uma enquete escrita ou o WhatsApp.`
+                  : "Um story só, com o texto e a chamada na arte."}
+              </span>
+            </fieldset>
+          )}
+
           {postFormat === "CAROUSEL" && !useStudio && (
             <div className="grid gap-1.5">
               <Label htmlFor="post-image-count">Imagens geradas pela IA</Label>
@@ -306,6 +339,7 @@ export const Posts = () => {
     );
   }, [openNew, setSearchParams]);
   const [linksOpen, setLinksOpen] = useState(false);
+  const [recordingOpen, setRecordingOpen] = useState(false);
 
   const setupQuery = useQuery({
     meta: { errorHandledInline: true },
@@ -345,6 +379,12 @@ export const Posts = () => {
             <Link2 className="mr-2 h-4 w-4" aria-hidden />
             Links para o WhatsApp
           </Button>
+          {can("posts.manage") && (
+            <Button variant="outline" onClick={() => setRecordingOpen(true)}>
+              <Clapperboard className="mr-2 h-4 w-4" aria-hidden />
+              Roteiro para gravar
+            </Button>
+          )}
           {can("posts.manage") && (
             <Button onClick={() => setCreating(true)}>
               <Plus className="mr-2 h-4 w-4" aria-hidden />
@@ -444,6 +484,7 @@ export const Posts = () => {
       )}
 
       <NewPostDialog open={creating} onOpenChange={setCreating} setup={setupQuery.data} />
+      <RecordingScriptDialog open={recordingOpen} onOpenChange={setRecordingOpen} />
       <OrganicLinksDialog open={linksOpen} onOpenChange={setLinksOpen} />
     </div>
   );

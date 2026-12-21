@@ -98,3 +98,18 @@ export const toLocalInputValue = (date: Date) => {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
+
+// Story de imagem em sequência: até 4 quadros, publicados em ordem (SOCIAL_MAX_STORY_FRAMES no servidor)
+export const STORY_MAX_FRAMES = 4;
+
+/** Falas do roteiro para o teleprompter, na ordem, com a chamada no fim quando não foi dita (teleprompterText no servidor). */
+export const teleprompterText = (script: { gancho?: string; cenas?: { fala?: string }[]; chamada?: string } | null) => {
+  if (!script) return "";
+  const lines = (script.cenas ?? []).map((scene) => (scene.fala ?? "").trim()).filter(Boolean);
+  const gancho = (script.gancho ?? "").trim();
+  const chamada = (script.chamada ?? "").trim();
+  const has = (text: string) => lines.some((line) => line.toLowerCase().includes(text.toLowerCase()));
+  if (gancho && !has(gancho) && !lines.length) lines.unshift(gancho);
+  if (chamada && !has(chamada)) lines.push(chamada);
+  return lines.join("\n\n");
+};
