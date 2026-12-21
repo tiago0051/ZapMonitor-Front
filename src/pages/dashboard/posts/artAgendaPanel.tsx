@@ -23,7 +23,7 @@ import { socialApprovalInfo, socialFormatLabel, socialPlatformLabel, socialStatu
 // Alterações por arte que não consomem a cota
 const FREE_REVISIONS = 2;
 const weekdayLabels = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-const artFormats: SocialPostFormat[] = ["IMAGE", "CAROUSEL", "STORY"];
+const artFormats: SocialPostFormat[] = ["IMAGE", "CAROUSEL", "STORY", "REEL"];
 const platforms: SocialPlatform[] = ["INSTAGRAM", "FACEBOOK"];
 
 const agendaStatusText: Record<ArtAgendaStatus, string> = {
@@ -82,9 +82,10 @@ export const ArtAgendaPanel = () => {
             Pauta de artes
           </h2>
           <p className="text-muted-foreground text-sm">
-            Toda sexta, a IA escolhe os temas da semana seguinte pelos pilares da marca, datas comemorativas e a estratégia do maestro, e
-            cria as artes em rascunho. O guardião da marca revisa cada arte; ela espera aprovação para ser agendada no dia previsto. No modo
-            autônomo da agência, a arte que cumpre as regras é agendada sozinha.
+            Toda sexta, a gestora de social mídia monta a pauta da semana seguinte pelos pilares da marca, datas comemorativas e a direção
+            do maestro; uma revisora confere a pauta antes de virar artes. Cada arte passa pelo revisor de post e pelo guardião da marca; no
+            reel, o roteiro é revisado antes do vídeo e o vídeo é assistido antes de seguir. A arte espera aprovação para ser agendada no
+            dia previsto; no modo autônomo da agência, a que passa nas revisões e nas regras é agendada sozinha.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -464,6 +465,9 @@ const ArtSettingsForm: FC<{ settings: ArtAgendaSettings; onSaved: () => void; on
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Formatos</legend>
+        {draft.formats.includes("REEL") && (
+          <p className="text-muted-foreground text-xs">O reel gera vídeo com IA e entra no limite diário de vídeos do plano.</p>
+        )}
         <div className="flex flex-wrap gap-3">
           {artFormats.map((item) => (
             <label key={item} className="flex items-center gap-1.5 text-sm">
