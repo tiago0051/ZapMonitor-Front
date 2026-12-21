@@ -1,4 +1,5 @@
 import { pushService } from "@/services/api/pushService";
+import { isIos, isStandalone } from "@/utils/androidApp";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 
@@ -13,9 +14,6 @@ export type BackgroundPushStatus =
   | "off"
   | "on";
 
-const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const isStandalone = () =>
-  window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 export const isBackgroundPushSupported = () =>
   typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
@@ -84,38 +82,45 @@ export const useBackgroundPush = (clientId: string) => {
           ? "on"
           : "off";
 
-  const enable = useCallback(async () => {
-    if (!publicKey) return;
-    setIsBusy(true);
-    setError(null);
+  // silent: tentativa automática, sem clique; não mostra erro se o navegador não abrir o pedido
+  const enable = useCallback(
+    async ({ silent = false }: { silent?: boolean } = {}) => {
+      if (!publicKey) return false;
+      setIsBusy(true);
+      setError(null);
 
-    try {
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") {
-        setError("A permissão de notificações foi negada. Libere nas configurações do navegador para este site.");
-        return;
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") {
+          if (!silent || permission === "denied")
+            setError("A permissão de notificações foi negada. Libere nas configurações do navegador para este site.");
+          return false;
+        }
+
+        const registration = await findRegistration();
+        if (!registration) {
+          if (!silent) setError("O app ainda não terminou de instalar. Recarregue a página e tente de novo.");
+          return false;
+        }
+
+        // O aparelho pode já estar inscrito por outro tenant: reaproveita e só ativa este
+        const created =
+          (await registration.pushManager.getSubscription()) ??
+          (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toApplicationServerKey(publicKey) }));
+        await pushService.saveSubscription({ ...toBody(created), clientId });
+        setSubscription(created);
+        setIsSubscribedHere(true);
+        configQuery.refetch();
+        return true;
+      } catch {
+        if (!silent) setError("Não foi possível ativar as notificações neste aparelho. Tente de novo.");
+        return false;
+      } finally {
+        setIsBusy(false);
       }
-
-      const registration = await findRegistration();
-      if (!registration) {
-        setError("O app ainda não terminou de instalar. Recarregue a página e tente de novo.");
-        return;
-      }
-
-      // O aparelho pode já estar inscrito por outro tenant: reaproveita e só ativa este
-      const created =
-        (await registration.pushManager.getSubscription()) ??
-        (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toApplicationServerKey(publicKey) }));
-      await pushService.saveSubscription({ ...toBody(created), clientId });
-      setSubscription(created);
-      setIsSubscribedHere(true);
-      configQuery.refetch();
-    } catch {
-      setError("Não foi possível ativar as notificações neste aparelho. Tente de novo.");
-    } finally {
-      setIsBusy(false);
-    }
-  }, [publicKey, configQuery, clientId]);
+    },
+    [publicKey, configQuery, clientId],
+  );
 
   const disable = useCallback(async () => {
     if (!subscription) return;
