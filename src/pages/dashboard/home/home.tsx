@@ -14,7 +14,7 @@ import { OnboardingCard } from "../onboarding/onboardingCard";
 import { stationPosition } from "../onboarding/onboardingContent";
 import { DeviceSetupCard } from "./components/deviceSetupCard";
 import { MainAreas } from "./components/mainAreas";
-import { TodaySummaryCard } from "./components/todaySummaryCard";
+import { TodaySection } from "../today/todaySection";
 
 // Fila e conversas mudam o tempo todo; o resto é barato de recontar
 const REFRESH_INTERVAL_MS = 60 * 1000;
@@ -27,8 +27,8 @@ const greeting = (date: Date) => {
 };
 
 /**
- * Início enxuto: app e notificações do aparelho quando falta algo, as quatro áreas principais, a entrada da tela Hoje e,
- * enquanto a empresa não terminou o Começar, o passo atual numa linha.
+ * Início (junto com o antigo Hoje): app e notificações do aparelho quando falta algo, o passo do Começar enquanto não
+ * termina, o que espera pela pessoa (aprovações, conversas, "fechou?", tarefas) e as quatro áreas principais.
  */
 export const HomePage: FC = () => {
   const { client } = useClientContext();
@@ -76,7 +76,7 @@ export const HomePage: FC = () => {
 
         <OnboardingCard />
 
-        <TodaySummaryCard />
+        <TodaySection />
 
         {overviewQuery.isError ? (
           <ErrorState
