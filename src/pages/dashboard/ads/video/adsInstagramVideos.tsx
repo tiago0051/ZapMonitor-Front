@@ -66,6 +66,7 @@ export const AdsInstagramVideos: FC<{ account: AdAccount }> = ({ account }) => {
                   >
                     Enviar para a biblioteca
                   </Button>
+                  {generation.error && <span className="max-w-xs text-amber-700 dark:text-amber-300">{generation.error}</span>}
                 </li>
               ))}
             </ul>

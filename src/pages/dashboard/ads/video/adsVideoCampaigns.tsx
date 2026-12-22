@@ -595,6 +595,7 @@ const GeneratedVideosPicker: FC<{ account: AdAccount; onUse: (video: AdVideoCamp
             >
               Usar
             </Button>
+            {generation.error && <span className="max-w-xs text-amber-700 dark:text-amber-300">{generation.error}</span>}
           </li>
         ))}
       </ul>

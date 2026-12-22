@@ -430,6 +430,9 @@ export const StudioWorkspace: FC<StudioWorkspaceProps> = ({ projectId, renderAct
               >
                 <GenerationMedia generation={selected} ratio={project.aspectRatio} large />
               </div>
+              {selected.status === "DONE" && selected.error && (
+                <p className="text-sm text-amber-700 dark:text-amber-300">{selected.error}</p>
+              )}
               {selected.status === "FAILED" && (
                 <Button
                   variant="outline"
