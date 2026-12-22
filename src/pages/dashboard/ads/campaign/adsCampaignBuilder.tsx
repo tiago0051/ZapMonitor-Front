@@ -155,9 +155,17 @@ const AbTestResult: FC<{ draft: AdCampaignDraft; currency: string }> = ({ draft,
 const isDraftLocked = (draft: AdCampaignDraft, canManage: boolean) =>
   !!draft.published?.campaignId || draft.status === "PUBLISHING" || !canManage;
 
-type DraftEditorProps = { account: AdAccount; draft: AdCampaignDraft; onBack: () => void; onDuplicated: (copy: AdCampaignDraft) => void };
+type DraftEditorProps = {
+  account: AdAccount;
+  draft: AdCampaignDraft;
+  // Reprovação do validador à espera da decisão da pessoa. Mora fora do editor, que remonta a cada versão salva
+  validationBlock: string | null;
+  onValidationBlock: (message: string | null) => void;
+  onBack: () => void;
+  onDuplicated: (copy: AdCampaignDraft) => void;
+};
 
-const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack, onDuplicated }) => {
+const DraftEditor: FC<DraftEditorProps> = ({ account, draft, validationBlock, onValidationBlock, onBack, onDuplicated }) => {
   const { client, can } = useClientContext();
   const queryClient = useQueryClient();
   const options = useCampaignOptions(account);
@@ -223,7 +231,6 @@ const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack, onDuplicate
     onSuccess: refresh,
   });
   // Validador de campanha: o parecer fica no rascunho; reprovação ou dúvida da IA só publica com a confirmação da pessoa
-  const [validationBlock, setValidationBlock] = useState<string | null>(null);
   const validate = useMutation({
     mutationFn: async () => {
       await metaAdsService.updateDraft({ params, body: { name: name.trim(), brief, ...routing, ...(plan && { plan }) } });
@@ -240,7 +247,7 @@ const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack, onDuplicate
     onError: async (error) => {
       const message = requestErrorMessage(error);
       if (message.startsWith("O validador de campanha")) {
-        setValidationBlock(message);
+        onValidationBlock(message);
         refresh(await metaAdsService.findDraft({ params }));
         return;
       }
@@ -249,7 +256,7 @@ const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack, onDuplicate
       metaAdsService.findDraft({ params }).then(refresh, () => undefined);
     },
     onSuccess: (updated) => {
-      setValidationBlock(null);
+      onValidationBlock(null);
       refresh(updated);
       if (updated.status === "PUBLISHED") toast.success("Campanha criada pausada na Meta. Revise e ative.");
       else toast.error(updated.error ?? "A criação parou no meio");
@@ -347,7 +354,7 @@ const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack, onDuplicate
     <div className="space-y-6">
       {guardDialog}
       {confirmDialog}
-      <Dialog open={!!validationBlock} onOpenChange={(open) => !open && setValidationBlock(null)}>
+      <Dialog open={!!validationBlock} onOpenChange={(open) => !open && onValidationBlock(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>O validador de campanha não aprovou</DialogTitle>
@@ -358,7 +365,7 @@ const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack, onDuplicate
             registrada e ajuda a calibrá-lo.
           </p>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setValidationBlock(null)}>
+            <Button variant="outline" onClick={() => onValidationBlock(null)}>
               Ajustar o plano
             </Button>
             <Button disabled={publish.isPending} onClick={() => publish.mutate(true)}>
@@ -683,6 +690,7 @@ export const AdsCampaignBuilder: FC<{ account: AdAccount; initialDraftId?: strin
   const { client, can } = useClientContext();
   const queryClient = useQueryClient();
   const [openDraftId, setOpenDraftId] = useState<string | null>(initialDraftId);
+  const [validationBlock, setValidationBlock] = useState<{ draftId: string; message: string } | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [newName, setNewName] = useState("");
   const params = { clientId: client.id, accountId: account.id };
@@ -730,6 +738,8 @@ export const AdsCampaignBuilder: FC<{ account: AdAccount; initialDraftId?: strin
         key={draftQuery.data.updatedAt}
         account={account}
         draft={draftQuery.data}
+        validationBlock={validationBlock?.draftId === openDraftId ? validationBlock.message : null}
+        onValidationBlock={(message) => setValidationBlock(message ? { draftId: openDraftId, message } : null)}
         onBack={() => setOpenDraftId(null)}
         onDuplicated={(copy) => {
           queryClient.setQueryData(["metaAds", "draft", client.id, copy.id], copy);
