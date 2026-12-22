@@ -70,7 +70,9 @@ type SocialPostResults = {
   days: number;
   posts: number;
   total: SocialPostInsights;
-  engagement: number;
+  // Permissões da Meta que faltam para ler todos os números
+  missingScopes?: string[];
+  engagement: number | null;
   items: {
     id: string;
     title: string;
@@ -80,7 +82,7 @@ type SocialPostResults = {
     thumbnailUrl: string | null;
     thumbnailKind: "IMAGE" | "VIDEO" | null;
     insights: SocialPostInsights;
-    engagement: number;
+    engagement: number | null;
     insightsAt: string | null;
   }[];
 };

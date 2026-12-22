@@ -26,6 +26,8 @@ const scopeLabel: Record<string, string> = {
   pages_read_engagement: "ler as postagens da página",
   instagram_basic: "ler o Instagram",
   instagram_content_publish: "publicar no Instagram (Postagens)",
+  read_insights: "ler os resultados da página",
+  instagram_manage_insights: "ler os resultados do Instagram",
 };
 
 export const MetaAdsSettings = () => {

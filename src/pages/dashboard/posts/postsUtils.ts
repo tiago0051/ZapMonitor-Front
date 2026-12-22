@@ -80,6 +80,8 @@ export const socialScopeLabel: Record<string, string> = {
   pages_show_list: "listar as páginas",
   instagram_basic: "ler o Instagram",
   instagram_content_publish: "publicar no Instagram",
+  read_insights: "ler os resultados da página",
+  instagram_manage_insights: "ler os resultados do Instagram",
 };
 
 /** Algo da postagem ainda está sendo feito em segundo plano: a tela atualiza sozinha. */

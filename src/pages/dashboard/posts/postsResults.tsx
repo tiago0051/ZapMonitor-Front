@@ -7,7 +7,7 @@ import { format } from "date-fns";
 import { BarChart3, Leaf } from "lucide-react";
 import type { FC } from "react";
 import { Link } from "react-router";
-import { formatCount, insightsSummary, socialFormatLabel, socialPlatformLabel } from "./postsUtils";
+import { formatCount, insightsSummary, socialFormatLabel, socialPlatformLabel, socialScopeLabel } from "./postsUtils";
 
 const useResults = (days: number) => {
   const { client } = useClientContext();
@@ -53,6 +53,13 @@ export const PostsResults: FC<{ days?: number }> = ({ days = 30 }) => {
         <Stat label="Engajamento" value={results.engagement} hint="Curtidas, comentários, compartilhamentos e salvos" />
         <Stat label="Comentários" value={results.total.comments} />
       </div>
+      {!!results.missingScopes?.length && (
+        <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          Os números podem vir incompletos: a conexão com a Meta não tem permissão para{" "}
+          {results.missingScopes.map((scope) => socialScopeLabel[scope] ?? scope).join(", ")}. Reconecte a Meta em Configurações e aceite
+          essas permissões.
+        </p>
+      )}
       <ul className="grid gap-2">
         {results.items.map((item) => (
           <li key={item.id}>
