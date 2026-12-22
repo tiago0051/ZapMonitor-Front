@@ -69,6 +69,8 @@ type Broadcast = {
   frequencyCapDays: number | null;
   audienceConsentAt: string | null;
   abTest: BroadcastAbTest | null;
+  /** Lote de teste da agência de IA: só os mais engajados saem antes; libera o resto ou para com o motivo */
+  testBatch: BroadcastTestBatch | null;
   pausedReason: string | null;
   scheduledAt: string | null;
   startedAt: string | null;
@@ -151,4 +153,11 @@ type BroadcastAudiencePreview = {
   optedOut: number;
   frequencyCap: number;
   willReceive: number;
+};
+
+type BroadcastTestBatch = {
+  phase: "TESTING" | "RELEASED" | "STOPPED";
+  decideAt: string | null;
+  expectedRate: number | null;
+  reason: string | null;
 };

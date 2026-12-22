@@ -9,7 +9,7 @@ import { broadcastService } from "@/services/api/broadcastService";
 import { requestErrorHandling } from "@/utils/request";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { AlertTriangle, ArrowLeft } from "lucide-react";
+import { AlertTriangle, ArrowLeft, FlaskConical } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -227,6 +227,31 @@ export const BroadcastDetail = () => {
         broadcast={broadcast}
         canSend={canSend}
       />
+
+      {broadcast.testBatch && (
+        <div
+          className={cn(
+            "flex items-start gap-2 rounded-lg border p-3 text-sm",
+            broadcast.testBatch.phase === "STOPPED"
+              ? "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200"
+              : "bg-muted/40",
+          )}
+        >
+          <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>
+            {broadcast.testBatch.phase === "TESTING" &&
+              `Lote de teste: só os contatos mais engajados receberam. ${
+                broadcast.testBatch.decideAt
+                  ? `A agência confere as respostas e decide às ${format(new Date(broadcast.testBatch.decideAt), "dd/MM HH:mm")}.`
+                  : "A agência confere as respostas antes de liberar o resto."
+              }`}
+            {broadcast.testBatch.phase === "RELEASED" &&
+              `Lote de teste aprovado: o resto da lista foi liberado.${broadcast.testBatch.reason ? ` ${broadcast.testBatch.reason}.` : ""}`}
+            {broadcast.testBatch.phase === "STOPPED" &&
+              `O lote de teste não foi bem e o resto ficou parado: ${broadcast.testBatch.reason ?? "veja os resultados"}. Retome se quiser enviar mesmo assim.`}
+          </p>
+        </div>
+      )}
 
       {broadcast.pausedReason && broadcast.status === "PAUSED" && (
         <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">

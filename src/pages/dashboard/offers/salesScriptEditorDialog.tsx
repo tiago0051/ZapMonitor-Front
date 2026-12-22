@@ -8,6 +8,7 @@ import { offerService } from "@/services/api/offerService";
 import { salesScriptService } from "@/services/api/salesScriptService";
 import { requestErrorHandling } from "@/utils/request";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { relationshipService } from "@/services/api/relationshipService";
 import { ArrowDown, ArrowUp, Loader2, Plus, Sparkles, Trash2, TrendingUp } from "lucide-react";
 import { useState, type FC, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -60,7 +61,7 @@ const fromEditable = (stage: EditableStage): SalesScriptStage => ({
 
 /** Roteiro de vendas: etapas com objetivo, perguntas, falas e sinais, ligado à oferta e às etapas do funil. */
 export const SalesScriptEditorDialog: FC<Props> = ({ onClose, script }) => {
-  const { client, can } = useClientContext();
+  const { client, can, canUseAgency } = useClientContext();
   const queryClient = useQueryClient();
   const canManage = can("offers.manage");
   const [data, setData] = useState<Omit<SalesScriptData, "stages">>(() => toScriptData(script ?? emptyScript()));
@@ -92,6 +93,24 @@ export const SalesScriptEditorDialog: FC<Props> = ({ onClose, script }) => {
     mutationFn: () => salesScriptService.improve(client.id, script!.id),
     onError: requestErrorHandling,
     onSuccess: setImprovement,
+  });
+
+  // Agência de IA: a revisão vira teste dividido contra a versão atual, em vez de trocar o roteiro de uma vez
+  const canTest = canUseAgency && can("agency.manage") && script?.status === "ACTIVE";
+  const startTest = useMutation({
+    mutationFn: (proposal: SalesScriptImprovement) =>
+      relationshipService.startScriptTest(client.id, {
+        scriptId: script!.id,
+        stages: proposal.stages,
+        notes: proposal.notes,
+        reason: proposal.changes[0] ?? "Revisão a partir das conversas reais",
+      }),
+    onError: requestErrorHandling,
+    onSuccess: () => {
+      setImprovement(null);
+      queryClient.invalidateQueries({ queryKey: ["relationship", client.id] });
+      toast.success("Teste começou: metade das conversas do agente segue a versão nova. Acompanhe na Agência.");
+    },
   });
 
   const save = useMutation({
@@ -288,6 +307,18 @@ export const SalesScriptEditorDialog: FC<Props> = ({ onClose, script }) => {
                 >
                   Aplicar no roteiro
                 </Button>
+                {canTest && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={startTest.isPending}
+                    onClick={() => startTest.mutate(improvement)}
+                  >
+                    {startTest.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+                    Testar contra a atual
+                  </Button>
+                )}
               </div>
             </section>
           )}
