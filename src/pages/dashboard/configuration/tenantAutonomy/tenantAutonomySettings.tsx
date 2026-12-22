@@ -2,6 +2,7 @@ import { ErrorState, LoadingState } from "@/components/state-message";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { tenantAutonomyService } from "@/services/api/tenantAutonomyService";
@@ -127,7 +128,10 @@ export const TenantAutonomySettings = () => {
             )}
             {autonomy.ads && (
               <>
-                <li>As mudanças nos anúncios são aplicadas sozinhas, dentro dos tetos e das ações liberadas em cada conta.</li>
+                <li>
+                  As mudanças nos anúncios (pausas, verba, testes e sugestões da análise do dia) são aplicadas sozinhas, dentro dos tetos e
+                  das ações liberadas em cada conta.
+                </li>
                 <li>Os criativos que passam na IA revisora entram no banco já aprovados.</li>
               </>
             )}
@@ -156,6 +160,8 @@ export const TenantAutonomySettings = () => {
       </Card>
 
       <AutonomyRulesCard rules={autonomy.rules} />
+
+      {autonomy.enabled && autonomy.ads && <NewCampaignsCard autonomy={autonomy} queryKey={queryKey} />}
 
       {autonomy.enabled && autonomy.ads && (
         <Card>
@@ -201,6 +207,79 @@ export const TenantAutonomySettings = () => {
         </DialogContent>
       </Dialog>
     </div>
+  );
+};
+
+/** Autorização à parte: a IA cria campanhas novas e religa as pausadas que já venderam, sem aprovação. */
+const NewCampaignsCard = ({ autonomy, queryKey }: { autonomy: TenantAutonomy; queryKey: (string | undefined)[] }) => {
+  const { clientId } = useParams();
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [checked, setChecked] = useState(false);
+  const save = useMutation({
+    mutationFn: (body: { allowed: boolean; acceptTerms?: boolean }) => tenantAutonomyService.saveNewCampaigns(clientId!, body),
+    onError: requestErrorHandling,
+    onSuccess: (data) => {
+      setOpen(false);
+      queryClient.setQueryData(queryKey, data);
+      toast.success(data.newCampaigns ? "A IA pode criar campanhas" : "Campanha nova volta a pedir aprovação");
+    },
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle id="new-campaigns-title">Criar e religar campanhas sozinha</CardTitle>
+        <CardDescription>
+          Quando faz falta, a IA monta a campanha, gera as artes, cria pausada na Meta e ativa 1 hora depois. Você recebe um aviso e pode
+          cancelar nesse prazo.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        <div className="flex items-center gap-3">
+          <Switch
+            aria-labelledby="new-campaigns-title"
+            checked={autonomy.newCampaigns}
+            disabled={save.isPending || !autonomy.canEnable}
+            onCheckedChange={(allowed) => {
+              if (!allowed) return save.mutate({ allowed: false });
+              setChecked(false);
+              setOpen(true);
+            }}
+          />
+          <span>{autonomy.newCampaigns ? "Ligado" : "Desligado: campanha nova espera a sua aprovação"}</span>
+        </div>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>A conta precisa ter teto de verba, histórico de gasto e a ação “criar testes” liberada.</li>
+          <li>No máximo uma campanha nova a cada 14 dias e uma religada por semana em cada conta.</li>
+          <li>
+            Só volta ao ar a campanha pausada há mais de 14 dias, com 3 vendas ou mais nos últimos 90 dias dentro do custo máximo da conta.
+          </li>
+          <li>O que não passa na conferência fica em rascunho, com o motivo.</li>
+        </ul>
+      </CardContent>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Criar e religar campanhas sozinha</DialogTitle>
+            <DialogDescription>{autonomy.newCampaignsTermsText}</DialogDescription>
+          </DialogHeader>
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox checked={checked} onCheckedChange={(value) => setChecked(value === true)} />
+            Li e autorizo
+          </label>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
+            <Button disabled={!checked || save.isPending} onClick={() => save.mutate({ allowed: true, acceptTerms: true })}>
+              Ligar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Card>
   );
 };
 

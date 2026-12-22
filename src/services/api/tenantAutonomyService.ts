@@ -17,4 +17,10 @@ export const tenantAutonomyService = {
     const response = await api.put<TenantAutonomy>(`/client/${clientId}/autonomy`, body);
     return response.data;
   },
+
+  /** Libera ou trava a IA de criar e religar campanhas sem aprovação. */
+  saveNewCampaigns: async (clientId: string, body: { allowed: boolean; acceptTerms?: boolean }): Promise<TenantAutonomy> => {
+    const response = await api.put<TenantAutonomy>(`/client/${clientId}/autonomy/new-campaigns`, body);
+    return response.data;
+  },
 };

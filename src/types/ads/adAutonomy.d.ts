@@ -70,6 +70,9 @@ type TenantAutonomy = {
   acceptedAt: string | null;
   acceptedByName: string | null;
   termsText: string;
+  // A IA pode criar e religar campanhas sem aprovação
+  newCampaigns: boolean;
+  newCampaignsTermsText: string;
   ads: boolean;
   organic: boolean;
   canEnable: boolean;
@@ -137,7 +140,9 @@ type AdAutonomyEventKind =
   | "AUTO_REVERTED"
   | "ANOMALY"
   | "DAILY_SUMMARY"
-  | "CAMPAIGN_TEST";
+  | "CAMPAIGN_TEST"
+  | "CAMPAIGN_CREATED"
+  | "CAMPAIGN_REACTIVATED";
 
 type AdAutonomyEvent = {
   id: string;

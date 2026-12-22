@@ -42,6 +42,8 @@ export const autonomyEventLabel: Record<AdAutonomyEventKind, string> = {
   ANOMALY: "Anomalia",
   DAILY_SUMMARY: "Resumo do dia",
   CAMPAIGN_TEST: "Teste de campanha",
+  CAMPAIGN_CREATED: "Campanha criada pela IA",
+  CAMPAIGN_REACTIVATED: "Campanha religada",
 };
 
 export const cycleStageInfo: Record<AdCycleStage, { label: string; description: string; className: string }> = {
