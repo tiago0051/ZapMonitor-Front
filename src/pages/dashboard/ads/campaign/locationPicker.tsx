@@ -5,7 +5,15 @@ import { metaAdsService } from "@/services/api/metaAdsService";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Loader2, MapPin, X } from "lucide-react";
 import { useEffect, useState, type FC } from "react";
-import { ADDRESS_RADIUS_KM, CITY_RADIUS_KM, LOCATION_TYPE_LABEL, describeLocation, locationError, locationId } from "./locationUtils";
+import {
+  ADDRESS_RADIUS_KM,
+  CITY_RADIUS_KM,
+  LOCATION_TYPE_LABEL,
+  WHOLE_BRAZIL,
+  describeLocation,
+  locationError,
+  locationId,
+} from "./locationUtils";
 
 type LocationPickerProps = {
   clientId: string;
@@ -19,6 +27,8 @@ type LocationPickerProps = {
   emptyLabel?: string;
   // Aviso embaixo dos locais escolhidos
   hint?: string;
+  // Oferece o Brasil todo como opção (região da empresa)
+  allowWholeCountry?: boolean;
 };
 
 /**
@@ -34,6 +44,7 @@ export const LocationPicker: FC<LocationPickerProps> = ({
   onChange,
   emptyLabel = "País inteiro",
   hint = "Com locais escolhidos, o país deles não entra inteiro.",
+  allowWholeCountry = false,
 }) => {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
@@ -55,7 +66,9 @@ export const LocationPicker: FC<LocationPickerProps> = ({
 
   const ids = new Set(selected.map(locationId));
   const add = (location: AdPlanLocation) => {
-    if (!ids.has(locationId(location))) onChange([...selected, location]);
+    if (ids.has(locationId(location))) return;
+    // Escolher um lugar troca o Brasil todo por ele
+    onChange([...selected.filter((item) => item.type !== "COUNTRY"), location]);
   };
   const remove = (id: string) => onChange(selected.filter((location) => locationId(location) !== id));
   const setRadius = (id: string, radiusKm: number | null) =>
@@ -105,7 +118,7 @@ export const LocationPicker: FC<LocationPickerProps> = ({
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                  {location.type !== "REGION" && (
+                  {(location.type === "CITY" || location.type === "ADDRESS") && (
                     <label className="flex items-center gap-1">
                       Raio
                       <Input
@@ -127,6 +140,12 @@ export const LocationPicker: FC<LocationPickerProps> = ({
             })}
             {hint && <p className="text-muted-foreground text-[11px]">{hint}</p>}
           </div>
+        )}
+
+        {allowWholeCountry && !selected.some((location) => location.type === "COUNTRY") && (
+          <Button type="button" size="sm" variant="secondary" className="h-8 w-full text-xs" onClick={() => onChange([WHOLE_BRAZIL])}>
+            {selected.length > 0 ? "Trocar pelo Brasil todo" : "Brasil todo"}
+          </Button>
         )}
 
         <div className="space-y-1">

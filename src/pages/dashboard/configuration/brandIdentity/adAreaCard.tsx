@@ -13,7 +13,7 @@ import { toast } from "sonner";
 
 /**
  * Região dos anúncios: onde a empresa atende. Todo conjunto da Meta usa esses locais quando não escolhe outros, nenhum
- * pode passar deles e, sem região cadastrada, nenhuma campanha é publicada.
+ * pode passar deles. Sem região cadastrada, cada campanha precisa dizer onde anunciar.
  */
 export const AdAreaCard: FC<{ locations: AdPlanLocation[]; excluded: AdPlanLocation[] }> = ({
   locations: saved,
@@ -50,14 +50,15 @@ export const AdAreaCard: FC<{ locations: AdPlanLocation[]; excluded: AdPlanLocat
         {saved.length === 0 && (
           <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm text-amber-800 dark:text-amber-300">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            Sem região cadastrada, nenhuma campanha da Meta é publicada: assim nada roda no Brasil inteiro por engano.
+            Sem região cadastrada, cada campanha precisa escolher os locais. Se a empresa atende o país inteiro, escolha “Brasil todo”.
           </p>
         )}
 
         <AreaField
           label="Onde a empresa atende"
-          description="Estados, municípios (com raio de 17 a 80 km) ou endereços com raio (1 a 80 km)."
+          description="Brasil todo, estados, municípios (com raio de 17 a 80 km) ou endereços com raio (1 a 80 km)."
           emptyLabel="Nenhum local"
+          allowWholeCountry
           clientId={client.id}
           selected={locations}
           disabled={!canEdit || save.isPending}
@@ -92,12 +93,13 @@ const AreaField: FC<{
   label: string;
   description: string;
   emptyLabel: string;
+  allowWholeCountry?: boolean;
   clientId: string;
   selected: AdPlanLocation[];
   disabled: boolean;
   onSearch: (query: string) => Promise<AdPlanLocation[]>;
   onChange: (locations: AdPlanLocation[]) => void;
-}> = ({ label, description, emptyLabel, clientId, selected, disabled, onSearch, onChange }) => (
+}> = ({ label, description, emptyLabel, allowWholeCountry, clientId, selected, disabled, onSearch, onChange }) => (
   <div className="space-y-1.5">
     <Label>{label}</Label>
     <p className="text-muted-foreground text-xs">{description}</p>
@@ -108,6 +110,7 @@ const AreaField: FC<{
       disabled={disabled}
       onChange={onChange}
       emptyLabel={emptyLabel}
+      allowWholeCountry={allowWholeCountry}
       hint=""
     />
     {selected.length > 0 && (

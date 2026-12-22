@@ -483,7 +483,8 @@ type AdCampaignBrief = {
 };
 
 // Local do conjunto: estado ou município (chave da busca da Meta) ou endereço com raio
-type AdPlanLocationType = "REGION" | "CITY" | "ADDRESS";
+// COUNTRY: país inteiro, só na região da empresa
+type AdPlanLocationType = "REGION" | "CITY" | "ADDRESS" | "COUNTRY";
 
 type AdPlanLocation = {
   type: AdPlanLocationType;

@@ -40,6 +40,7 @@ import { AdsAssetLibrary } from "./adsAssetLibrary";
 import { CompliancePanel } from "./compliancePanel";
 import { DeliveryFields } from "./deliveryFields";
 import { BriefFields, RoutingFields } from "./draftFields";
+import { MissingAreaNotice } from "./missingAreaNotice";
 import { PlanEditor } from "./planEditor";
 import { PublishChecklist } from "./publishChecklist";
 import { buildPublishChecklist } from "./publishChecklistUtils";
@@ -559,6 +560,7 @@ const DraftEditor: FC<DraftEditorProps> = ({ account, draft, onBack, onDuplicate
             <PublishChecklist items={checklist} />
           </div>
         )}
+        {canPublish && plan && <MissingAreaNotice adSets={plan.adSets} />}
         {draft.publishErrors.length > 0 && !draft.published?.campaignId && (
           <div className="space-y-1">
             <p className="text-muted-foreground text-xs">Conferido pelo servidor na última versão salva:</p>

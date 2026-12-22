@@ -6,7 +6,11 @@ export const LOCATION_TYPE_LABEL: Record<AdPlanLocationType, string> = {
   REGION: "Estado",
   CITY: "Município",
   ADDRESS: "Endereço",
+  COUNTRY: "País",
 };
+
+/** O país inteiro como região da empresa. */
+export const WHOLE_BRAZIL: AdPlanLocation = { type: "COUNTRY", name: "Brasil todo", countryCode: "BR" };
 
 /** Problema do local (raio fora do que a Meta aceita, endereço vazio), ou nulo. */
 export function locationError(location: AdPlanLocation): string | null {
