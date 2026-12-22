@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import { BarChart3, Leaf } from "lucide-react";
 import type { FC } from "react";
 import { Link } from "react-router";
+import { PostsPatterns } from "./postsPatterns";
 import { formatCount, insightsSummary, socialFormatLabel, socialPlatformLabel, socialScopeLabel } from "./postsUtils";
 
 const useResults = (days: number) => {
@@ -60,6 +61,7 @@ export const PostsResults: FC<{ days?: number }> = ({ days = 30 }) => {
           essas permissões.
         </p>
       )}
+      <PostsPatterns />
       <ul className="grid gap-2">
         {results.items.map((item) => (
           <li key={item.id}>

@@ -247,6 +247,9 @@ const ArtList: FC<{
                 {post.plannedFor && format(new Date(post.plannedFor), "EEEE, dd/MM 'às' HH:mm", { locale: ptBR })} ·{" "}
                 {socialFormatLabel[post.format]} · {post.platforms.map((platform) => socialPlatformLabel[platform]).join(" e ")}
               </p>
+              {item?.mode && (
+                <p className="text-xs font-medium">{item.mode === "REPEAT" ? "Repete o que funciona na conta" : "Teste de algo novo"}</p>
+              )}
               {item?.why && <p className="text-muted-foreground line-clamp-2 text-xs">Por quê: {item.why}</p>}
               <div className="mt-1 flex flex-wrap gap-2">
                 {!done && can("posts.publish") && (

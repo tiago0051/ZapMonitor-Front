@@ -87,6 +87,29 @@ type SocialPostResults = {
   }[];
 };
 
+type SocialPatternDimension = "FORMAT" | "HOOK" | "VISUAL" | "CTA" | "PILLAR" | "WEEKDAY" | "PERIOD";
+type SocialPatternStatus = "WINNER" | "WEAK" | "AVERAGE" | "TESTING";
+
+type SocialPatternItem = {
+  dimension: SocialPatternDimension;
+  value: string;
+  posts: number;
+  // 1 = média da própria conta
+  lift: number;
+  status: SocialPatternStatus;
+  conversations: number | null;
+};
+
+type SocialPatterns = {
+  published: number;
+  measured: number;
+  // Publicadas que ainda não completaram 7 dias (story, 24 horas)
+  waiting: number;
+  byReach: boolean;
+  items: SocialPatternItem[];
+  best: { id: string; title: string; format: SocialPostFormat; lift: number }[];
+};
+
 type SocialPost = {
   id: string;
   idea: string;
@@ -228,6 +251,8 @@ type ArtAgendaItem = {
   format: SocialPostFormat;
   idea: string;
   why: string;
+  // REPEAT: usa o que já venceu na conta; TEST: experimenta algo novo
+  mode?: "REPEAT" | "TEST" | null;
   postId: string | null;
 };
 

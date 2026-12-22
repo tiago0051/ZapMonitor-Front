@@ -67,6 +67,9 @@ export const socialPostService = {
   findResults: async (clientId: string, days = 30): Promise<SocialPostResults> =>
     (await api.get(`${postBase(clientId)}/results`, { params: { days } })).data,
 
+  /** O que mais engaja na conta, por etiqueta (últimos 90 dias). */
+  findPatterns: async (clientId: string): Promise<SocialPatterns> => (await api.get(`${postBase(clientId)}/patterns`)).data,
+
   findCalendar: async (clientId: string, from: string, to: string): Promise<SocialPost[]> =>
     (await api.get(`${postBase(clientId)}/calendar`, { params: { from, to } })).data,
 
