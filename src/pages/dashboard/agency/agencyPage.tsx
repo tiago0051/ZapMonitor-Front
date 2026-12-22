@@ -34,6 +34,7 @@ import { MarketingReportButton } from "@/pages/report/marketingReportDialog";
 import { MaestroApprovalsLink, MaestroChat } from "./maestroChat";
 import { AutonomyDecisions } from "./autonomyDecisions";
 import { RelationshipPanel } from "./relationshipPanel";
+import { ValidatorSample } from "./validatorSample";
 
 /**
  * Maestro: o objetivo da empresa com o ritmo da meta, a semana do maestro e os três gestores (anúncios, social mídia e
@@ -198,6 +199,7 @@ export const AgencyPage = () => {
               />
               <LastWeekOutcome week={maestro?.history.find((week) => week.outcome)} />
               <AutonomyDecisions />
+              <ValidatorSample />
               <RelationshipPanel />
 
               <section className="space-y-3" aria-labelledby="agency-fronts">

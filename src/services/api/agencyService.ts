@@ -16,6 +16,12 @@ export const agencyService = {
     (await api.put(`${base(clientId)}/objective/${id}/status`, { status })).data,
 
   /** Semana mais recente do maestro, alertas do vigia e semanas anteriores. */
+  findValidatorSample: async (clientId: string): Promise<ValidatorSampleItem[]> =>
+    (await api.get(`${base(clientId)}/validator-sample`)).data,
+
+  reviewValidatorSample: async (clientId: string, id: string, good: boolean): Promise<{ review: "AGREE" | "DISAGREE" }> =>
+    (await api.post(`${base(clientId)}/validator-sample/${id}`, { good })).data,
+
   findMaestro: async (clientId: string): Promise<MaestroSummary> => (await api.get(`${base(clientId)}/maestro`)).data,
 
   findMaestroCycle: async (clientId: string, id: string): Promise<MaestroCycle> => (await api.get(`${base(clientId)}/maestro/${id}`)).data,

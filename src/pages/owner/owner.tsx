@@ -12,8 +12,9 @@ import { ImplantersTab } from "./components/implantersTab";
 import { FunnelTemplatesTab } from "./components/funnelTemplatesTab";
 import { PeriodFilter } from "./components/periodFilter";
 import { formatNumber, periodPresets, toPeriodQuery, type Period } from "./ownerFormat";
+import { AgentQualityTab } from "./components/agentQualityTab";
 
-const ownerTabs = ["implanters", "clients", "finance", "prices", "templates", "funnels"];
+const ownerTabs = ["implanters", "clients", "finance", "prices", "templates", "funnels", "agents"];
 
 export const Owner = () => {
   // Aba, período e filtro ficam na URL: recarregar ou compartilhar o link mantém a mesma visão
@@ -82,6 +83,7 @@ export const Owner = () => {
           <TabsTrigger value="prices">Preços</TabsTrigger>
           <TabsTrigger value="templates">Modelos de plano</TabsTrigger>
           <TabsTrigger value="funnels">Modelos de funil</TabsTrigger>
+          <TabsTrigger value="agents">Agentes de IA</TabsTrigger>
         </TabsList>
         {usesPeriod && (
           <div className="flex flex-col gap-4 pt-2">
@@ -116,6 +118,10 @@ export const Owner = () => {
         </TabsContent>
         <TabsContent value="funnels" className="pt-2">
           <FunnelTemplatesTab />
+        </TabsContent>
+        <TabsContent value="agents" className="flex flex-col gap-4 pt-2">
+          <PeriodFilter period={period} onChange={setPeriod} />
+          {periodQuery && <AgentQualityTab period={periodQuery} />}
         </TabsContent>
         <TabsContent value="clients" className="flex flex-col gap-4 pt-2">
           {periodQuery && (

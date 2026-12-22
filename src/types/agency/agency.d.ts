@@ -153,3 +153,15 @@ type MaestroSummary = {
   // Alertas do último vigia
   alerts: AgencyAlert[];
 };
+
+// Amostra semanal do validador (f6): a pessoa diz se a entrega estava boa
+type ValidatorSampleItem = {
+  id: string;
+  validatorId: string;
+  validatorLabel: string;
+  status: "PASSED" | "FAILED" | "UNSURE";
+  summary: string | null;
+  reasons: string[];
+  delivery: string | null;
+  createdAt: string;
+};

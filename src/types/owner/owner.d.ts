@@ -38,3 +38,45 @@ type OwnerClient = {
 };
 
 type OwnerAdSegment = { value: string; label: string };
+
+// Qualidade e custo da agência de IA (f6)
+type OwnerAgentQuality = {
+  costPerMillionTokens: number;
+  usageWindowDays: number;
+  agents: {
+    agentId: string;
+    label: string | null;
+    manager: string | null;
+    runs: number;
+    failed: number;
+    totalTokens: number;
+    averageDurationMs: number;
+    cost: number;
+  }[];
+  validators: {
+    validatorId: string;
+    label: string;
+    total: number;
+    passed: number;
+    failed: number;
+    unsure: number;
+    codeFailed: number;
+    passRate: number | null;
+    humanApproved: number;
+    humanRejected: number;
+    sampleAgree: number;
+    sampleDisagree: number;
+    sampleAgreement: number | null;
+  }[];
+  limits: {
+    resource: string;
+    label: string;
+    unit: string;
+    tenants: number;
+    p50: number;
+    p90: number;
+    max: number;
+    suggested: number;
+    enoughData: boolean;
+  }[];
+};
