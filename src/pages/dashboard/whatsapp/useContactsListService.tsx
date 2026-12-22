@@ -18,7 +18,7 @@ interface UseContactsListService {
 }
 
 // Fila e Meus costumam ser curtas; Todos lista a base inteira, então carrega em páginas menores
-const pageSizeByTab: Record<Tab, number> = { queue: 50, mine: 50, all: 20 };
+const pageSizeByTab: Record<Tab, number> = { queue: 50, ai: 50, mine: 50, all: 20 };
 
 type ContactsPages = InfiniteData<PaginatedResponse<WhatsappContactMessage>, number>;
 
@@ -77,12 +77,17 @@ export const useContactsListService = ({ search, tab, serviceGroupId, enabled = 
 
   useEffect(() => {
     const isTabQueue = tab === "queue";
+    const isTabAi = tab === "ai";
     const isTabMine = tab === "mine";
     const queryKey = ["whatsapp", "contacts", tab, searchDebounced, serviceGroupId];
 
     // Mesmo critério da aba Meus no back (em atendimento humano com este usuário): pelo id, não pelo nome, que pode repetir
     const isMine = (contact: WhatsappContactMessage) =>
       contact.serviceStatus === WhatsappServiceStatus.HUMAN_ACTIVE && !!userId && contact.userIdInService === userId;
+
+    // Mesmos critérios do back, pelo status: a conversa com a IA pode não ter representante e não é da fila
+    const isWaiting = (contact: WhatsappContactMessage) => contact.serviceStatus === WhatsappServiceStatus.WAITING_ATTENDANT;
+    const isWithAi = (contact: WhatsappContactMessage) => contact.serviceStatus === WhatsappServiceStatus.AUTOMATION;
 
     // Contatos sem grupo aparecem na fila de todos os grupos
     const isInSelectedServiceGroup = (contact: WhatsappContactMessage) =>
@@ -104,14 +109,32 @@ export const useContactsListService = ({ search, tab, serviceGroupId, enabled = 
           pages: data.pages.map((page, index) => ({ ...page, items: update(page.items, index === data.pages.length - 1) })),
         });
 
+      // A aba IA é ordenada pela última mensagem: quem acabou de conversar vai para o topo
+      const moveToTop = (moved: WhatsappContactMessage) =>
+        queryClient.setQueryData<ContactsPages>(queryKey, {
+          ...data,
+          pages: data.pages.map((page, index) => {
+            const others = page.items.filter((item) => item.id !== moved.id);
+            return { ...page, items: index === 0 ? [moved, ...others] : others };
+          }),
+        });
+
       if (hasContact) {
-        const doRemoveFromQueueTab = isTabQueue && (!!contact.serviceRepresentative || !isInSelectedServiceGroup(contact));
+        const doRemoveFromQueueTab = isTabQueue && (!isWaiting(contact) || !isInSelectedServiceGroup(contact));
         const doRemoveFromMineTab = isTabMine && !isMine(contact);
 
-        if (doRemoveFromQueueTab || doRemoveFromMineTab) {
+        const doRemoveFromAiTab = isTabAi && !isWithAi(contact);
+
+        if (doRemoveFromQueueTab || doRemoveFromMineTab || doRemoveFromAiTab) {
           updatePages((items) => items.filter((item) => item.id !== contact.id));
           // A paginação é por posição: sem o contato, a próxima página pularia um item, então recarrega o que já foi carregado
           if (hasMorePages) queryClient.refetchQueries({ queryKey, exact: true });
+          return;
+        }
+
+        const current = data.pages.flatMap((page) => page.items).find((item) => item.id === contact.id);
+        if (isTabAi && contact.lastMessageAt !== current?.lastMessageAt) {
+          moveToTop(contact);
           return;
         }
 
@@ -119,7 +142,13 @@ export const useContactsListService = ({ search, tab, serviceGroupId, enabled = 
         return;
       }
 
-      const doAddContactInQueueTab = isTabQueue && !contact.serviceRepresentative && isInSelectedServiceGroup(contact);
+      // Com busca digitada o contato novo pode não combinar com ela; ele aparece ao buscar de novo
+      if (isTabAi && isWithAi(contact) && !searchDebounced) {
+        moveToTop(contact);
+        return;
+      }
+
+      const doAddContactInQueueTab = isTabQueue && isWaiting(contact) && isInSelectedServiceGroup(contact);
       const doAddContactInMineTab = isTabMine && isMine(contact);
 
       // A fila é ordenada por chegada: com páginas por carregar, o contato novo aparece quando a rolagem chegar ao fim
@@ -137,6 +166,7 @@ export const useContactsListService = ({ search, tab, serviceGroupId, enabled = 
   }, [isConnected, socket, tab, searchDebounced, serviceGroupId, queryClient, refetchStats, userId]);
 
   const queueContactsLength = contactsStatsQuery.data?.queueCount ?? 0;
+  const aiContactsLength = contactsStatsQuery.data?.aiCount ?? 0;
   const mineContactsLength = contactsStatsQuery.data?.myCount ?? 0;
 
   // Páginas buscadas em momentos diferentes podem repetir um contato que mudou de posição
@@ -150,6 +180,7 @@ export const useContactsListService = ({ search, tab, serviceGroupId, enabled = 
   return {
     stats: {
       queueLength: queueContactsLength,
+      aiLength: aiContactsLength,
       mineLength: mineContactsLength,
       isLoading: !enabled || contactsStatsQuery.isLoading,
     },

@@ -107,6 +107,7 @@ export const whatsappService = {
     queries,
   }: FindAllWhatsappContactMessagesStatsRequestData): Promise<{
     queueCount: number;
+    aiCount: number;
     myCount: number;
   }> => {
     const response = await api.get(`/client/${params.clientId}/whatsapp/contact/stats`, { params: queries });

@@ -1,3 +1,3 @@
-type Tab = "queue" | "mine" | "all";
+type Tab = "queue" | "ai" | "mine" | "all";
 type MessageSide = "in" | "out";
 type ProtocolStatus = "resolved" | "open" | "transferred";

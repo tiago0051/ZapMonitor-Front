@@ -123,7 +123,7 @@ type FindAllWhatsappContactMessagesRequestParams = {
 
 type FindAllWhatsappContactMessagesRequestQuery = PaginateRequestQuery & {
   text: string;
-  tab: "queue" | "mine" | "all";
+  tab: "queue" | "ai" | "mine" | "all";
   serviceGroupId?: string;
 };
 //#endregion

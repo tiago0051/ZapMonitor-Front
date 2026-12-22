@@ -103,6 +103,7 @@ function ContactListPanel({
     if (contacts.isEmpty) {
       const emptyMessages: Record<Tab, { title: string; description: string }> = {
         queue: { title: "Fila vazia", description: "Nenhum contato aguardando atendimento agora." },
+        ai: { title: "Nenhuma conversa com a IA", description: "Aqui ficam os contatos que o fluxo automático está atendendo sozinho." },
         mine: { title: "Nenhum atendimento seu", description: "Assuma um contato da fila para começar." },
         all: { title: "Nenhum contato", description: "Os contatos aparecem aqui depois da primeira mensagem." },
       };
@@ -119,7 +120,7 @@ function ContactListPanel({
             contact={c}
             active={selectedId === c.id}
             highlight={search}
-            showRepresentative={tab === "all"}
+            showRepresentative={tab === "all" || tab === "ai"}
             onClick={() => onSelectContact(c)}
           />
         ))}
@@ -152,12 +153,17 @@ function ContactListPanel({
 
       {/* Tabs */}
       <div className="border-border flex flex-shrink-0 border-b">
-        {(["queue", "mine", "all"] as Tab[]).map((t) => {
-          const labels: Record<Tab, string> = { queue: "Fila", mine: "Meus", all: "Todos" };
+        {(["queue", "ai", "mine", "all"] as Tab[]).map((t) => {
+          const labels: Record<Tab, string> = { queue: "Fila", ai: "IA", mine: "Meus", all: "Todos" };
           const badges: Record<Tab, React.ReactNode> = {
             queue: (
               <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
                 {stats.queueLength}
+              </span>
+            ),
+            ai: (
+              <span className="ml-1.5 rounded-full bg-violet-100 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700">
+                {stats.aiLength}
               </span>
             ),
             mine: (
@@ -172,6 +178,7 @@ function ContactListPanel({
               key={t}
               type="button"
               aria-pressed={tab === t}
+              title={t === "ai" ? "Conversas que estão com a IA" : undefined}
               onClick={() => setTab(t)}
               className={`relative flex flex-1 items-center justify-center py-3 text-sm font-medium transition-colors ${
                 tab === t ? "text-foreground" : "text-muted-foreground hover:text-foreground"
@@ -291,7 +298,7 @@ const mobileViewSlideVariants = {
   exit: (direction: number) => ({ x: direction > 0 ? "-100%" : "100%" }),
 };
 
-const isTab = (value: string | null): value is Tab => value === "queue" || value === "mine" || value === "all";
+const isTab = (value: string | null): value is Tab => value === "queue" || value === "ai" || value === "mine" || value === "all";
 
 export function Whatsapp() {
   const { isConnected } = useSocketContext();
