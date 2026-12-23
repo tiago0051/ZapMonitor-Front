@@ -22,6 +22,8 @@ import {
   defaultRatio,
   imageRatios,
   MAX_BASE_IMAGES,
+  MAX_VIDEO_SECONDS,
+  videoDurationHint,
   videoRatios,
 } from "./studioUtils";
 
@@ -288,11 +290,12 @@ export const StudioNewForm: FC<StudioNewFormProps> = ({ defaults, onCreated, onC
               id="studio-duration"
               type="range"
               min={4}
-              max={15}
+              max={MAX_VIDEO_SECONDS}
               value={duration}
               onChange={(event) => setDuration(Number(event.target.value))}
               className="max-w-xs"
             />
+            <p className="text-muted-foreground text-xs">{videoDurationHint(duration)}</p>
           </div>
         )}
         <label className="flex items-center gap-2 self-end text-sm">

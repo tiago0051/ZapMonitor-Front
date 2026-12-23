@@ -23,7 +23,9 @@ import {
   imageRatios,
   isGenerationBusy,
   MAX_BASE_IMAGES,
+  MAX_VIDEO_SECONDS,
   ratioClassName,
+  videoDurationHint,
   videoRatios,
 } from "./studioUtils";
 
@@ -295,13 +297,14 @@ export const StudioWorkspace: FC<StudioWorkspaceProps> = ({ projectId, renderAct
               id="studio-project-duration"
               type="range"
               min={4}
-              max={15}
+              max={MAX_VIDEO_SECONDS}
               defaultValue={project.durationSeconds ?? 8}
               onMouseUp={(event) => save.mutate({ durationSeconds: Number(event.currentTarget.value) })}
               onTouchEnd={(event) => save.mutate({ durationSeconds: Number(event.currentTarget.value) })}
               onKeyUp={(event) => save.mutate({ durationSeconds: Number(event.currentTarget.value) })}
               className="max-w-xs"
             />
+            <p className="text-muted-foreground text-xs">{videoDurationHint(project.durationSeconds ?? 8)}</p>
           </div>
         )}
 

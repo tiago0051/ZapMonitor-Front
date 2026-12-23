@@ -56,3 +56,12 @@ export const briefExamples: Record<CreativeKind, string[]> = {
 
 export const BASE_IMAGE_ACCEPT = "image/png,image/jpeg,image/webp";
 export const MAX_BASE_IMAGES = 6;
+
+export const MAX_VIDEO_SECONDS = 60;
+
+/** Acima de 15 segundos a IA grava em takes: demora mais e gasta mais da cota. */
+export const videoDurationHint = (seconds: number) => {
+  if (seconds <= 15) return "Até 15 segundos, a IA grava de uma vez. Dá para ir até 1 minuto.";
+  const takes = Math.ceil(seconds / 10);
+  return `A IA grava ${takes} takes curtos e junta em um vídeo só. Demora mais e gasta a cota de IA do mês de ${takes} vídeos curtos.`;
+};

@@ -615,8 +615,8 @@ const PostEditorForm: FC<{ post: SocialPost; setup?: SocialPostSetup; fixedHasht
               <div>
                 <h3 className="font-medium">Roteiro do {isStory ? "story" : "reel"}</h3>
                 <p className="text-muted-foreground text-xs">
-                  Revise o roteiro e gere o vídeo com IA (até 15 segundos, vertical). Também dá para gravar seguindo o roteiro e enviar o
-                  seu vídeo.
+                  Revise o roteiro e gere o vídeo com IA (até 1 minuto, vertical). Também dá para gravar seguindo o roteiro e enviar o seu
+                  vídeo.
                 </p>
               </div>
               {post.status === "GENERATING" ? (
