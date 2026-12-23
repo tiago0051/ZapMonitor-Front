@@ -2,10 +2,9 @@ import { EmptyState, LoadingState } from "@/components/state-message";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { googleContants } from "@/contants/googleContants";
 import { useClientContext } from "@/context/ClientContext/clientContext";
 import { useUserContext } from "@/context/UserContext/userContext";
-import { useGoogleCalendarLogin } from "@/hooks/use-googleCalendarLogin";
+import { useGoogleLogin } from "@/hooks/use-googleLogin";
 import { accountStatusLabel, syncStatusLabel } from "@/pages/dashboard/ads/adsUtils";
 import { useSyncAccount } from "@/pages/dashboard/ads/components/useSyncAccount";
 import { adsPlatformService } from "@/services/api/adsPlatformService";
@@ -31,7 +30,7 @@ const COPY: Record<ConnectablePlatform, { title: string; description: string; co
     connect: "Conectar com o Google",
     empty:
       "Entre com uma conta Google que acesse o Google Ads da empresa (direto ou por uma conta de administrador) e autorize o Google Ads.",
-    env: "VITE_GOOGLE_OAUTH_CLIENT_ID no painel e GOOGLE_OAUTH_CLIENT_ID e GOOGLE_OAUTH_CLIENT_SECRET no servidor, com a Google Ads API ativada no projeto do Google Cloud",
+    env: "VITE_GOOGLE_ADS_OAUTH_CLIENT_ID no painel e GOOGLE_ADS_OAUTH_CLIENT_ID e GOOGLE_ADS_OAUTH_CLIENT_SECRET no servidor, com a Google Ads API ativada no projeto do Google Cloud",
   },
   TIKTOK: {
     title: "Anúncios do TikTok",
@@ -107,9 +106,8 @@ export const AdPlatformSettings: FC<{ platform: ConnectablePlatform }> = ({ plat
     (code: string) => connectMutate({ params: { clientId: client.id, platform }, body: { code } }),
     [connectMutate, client.id, platform],
   );
-  const google = useGoogleCalendarLogin({
-    scope: googleContants.ADS_SCOPES,
-    deniedMessage: "O Google não autorizou o acesso ao Google Ads",
+  const google = useGoogleLogin({
+    app: "ADS",
     onCode,
     onCancel: () => toast.info("Conexão com o Google cancelada"),
     onError: (message) => toast.error(message),

@@ -11,7 +11,7 @@ export const frontInfo: Record<
     label: "Tráfego pago",
     manager: "Gestor de anúncios",
     icon: Megaphone,
-    description: "Anúncios na Meta, YouTube e TikTok: verba, custo por venda e testes.",
+    description: "Anúncios na Meta e no TikTok: verba, custo por venda e testes.",
   },
   ORGANIC: {
     label: "Orgânico",

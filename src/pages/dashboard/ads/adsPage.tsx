@@ -1,3 +1,4 @@
+import { isGoogleAdsEnabled } from "@/contants/googleContants";
 import { EmptyState, ErrorState, LoadingState } from "@/components/state-message";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -450,7 +451,7 @@ export const AdsPage = () => {
         title="Nenhuma conta de anúncio vinculada"
         description={
           can("ads.manage")
-            ? "Conecte suas contas de anúncio (Meta, YouTube ou TikTok) em Configurações."
+            ? `Conecte suas contas de anúncio (Meta${isGoogleAdsEnabled ? ", YouTube" : ""} ou TikTok) em Configurações.`
             : "Peça a um administrador para conectar as contas de anúncio."
         }
         action={

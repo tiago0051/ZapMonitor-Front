@@ -41,25 +41,18 @@ function loadGoogleIdentityServices(): Promise<void> {
   return scriptPromise;
 }
 
-type UseGoogleCalendarLoginOptions = {
-  // Permissões pedidas; o padrão é a agenda
-  scope?: string;
-  // Texto do erro quando o Google não autoriza
-  deniedMessage?: string;
+type UseGoogleLoginOptions = {
+  // Agenda e anúncios têm autenticações separadas: client e permissões próprios
+  app: keyof typeof googleContants;
   onCode: (code: string) => void;
   onCancel?: () => void;
   onError?: (message: string) => void;
 };
 
-/** Login com o Google para a agenda: o popup devolve o código que o back troca pelo acesso contínuo. */
-export const useGoogleCalendarLogin = ({
-  scope = googleContants.CALENDAR_SCOPES,
-  deniedMessage = "O Google não autorizou o acesso à agenda",
-  onCode,
-  onCancel,
-  onError,
-}: UseGoogleCalendarLoginOptions) => {
-  const isConfigured = !!googleContants.OAUTH_CLIENT_ID;
+/** Login com o Google da agenda ou dos anúncios: o popup devolve o código que o back troca pelo acesso contínuo. */
+export const useGoogleLogin = ({ app, onCode, onCancel, onError }: UseGoogleLoginOptions) => {
+  const { clientId, scope, deniedMessage } = googleContants[app];
+  const isConfigured = !!clientId;
   const [isReady, setIsReady] = useState<boolean>(!!getGoogleAccounts()?.oauth2);
 
   useEffect(() => {
@@ -79,11 +72,13 @@ export const useGoogleCalendarLogin = ({
 
     accounts.oauth2
       .initCodeClient({
-        client_id: googleContants.OAUTH_CLIENT_ID,
+        client_id: clientId,
         scope,
         ux_mode: "popup",
         // O fluxo de código já pede acesso contínuo; "consent" faz o Google devolver o refresh token mesmo quando a conta já autorizou antes
         prompt: "consent",
+        // O padrão do Google é juntar o que a conta já autorizou antes; aqui vale só o que esta conexão usa
+        include_granted_scopes: false,
         callback: (response) => {
           if (response.code) onCode(response.code);
           else if (response.error === "access_denied") onCancel?.();
@@ -92,7 +87,7 @@ export const useGoogleCalendarLogin = ({
         error_callback: (error) => (error.type === "popup_closed" ? onCancel?.() : onError?.(error.message || "Falha no login do Google")),
       })
       .requestCode();
-  }, [scope, deniedMessage, onCode, onCancel, onError]);
+  }, [clientId, scope, deniedMessage, onCode, onCancel, onError]);
 
   return { launch, isConfigured, isReady };
 };

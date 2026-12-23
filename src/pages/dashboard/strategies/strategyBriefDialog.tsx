@@ -14,6 +14,7 @@ import { ChevronDown, Loader2, Sparkles } from "lucide-react";
 import { useState, type FC, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
+import { isGoogleAdsEnabled } from "@/contants/googleContants";
 import { channelOptions, goalLabel, selectClassName, textareaClassName } from "./strategyUtils";
 
 type Props = {
@@ -89,7 +90,12 @@ export const StrategyBriefDialog: FC<Props> = ({ onClose, strategy }) => {
   });
   const playbooks = playbooksQuery.data ?? [];
   const selectedPlaybook = playbooks.find((item) => item.slug === playbookSlug);
-  const channels = channelOptions.filter((option) => (!option.requiresAds || canUseAds) && (!option.requiresOrganic || canUseOrganic));
+  const channels = channelOptions.filter(
+    (option) =>
+      (isGoogleAdsEnabled || option.value !== "GOOGLE_ADS") &&
+      (!option.requiresAds || canUseAds) &&
+      (!option.requiresOrganic || canUseOrganic),
+  );
 
   const save = useMutation({
     mutationFn: () => {

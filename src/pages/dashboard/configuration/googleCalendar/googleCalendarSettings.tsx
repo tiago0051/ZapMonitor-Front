@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useClientContext } from "@/context/ClientContext/clientContext";
 import { useUserContext } from "@/context/UserContext/userContext";
-import { useGoogleCalendarLogin } from "@/hooks/use-googleCalendarLogin";
+import { useGoogleLogin } from "@/hooks/use-googleLogin";
 import { googleCalendarService } from "@/services/api/googleCalendarService";
 import { requestErrorHandling } from "@/utils/request";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -59,7 +59,8 @@ export const GoogleCalendarSettings = () => {
     },
   });
 
-  const { launch, isConfigured, isReady } = useGoogleCalendarLogin({
+  const { launch, isConfigured, isReady } = useGoogleLogin({
+    app: "CALENDAR",
     onCode: (code) => connect.mutate({ params: { clientId: client.id }, body: { code } }),
     onCancel: () => toast.info("Conexão com o Google cancelada"),
     onError: (message) => toast.error(message),

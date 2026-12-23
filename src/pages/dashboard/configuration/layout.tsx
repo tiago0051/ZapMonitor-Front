@@ -45,6 +45,7 @@ import { Pipelines } from "./pipeline/pipelines";
 import { LostReasons } from "./lostReason/lostReasons";
 import { CrmFields } from "./crmField/crmFields";
 import { EmailSettings } from "./emailSending/emailSenders";
+import { isGoogleAdsEnabled } from "@/contants/googleContants";
 import { MetaAdsSettings } from "./metaAds/metaAdsSettings";
 import { BrandIdentitySettings } from "./brandIdentity/brandIdentitySettings";
 import { AdPlatformSettings } from "./adsPlatforms/adPlatformSettings";
@@ -64,6 +65,8 @@ type ConfigurationSection = {
   content: ReactNode;
   // Sem permissão, a seção fica disponível para qualquer membro
   permission?: Permission;
+  // Integração desligada neste ambiente: some do menu e não abre por link
+  disabled?: boolean;
   // Só aparece quando o plano inclui o módulo CRM
   requiresCrm?: boolean;
   // Só aparece quando o plano inclui o módulo de anúncios
@@ -188,6 +191,7 @@ const configurationGroups: { label: string; sections: ConfigurationSection[] }[]
         label: "Anúncios do YouTube",
         icon: MonitorPlay,
         content: <AdPlatformSettings platform="GOOGLE" />,
+        disabled: !isGoogleAdsEnabled,
         permission: "ads.manage",
         requiresAds: true,
       },
@@ -272,6 +276,7 @@ export const EditClientLayout = () => {
       ...group,
       sections: group.sections.filter(
         (section) =>
+          !section.disabled &&
           (!section.permission || can(section.permission)) &&
           (!section.anyPermission || section.anyPermission.some((permission) => can(permission))) &&
           (!section.requiresCrm || access.crmEnabled) &&
